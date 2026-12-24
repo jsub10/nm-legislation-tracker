@@ -34,9 +34,16 @@ def a(url, text):
     return f"[{E(text)}]({U(url)})"
 
 
-def ul(rows):
-    """A bulleted list. A row may hold its own list on following lines; they are indented under it."""
-    return "\n".join("- " + r.replace("\n", "\n  ") for r in rows)
+BR = "\\\n"     # a line break inside a paragraph (a backslash at the end of the line), so rows sit close together
+
+
+def field(label, rows, bullets=True):
+    """One field as one paragraph: the label in bold, then the rows, each on its own line. Separate paragraphs and list
+    items each get the theme's spacing, which made the bulletin long. Several rows get a bullet each, unless bullets is
+    False."""
+    if len(rows) == 1 or not bullets:
+        return f"**{label}:** " + BR.join(rows)
+    return f"**{label}:**" + "".join(f"{BR}• {r}" for r in rows)
 
 
 def anchor(b):
@@ -217,7 +224,7 @@ def calls(item, entry, ref, now):
     leaders = [f"{role}: {contact(d, ref)}" for role, d in ref["leaders"].get(seat, [])]
     com = committee_name(p["body"], ref)
     if stage == "committee" and item["hearing"]:
-        return [f"**{E(com)} members**, before the hearing: ask them to vote **{vote}** on {b}. If {own} is on this list, start there.\n{ul(members(p['body'], ref))}"]
+        return [f"**{E(com)} members**, before the hearing: ask them to vote **{vote}** on {b}. If {own} is on this list, start there." + "".join(f"{BR}– {m}" for m in members(p['body'], ref))]
     if stage == "committee" and item.get("heard"):
         return [f"No calls needed until the result is posted. The committee took up {b} today."]
     if stage == "committee":
@@ -311,9 +318,7 @@ def entry_md(item, entry, events, ref, now, unread=()):
         ("Sponsors", sponsors(item["bill"], entry, ref) or ["Not listed yet."]),
         ("In the news", coverage(entry, now, unread))]
     out = [f"### {anchor(b)}{a(legiscan(b, now.year), number(b))}: {E(title(item['bill'], entry))} — {SIDE[entry['recommendation']]}"]
-    for label, rows in fields:
-        single = label in ("What it does", "Where it is", "What’s new")
-        out.append(f"**{label}**\n\n" + ("\n\n".join(rows) if single else ul(rows)))
+    out += [field(label, rows, label not in ("What it does", "Where it is", "What’s new")) for label, rows in fields]
     return "\n\n".join(out)
 
 
@@ -405,17 +410,16 @@ def master_page(entries, items, ref, now, unread=(), events=()):
         status = standing(item, ref)
         votes = tallies(bill, ref)
         out += [f"## {anchor(b)}{a(legiscan(b, year), number(b))}: {E(title(bill, e))}",
-                f"**{action_status(item, e, now)}**",
-                f"**Recommendation: {SIDE[e['recommendation']]}**",
-                f"**Where it is**\n\n{journey_md(item)}\n\n{E(status)}{' Votes so far: ' + E('; '.join(votes)) + '.' if votes else ''}"]
+                f"**{action_status(item, e, now)}**{BR}Recommendation: **{SIDE[e['recommendation']]}**",
+                field("Where it is", [journey_md(item), E(status) + (f" Votes so far: {E('; '.join(votes))}." if votes else "")], False)]
         if fresh != [NOTHING]:
-            out.append(f"**What’s new:** {E(' '.join(fresh))}")
+            out.append(field("What’s new", [E(" ".join(fresh))]))
         if e["what_it_does"]:
-            out.append(f"**What it does:** {E(e['what_it_does'])}")
+            out.append(field("What it does", [E(e["what_it_does"])]))
         if e["why"]:
-            out.append(f"**Why we {e['recommendation']} it**\n\n{ul([E(w) for w in e['why']])}")
-        out.append(f"**Sponsors**\n\n{ul(sponsors(bill, e, ref) or ['Not listed yet.'])}")
-        out.append(f"**News and analysis**\n\n{ul(coverage(e, now, unread))}")
+            out.append(field(f"Why we {e['recommendation']} it", [E(w) for w in e["why"]]))
+        out.append(field("Sponsors", sponsors(bill, e, ref) or ["Not listed yet."]))
+        out.append(field("News and analysis", coverage(e, now, unread)))
     return "\n\n".join(out)
 
 

@@ -94,7 +94,7 @@ def test_every_bill_has_the_same_fields_in_the_same_order():
     for change in ({}, {"location": "HCAL"}, {"location": "SFC"}, {"location": "PASS"}, {"location": "HPREF"}, {"location": "HTBL"},
                    {"location": "PCH"}, {"location": "API"}, SCHEDULED):
         for extra in ({}, bare):
-            found = re.findall(r"^\*\*([^*\n]+)\*\*\n\n(?:- )?\S", full(e=extra, **change), re.M)
+            found = re.findall(r"^\*\*([^*\n]+):\*\*(?: |\\\n• )\S", full(e=extra, **change), re.M)
             fields = fields or found
             assert found == fields and len(found) == 9
 
@@ -130,7 +130,7 @@ def test_no_call_for_a_hearing_the_day_it_was_heard():
 
 
 def test_the_bulletin_names_the_sponsors_itself():
-    part = full(location="HCAL", people=PEOPLE).split("**Sponsors**")[1].split("In the news")[0]
+    part = full(location="HCAL", people=PEOPLE).split("**Sponsors:**")[1].split("In the news")[0]
     assert part.index("Lead:") < part.index("Chandler, Christine") < part.index("Nava, Cindy") and "mailto:" in part
 
 
@@ -168,6 +168,14 @@ def test_bulletin_lists_only_bills_that_need_action():
     assert "HB 1" in text and "HB 2" in text and "HB 3" not in text and "HB 4" not in text and "Watching" not in text
     said = [page.split(f'## <a id="hb{n}"></a>[HB {n}]')[1].split("**")[1] for n in (1, 2, 3, 4)]
     assert said[0].startswith("Action Needed by") and said[2:] == ["No Action Needed as of February 10, 2027", "Finished. No Action Needed."]
+
+
+def test_each_field_is_one_paragraph():
+    """Compact: a field's rows are lines of one paragraph, never separate paragraphs or list items."""
+    text = full(location="HCAL", people=PEOPLE, **SCHEDULED)
+    assert "\n- " not in text and "\n\n- " not in text
+    assert text.count("\n\n") == 9          # the heading, then nine fields, one paragraph each
+    assert "**Sponsors:**\\\n• **Lead:** [Chandler, Christine]" in text
 
 
 def test_the_summary_table_links_to_each_entry():
