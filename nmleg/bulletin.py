@@ -46,12 +46,6 @@ def field(label, rows, bullets=True):
     return f"**{label}:**" + "".join(f"{BR}• {r}" for r in rows)
 
 
-def anchor(b):
-    """An empty tag inside a bill's heading, so the summary table can link to it: the one piece of HTML in the output.
-    Ghost's own heading IDs follow the heading's text, and their format has changed between versions."""
-    return f'<a id="{b.lower()}"></a>'
-
-
 def number(b):
     """HB99 -> HB 99"""
     return re.sub(r"(?<=\D)(?=\d)", " ", b)
@@ -317,7 +311,7 @@ def entry_md(item, entry, events, ref, now, unread=()):
         ("Why we " + entry["recommendation"] + " it", [E(w) for w in entry["why"]] or [todo("reasons")]),
         ("Sponsors", sponsors(item["bill"], entry, ref) or ["Not listed yet."]),
         ("In the news", coverage(entry, now, unread))]
-    out = [f"### {anchor(b)}{a(legiscan(b, now.year), number(b))}: {E(title(item['bill'], entry))} — {SIDE[entry['recommendation']]}"]
+    out = [f"### {a(legiscan(b, now.year), number(b))}: {E(title(item['bill'], entry))} — {SIDE[entry['recommendation']]}"]
     out += [field(label, rows, label not in ("What it does", "Where it is", "What’s new")) for label, rows in fields]
     return "\n\n".join(out)
 
@@ -329,9 +323,10 @@ def act_by(item):
 
 
 def glance(rows):
-    """A small table at the top: each bill that needs action on one line."""
+    """A small table at the top: each bill that needs action on one line, in the order of the entries below. No links to
+    the entries: Ghost dropped the anchors, and email programs do not follow links within a message."""
     now_at = lambda i: next((label for label, s in journey(i) if s == "now"), "Ended")
-    body = [f"| [{number(i['bill']['id'])}](#{i['bill']['id'].lower()}) {E(title(i['bill'], e))} | {SIDE[e['recommendation']]} | {now_at(i)}{' (stalled)' if stuck(i, e) else ''} | {act_by(i)} |"
+    body = [f"| {number(i['bill']['id'])} {E(title(i['bill'], e))} | {SIDE[e['recommendation']]} | {now_at(i)}{' (stalled)' if stuck(i, e) else ''} | {act_by(i)} |"
             for i, e in rows]
     return "\n".join(["| Bill | Position | Now at | Act by |", "|---|---|---|---|", *body])
 
@@ -365,7 +360,7 @@ def bulletin(entries, items, events, ref, now, sources=(), unread=()):
     if bad:
         out.append(f"**Some official sources could not be read ({E(', '.join(bad))}). Check times before you go.**")
     if hot:
-        out.append(glance(hot))
+        out += [glance(hot), "Scroll down for actions you should take on each bill."]
     out += [entry_md(i, e, events, ref, now, unread) for i, e in hot]
     return heading(now, len(hot)), "\n\n".join(out)
 
@@ -409,7 +404,7 @@ def master_page(entries, items, ref, now, unread=(), events=()):
         fresh = whats_new(b, events, item)
         status = standing(item, ref)
         votes = tallies(bill, ref)
-        out += [f"## {anchor(b)}{a(legiscan(b, year), number(b))}: {E(title(bill, e))}",
+        out += [f"## {a(legiscan(b, year), number(b))}: {E(title(bill, e))}",
                 f"**{action_status(item, e, now)}**{BR}Recommendation: **{SIDE[e['recommendation']]}**",
                 field("Where it is", [journey_md(item), E(status) + (f" Votes so far: {E('; '.join(votes))}." if votes else "")], False)]
         if fresh != [NOTHING]:

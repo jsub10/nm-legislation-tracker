@@ -71,7 +71,7 @@ After opening day (January 19-20):
 - [ ] Decide how a bulletin goes up: a new post per bulletin, or one post kept updated.
 - [ ] Practise once with `sample/2026-replay/bulletin-2026-02-06.md`. Open it in a text editor. Use the first line, without the `#`,
       as the post's title. Copy everything below it into a Ghost Markdown card, and preview at desktop and phone width. Check that the
-      table near the top shows as a table, and that clicking a bill number in it jumps to that bill. Do not publish the sample: its positions
+      table near the top shows as a table. Do not publish the sample: its positions
       are invented.
 - [ ] Agree with the editor how approved bulletins reach you: the editor forwards the tracker's email.
 

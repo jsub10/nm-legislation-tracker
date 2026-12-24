@@ -4,7 +4,7 @@
 
 Updated Fri Jan 30, 7:00 PM.
 
-## <a id="sb2"></a>[SB 2](https://legiscan.com/NM/bill/SB2/2026): State highway bonds
+## [SB 2](https://legiscan.com/NM/bill/SB2/2026): State highway bonds
 
 **Action Needed as soon as you can**\
 Recommendation: **Support**
@@ -32,7 +32,7 @@ Both the House and Senate passed it. The governor now decides whether to sign or
 • **Source New Mexico:** [NM Legislature day 9 recap: 'White Coat Day'; housing assistance; ICE detention ban](https://sourcenm.com/2026/01/28/nm-legislature-day-9-recap-white-coat-day-housing-assistance-ice-detention-ban/) (Jan 28, 2026); [NM Legislature day 4 recap: Impending winter storm cancels committee hearing](https://sourcenm.com/2026/01/23/nm-legislature-day-4-recap-impending-winter-storm-cancels-committee-hearing/) (Jan 23, 2026)\
 • **Albuquerque Journal:** [Senate approves road funding, medical compact bills](https://www.abqjournal.com/news/senate-approves-road-funding-medical-compact-bills-to-wrap-up-busy-first-week-of-session/2966351) (Jan 24, 2026); [As lawmakers ready to move quickly on bonding bill, report finds NM road deficiencies have high cost](https://www.abqjournal.com/news/as-lawmakers-ready-to-move-quickly-on-bonding-bill-report-finds-nm-road-deficiencies-have-high-cost/2961924) (Jan 16, 2026)
 
-## <a id="sb8"></a>[SB 8](https://legiscan.com/NM/bill/SB8/2026): Behavioral health trust fund
+## [SB 8](https://legiscan.com/NM/bill/SB8/2026): Behavioral health trust fund
 
 **No Action Needed as of January 30, 2026**\
 Recommendation: **Support**
@@ -60,7 +60,7 @@ The Senate Finance Committee decides next. It is the second of 2 Senate committe
 • **Source New Mexico:** [NM Legislature day 4 recap: Impending winter storm cancels committee hearing](https://sourcenm.com/2026/01/23/nm-legislature-day-4-recap-impending-winter-storm-cancels-committee-hearing/) (Jan 23, 2026); [Background: Senate approves state budget with $100 million for the fund (2025 session)](https://sourcenm.com/2025/03/19/new-mexico-senate-approves-state-budget-for-upcoming-year/) (Mar 19, 2025)\
 • **Albuquerque Journal:** [Background: Senate approves behavioral health package (2025 session)](https://www.abqjournal.com/news/article_4f1dc4ba-eb0a-11ef-ba1d-3779878c0568.html) (Feb 14, 2025)
 
-## <a id="sb12"></a>[SB 12](https://legiscan.com/NM/bill/SB12/2026): Physician tax credit
+## [SB 12](https://legiscan.com/NM/bill/SB12/2026): Physician tax credit
 
 **No Action Needed as of January 30, 2026**\
 Recommendation: **Oppose**
@@ -86,7 +86,7 @@ The Senate Tax, Business & Transportation Committee decides next. It is the firs
 • **Source New Mexico:** nothing found on this bill\
 • **Albuquerque Journal:** nothing found on this bill
 
-## <a id="sb29"></a>[SB 29](https://legiscan.com/NM/bill/SB29/2026): Better math teaching
+## [SB 29](https://legiscan.com/NM/bill/SB29/2026): Better math teaching
 
 **No Action Needed as of January 30, 2026**\
 Recommendation: **Support**
@@ -112,7 +112,7 @@ It is waiting to be assigned to House committees. Votes so far: Senate Education
 • **Source New Mexico:** [New Mexico Senate unanimously advances K-12 math and literacy bills](https://sourcenm.com/2026/01/29/new-mexico-senate-unanimously-advances-k-12-math-and-literacy-bills/) (Jan 29, 2026)\
 • **Albuquerque Journal:** [Reading and math bills clear Senate](https://www.abqjournal.com/news/reading-and-math-bills-clear-senate-heres-what-other-education-bills-lawmakers-are-considering/2971280) (Jan 30, 2026)
 
-## <a id="sb62"></a>[SB 62](https://legiscan.com/NM/bill/SB62/2026): Rural libraries fund
+## [SB 62](https://legiscan.com/NM/bill/SB62/2026): Rural libraries fund
 
 **No Action Needed as of January 30, 2026**\
 Recommendation: **Support**
@@ -138,7 +138,7 @@ The Senate Finance Committee decides next. It is the second of 2 Senate committe
 • **Source New Mexico:** [Rural library group asks state lawmakers for $29.5M to boost endowment](https://sourcenm.com/2025/12/09/new-mexico-rural-library-group-asks-state-lawmakers-for-29-5-million-to-boost-endowment/) (Dec 9, 2025)\
 • **Albuquerque Journal:** [Opinion: Funding for rural and tribal libraries should be a priority](https://www.abqjournal.com/opinion/opinion-funding-for-rural-and-tribal-libraries-should-be-a-priority/2959732) (Jan 18, 2026)
 
-## <a id="sb66"></a>[SB 66](https://legiscan.com/NM/bill/SB66/2026): Uranium mine cleanup
+## [SB 66](https://legiscan.com/NM/bill/SB66/2026): Uranium mine cleanup
 
 **No Action Needed as of January 30, 2026**\
 Recommendation: **Support**
