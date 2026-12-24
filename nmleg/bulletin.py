@@ -39,6 +39,12 @@ def ul(rows):
     return "\n".join("- " + r.replace("\n", "\n  ") for r in rows)
 
 
+def anchor(b):
+    """An empty tag inside a bill's heading, so the summary table can link to it: the one piece of HTML in the output.
+    Ghost's own heading IDs follow the heading's text, and their format has changed between versions."""
+    return f'<a id="{b.lower()}"></a>'
+
+
 def number(b):
     """HB99 -> HB 99"""
     return re.sub(r"(?<=\D)(?=\d)", " ", b)
@@ -304,7 +310,7 @@ def entry_md(item, entry, events, ref, now, unread=()):
         ("Why we " + entry["recommendation"] + " it", [E(w) for w in entry["why"]] or [todo("reasons")]),
         ("Sponsors", sponsors(item["bill"], entry, ref) or ["Not listed yet."]),
         ("In the news", coverage(entry, now, unread))]
-    out = [f"### {a(legiscan(b, now.year), number(b))}: {E(title(item['bill'], entry))} — {SIDE[entry['recommendation']]}"]
+    out = [f"### {anchor(b)}{a(legiscan(b, now.year), number(b))}: {E(title(item['bill'], entry))} — {SIDE[entry['recommendation']]}"]
     for label, rows in fields:
         single = label in ("What it does", "Where it is", "What’s new")
         out.append(f"**{label}**\n\n" + ("\n\n".join(rows) if single else ul(rows)))
@@ -320,7 +326,7 @@ def act_by(item):
 def glance(rows):
     """A small table at the top: each bill that needs action on one line."""
     now_at = lambda i: next((label for label, s in journey(i) if s == "now"), "Ended")
-    body = [f"| {number(i['bill']['id'])} {E(title(i['bill'], e))} | {SIDE[e['recommendation']]} | {now_at(i)}{' (stalled)' if stuck(i, e) else ''} | {act_by(i)} |"
+    body = [f"| [{number(i['bill']['id'])}](#{i['bill']['id'].lower()}) {E(title(i['bill'], e))} | {SIDE[e['recommendation']]} | {now_at(i)}{' (stalled)' if stuck(i, e) else ''} | {act_by(i)} |"
             for i, e in rows]
     return "\n".join(["| Bill | Position | Now at | Act by |", "|---|---|---|---|", *body])
 
@@ -398,7 +404,7 @@ def master_page(entries, items, ref, now, unread=(), events=()):
         fresh = whats_new(b, events, item)
         status = standing(item, ref)
         votes = tallies(bill, ref)
-        out += [f"## {a(legiscan(b, year), number(b))}: {E(title(bill, e))}",
+        out += [f"## {anchor(b)}{a(legiscan(b, year), number(b))}: {E(title(bill, e))}",
                 f"**{action_status(item, e, now)}**",
                 f"**Recommendation: {SIDE[e['recommendation']]}**",
                 f"**Where it is**\n\n{journey_md(item)}\n\n{E(status)}{' Votes so far: ' + E('; '.join(votes)) + '.' if votes else ''}"]

@@ -166,14 +166,23 @@ def test_bulletin_lists_only_bills_that_need_action():
     head, text, page = several(HB1="HJC", HB2="HJC", HB3="SFC", HB4="PCH")
     assert head == "February 10, 2027. Two Bills Need Action"
     assert "HB 1" in text and "HB 2" in text and "HB 3" not in text and "HB 4" not in text and "Watching" not in text
-    said = [page.split(f"## [HB {n}]")[1].split("**")[1] for n in (1, 2, 3, 4)]
+    said = [page.split(f'## <a id="hb{n}"></a>[HB {n}]')[1].split("**")[1] for n in (1, 2, 3, 4)]
     assert said[0].startswith("Action Needed by") and said[2:] == ["No Action Needed as of February 10, 2027", "Finished. No Action Needed."]
+
+
+def test_the_summary_table_links_to_each_entry():
+    """Each row's bill number jumps to an anchor inside that bill's heading. The anchor sits inside the heading, because
+    an HTML line on its own would swallow the heading below it."""
+    text = several(HB1="HJC", HB2="HJC")[1]
+    for n in (1, 2):
+        assert f"| [HB {n}](#hb{n}) " in text and f'\n### <a id="hb{n}"></a>[HB {n}](' in text
+    assert text.count("<a ") == 2
 
 
 def test_each_bill_carries_its_own_phone_list():
     text = several(HB1="HJC", HB2="HJC")[1]
     assert "Who to call" not in text and "below" not in text
-    assert text.count("\n### ") == 2 and text.count("| HB ") == 2      # one entry and one summary row per bill
+    assert text.count("\n### ") == 2 and text.count("| [HB ") == 2     # one entry and one summary row per bill
     for part in text.split("\n### ")[1:]:
         calls = part.split("Calls to make")[1].split("Attend or comment")[0]
         assert calls.count("Chair: ") == 1 and calls.count("mailto:") >= len(REF["committees"]["HJC"]["seats"]) - 2
@@ -187,7 +196,7 @@ def test_master_page_keeps_finished_bills_and_names_the_lead():
     b = {"HB1": bill(location="PCH", people=PEOPLE, votes="HJC (10-0) SJC (8-1)", action_text="[9] PASSED/H (66-3) PASSED/S (40-2) SGND")}
     items = status.evaluate(b, [], REF, NOW)
     page = B.master_page({"HB1": entry()}, items, REF, NOW)
-    assert "It is now law." in page and "full House 66-3; full Senate 40-2" in page and "## [HB 1](https://legiscan.com/NM/bill/HB1/2027)" in page
+    assert "It is now law." in page and "full House 66-3; full Senate 40-2" in page and '## <a id="hb1"></a>[HB 1](https://legiscan.com/NM/bill/HB1/2027)' in page
     assert page.index("Lead:") < page.index("Chandler") < page.index("Nava")
     page = B.master_page({"HB1": entry(bill_manager="Nava, Cindy")}, items, REF, NOW)
     assert page.index("Lead:") < page.index("Nava") < page.index("Chandler")
