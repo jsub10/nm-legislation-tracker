@@ -128,7 +128,10 @@ shows as `[Editors: ... needed]`. "In the news" always has a line for each of th
 
 Each hearing's sign-up and written-comment deadlines are marked open, closing (due before the next update) or closed. Room and Zoom
 details come from the posted schedules, usually a day ahead. Before then, the tracker shows the committee's usual room and Zoom link,
-marked as not confirmed, and when it usually starts.
+marked as not confirmed, and when it usually starts. Each entry links to the hearing's posted schedule, where the committee states its
+own rules for speaking and written comments.
+
+If a committee's page cannot be read and no saved copy exists, "Calls to make" gives the chamber switchboard instead of members.
 
 A failed download is reported at the top of the bulletin. It is never treated as a cancelled hearing or as "no news".
 
@@ -168,6 +171,7 @@ date to each story in the links column so older bulletins stay true.
     pdftest/                 all 51 official schedule PDFs of the 2026 session, for replays and tests of the PDF reader
     sample/                  an example master list, and five example bulletins with master list pages from 2026
     ops/nmleg.plist          the Mac schedule for three updates a day
+    checklist.md             what to do before and during the 2027 session, for each operator
     docs/HANDOFF.md          status, decisions and why, next steps, known gaps
     docs/DATA-SOURCES.md     official file formats, codes and traps
     Heidi's guidance.md      the client's specification (not in git)
@@ -228,6 +232,8 @@ One test reads a real bill database and is skipped unless you name one:
 After changing what the bulletin says, rebuild `sample/2026-replay/` and look at the February 6 bulletin at desktop and phone width.
 
 ## Update before the session
+
+`checklist.md` has the full list for both operators, with dates. In short:
 
 1. Committee members update themselves from the Legislature's pages. Run `doctor` once 2027 assignments are posted and check
    that it reads all 22 committees.

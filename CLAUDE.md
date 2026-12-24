@@ -8,6 +8,7 @@ Read before changing behavior:
 - `docs/DATA-SOURCES.md`: official file formats, codes and traps
 - `Heidi's guidance.md`: the client's specification (local only, not in git). Later decisions in HANDOFF.md override it where they differ
 - `README.md`: how to run and use the tracker
+- `checklist.md`: what each operator does before and during the 2027 session; keep it in step with changes
 
 ## Commands
 
@@ -18,7 +19,8 @@ Read before changing behavior:
     python3 -m nmleg bulletin                     # rewrite the output from the last update
     python3 tools/replay_2026.py var/cache/LegInfo26.accdb pdftest sample/2026-replay    # rebuild the examples
 
-Use `--home /tmp/something` for experiments, so the real state in `var/` is untouched. `--at 2026-02-08T19:00` sets the clock.
+Use `--home /tmp/something` for experiments, so the real state in `var/` is untouched; copy `var/cache/committee-*.html` into its `cache/`
+folder first, or bulletins list no committee members. The replay tool reads committee pages from `var/cache/`: run `doctor` first. `--at 2026-02-08T19:00` sets the clock.
 Needs `mdbtools` and `poppler` (Homebrew) and, for tests, `pytest`.
 
 ## Rules the client has set

@@ -35,6 +35,7 @@ Not done yet:
    - which committees make speakers sign up ahead, `signup_hours` in `data/site.json`
    - confirm the Speaker and President pro tempore after the opening-day votes, `leaders` in `data/site.json`
    - run `doctor` when prefiled bills appear, then switch on the schedule
+   - the full list for both operators is in `checklist.md`
 
 ## Questions for Heidi
 
