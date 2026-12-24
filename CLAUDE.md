@@ -1,0 +1,53 @@
+# New Mexico legislation tracker for Land of Action
+
+Follows the bills on Land of Action's master list through the New Mexico Legislature. Writes a bulletin of bills that need action
+and a master list page, up to three times a day, as HTML for landofaction.org (a Ghost site). Editors review everything.
+
+Read before changing behavior:
+- `docs/HANDOFF.md`: current status, decisions already made and why, what is next, known gaps
+- `docs/DATA-SOURCES.md`: official file formats, codes and traps
+- `Heidi's guidance.md`: the client's specification. Later decisions in HANDOFF.md override it where they differ
+- `README.md`: how to run and use the tracker
+
+## Commands
+
+    python3 -m pytest -q                          # no network needed; one test is skipped without NMLEG_ACCDB
+    python3 -m nmleg doctor                       # check every official source (live)
+    python3 -m nmleg update                       # one update; writes var/out/ (live)
+    python3 -m nmleg news                         # check the three news outlets only (live)
+    python3 -m nmleg bulletin                     # rewrite the output from the last update
+    python3 tools/replay_2026.py var/cache/LegInfo26.accdb pdftest sample/2026-replay    # rebuild the examples
+
+Use `--home /tmp/something` for experiments, so the real state in `var/` is untouched. `--at 2026-02-08T19:00` sets the clock.
+Needs `mdbtools` and `poppler` (Homebrew) and, for tests, `pytest`.
+
+## Rules the client has set
+
+- The bulletin lists only bills that need action, stalled ones included. All others appear only on the master list page, as
+  "No Action Needed as of <Date>". Signed and dead bills appear only there too.
+- Heading format: `February 6, 2026. Two Bills Need Action`. Year included, count spelled out.
+- Every bill in the bulletin has the same fields in the same order. An empty field says so; it is never dropped.
+- Whom to call goes inside each bill's entry. Sponsors are listed in the entry too, not behind a link.
+- Show a bill's progress as a named path with the current stage marked. Never "Step 1 of 5".
+- "In the news" always has a line for the Santa Fe New Mexican, Source New Mexico and the Albuquerque Journal.
+- No tracking by where people live. The district digest (`report.py`) is older work, kept but not part of the product.
+- **Do not start the Ghost draft-post step until the user says so.**
+
+## Rules that protect trust
+
+- Facts come from the Legislature. Positions, reasons and talking points come only from `master-list.csv`. Never write or infer them,
+  except in `sample/`, where they are labelled as assumptions.
+- `master-list.csv` belongs to the editors. Do not overwrite it.
+- Nothing is sent, posted or published automatically.
+- A failed download is reported. It must never look like "no hearing", "cancelled" or "no news".
+- Respect the outlets' rules in `docs/DATA-SOURCES.md`. For the Albuquerque Journal, read only its sitemaps: no search, no story pages.
+- Do not copy code from akkana/billtracker or openstates-scrapers. Both are GPL and were consulted only for file formats.
+
+## Code style
+
+- Modular and functional: plain functions and dicts, no classes (the one exception is the HTML parser in `news.py`).
+- Standard library only at run time. Ask before adding a dependency.
+- Keep network access in `fetch.py`, and pass fetchers in as arguments so tests stay offline.
+- Reader-facing text: plain English, short sentences, no jargon.
+- Add a test with each behavior change. After changing output, rebuild `sample/2026-replay` and look at the February 6 bulletin at
+  desktop and phone width.

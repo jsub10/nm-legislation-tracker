@@ -1,0 +1,10 @@
+{
+ "name": "Land of Action",
+ "master_list_file": "master-list.csv",
+ "master_list_url": "https://www.landofaction.org/legislation/",
+ "find_legislator_url": "https://www.nmlegis.gov/Members/Find_My_Legislator",
+ "governor_phone": "505-476-2200",
+ "governor_url": "https://www.governor.state.nm.us/contact-the-governor/",
+ "stalled_days": 7, "stalled_days_late": 4, "late_session_days": 14,
+ "switchboard": {"H": "505-986-4751", "S": "505-986-4714"}
+}

@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+*.pyc
+.pytest_cache/
+# Downloads, tracker state and output. Rebuilt by `nmleg update`.
+var/
+# Keys, such as a future Ghost Admin API key
+.env
+*.key

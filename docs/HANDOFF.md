@@ -1,0 +1,94 @@
+# Handoff, December 22, 2026
+
+Built in one day in a Claude chat, then moved to Claude Code. The user is building this for Land of Action; Heidi is the contact
+there and wrote the guidance.
+
+## Status
+
+Working and tested:
+- Reads the bill database and hearing schedule PDFs, detects changes, and writes the bulletin, master list page and editors' to-do list
+- News search, confirmed on the live sites by the user on December 22: all three outlets read in full
+- Stalled bills in the bulletin
+- Five example bulletins with matching master lists, in `sample/2026-replay/`
+
+Not done yet:
+- `master-list.csv` has only its header row. Land of Action has not supplied bills.
+- The tracker has never run during a live session. 2026 was replayed from saved files.
+- The three-times-a-day schedule (`ops/nmleg.plist`) is not switched on.
+- No git repository yet.
+
+## Next steps
+
+1. **Confirm the stalled threshold with 2025 data.** 7 days is based on 2026, a 30-day session. 2027 runs 60 days, like 2025. If the
+   zip is not in `var/cache` yet:
+
+       curl -o var/cache/LegInfo25.zip "https://www.nmlegis.gov/Sessions/25%20Regular/other/LegInfo25.zip"
+       unzip -o var/cache/LegInfo25.zip -d var/cache/2025
+       python3 tools/measure_waits.py var/cache/2025/*.accdb 2025
+
+   Compare with the 2026 "database only" table below, not the one with schedules. Pick the number of days by which most hearings that
+   will come have come, while a waiting bill still has a fair chance. Settle it with the user, then edit `data/site.json`.
+2. **Ghost draft posts: wait for the user's go-ahead.** The idea is to save each bulletin as a draft for an editor to approve, through
+   Ghost's Admin API (posts created from HTML with `?source=html`). The key must stay out of the repository.
+3. **Before January 19, 2027** (prefiling January 4-15, session January 19 to March 20):
+   - 2027 committee rosters, in `tools/build_reference.py`
+   - new House members and phone numbers, `data/legislators.json` (README lists the districts missing on December 22)
+   - committee rules, `data/rules.json` (several date from 2024 or 2025)
+   - confirm the Speaker and President pro tempore after the opening-day votes, `data/leadership.json`
+   - run `doctor` when prefiled bills appear, then switch on the schedule
+
+## Questions for Heidi
+
+- Who approves bulletins, and by what time?
+- Where will the master list live? A shared Google Sheet was suggested. The tracker reads a CSV today.
+- What is the master list page's real address? `master_list_url` in `data/site.json` is a placeholder.
+- Are 7 days, and 4 late in the session, the right limits for a stalled bill?
+
+## Decisions and why
+
+| Decision | Reason |
+|---|---|
+| Follow the master list, not districts or counties | The client's readers act on shared bills. An earlier version matched residents to districts; counties turned out to misdirect people |
+| Updates at 6:00, 11:30 and 19:00 Mountain | Each falls before a sign-up cutoff, or gives an evening to prepare |
+| A bill needs action if a hearing is posted, a floor vote is coming, it is on the governor's desk, or it is stalled | The user asked for only bills needing action, then for stalled ones too |
+| Stalled counts only for bills we support | A stalled bill we oppose is good news; asking for a hearing would backfire |
+| 7 days, or 4 in the last 14 days of the session | See the evidence below |
+| A committee's phone list repeats under each bill it is hearing | The user wants each entry to stand alone |
+| A story naming the bill number is added automatically; a headline match goes to editors | Topic words alone match many unrelated stories |
+| Headline matches count only from January 1 to the governor's deadline | The live test suggested September uranium stories for a bill that died in February |
+| Bill numbers match only within the same year | Numbers restart every session |
+
+## Evidence for the stalled threshold
+
+2026 House and Senate bills, 786 committee waits. "Came" is the share of hearings that had come by then. "Later" is the share of bills
+still waiting that were heard afterwards.
+
+| Days | Schedules and database: came | later | Database only: came | later |
+|---|---|---|---|---|
+| 3 | 32% | 70% | 24% | 56% |
+| 5 | 64% | 56% | 49% | 47% |
+| 7 | 84% | 39% | 76% | 32% |
+| 10 | 93% | 25% | 89% | 19% |
+| 14 | 98% | 11% | 96% | 9% |
+
+Bills reaching a committee in the last two weeks: after 4 days, 81% of hearings had come and 31% of those still waiting were heard
+later. After 7 days, 8%. (Schedules and database.)
+
+## Known gaps
+
+- **Santa Fe New Mexican stories outside its Legislature section are not opened.** Its end-of-session bill tracker, filed under local
+  news, named SB 2 and SB 29 and was missed.
+- **Albuquerque Journal stories that name a bill only in the text are missed.** Only headlines are read. Editors should search by hand.
+- **Companion bills are not linked.** SB 230 showed no news although its House twin, HB 288, had some.
+- **A bill's idea can pass in another bill.** SB 12 died, but a larger physician credit passed in SB 151. Editors must add this.
+- **The stalled clock starts when the tracker first sees a bill in a committee.** Starting mid-session undercounts waits.
+- **Stalled covers committees only.** Bills waiting for assignment, or in the Senate Committees' Committee, never count as stalled.
+- Tabled bills we support are not flagged for action, though people could ask for them to be taken up again.
+- "What's new" looks back 24 hours, so the same news can appear in more than one update a day.
+- At most five sponsors per bill are in the official database.
+
+## The example bulletins
+
+Weeks, days and bills were drawn at random from the 2026 session. Votes, hearings and news links are real. **Support and oppose labels,
+reasons and talking points were invented for the example**, and every page says so. `tools/replay_2026.py` holds the dated history of
+each bill by hand, because the final database shows only how bills ended.

@@ -1,0 +1,505 @@
+{
+ "HAAWC": {
+  "code": "HAAWC",
+  "email": "HAAWC@nmlegis.gov",
+  "speak": {
+   "how": "Join the committee's Zoom link on the daily schedule, or attend in person.",
+   "signup_hours": null
+  },
+  "written": {
+   "to": "HAAWC@nmlegis.gov",
+   "word_limit": null
+  },
+  "materials": {
+   "to": "HAAWC@nmlegis.gov",
+   "hours": 24,
+   "applies_to": "amendments, handouts and supplemental information"
+  },
+  "time_limits": [],
+  "unpublished": [
+   "sign-up requirement",
+   "speaking time limit",
+   "whether the 24-hour rule also covers a plain comment email"
+  ],
+  "as_of": "2026",
+  "source": "https://www.nmlegis.gov/Agendas/Standing/hSched020926.pdf"
+ },
+ "HAFC": {
+  "code": "HAFC",
+  "email": "HAFC@nmlegis.gov",
+  "speak": {
+   "how": "Public comment is taken on Zoom and in person for most hearings, at the chair's discretion. The daily agenda carries the Zoom link.",
+   "signup_hours": null
+  },
+  "written": {
+   "to": "HAFC@nmlegis.gov",
+   "word_limit": null
+  },
+  "materials": {
+   "to": "HAFC@nmlegis.gov",
+   "hours": 24,
+   "applies_to": "amendments, handouts and supplemental information"
+  },
+  "time_limits": [],
+  "unpublished": [
+   "sign-up requirement",
+   "speaking time limit",
+   "whether the 24-hour rule also covers a plain comment email"
+  ],
+  "as_of": "2026",
+  "source": "https://www.nmlegis.gov/Entity/House/Documents/Committees/HAFC%20Budget%20Hearing%20Guidelines%202026.pdf"
+ },
+ "HCEDC": {
+  "code": "HCEDC",
+  "email": "HCEDC@nmlegis.gov",
+  "speak": {
+   "how": "Join the committee's Zoom link on the daily schedule, or attend in person.",
+   "signup_hours": null
+  },
+  "written": {
+   "to": "HCEDC@nmlegis.gov",
+   "word_limit": null
+  },
+  "materials": {
+   "to": "HCEDC@nmlegis.gov",
+   "hours": 24,
+   "applies_to": "amendments, handouts and supplemental information"
+  },
+  "time_limits": [],
+  "unpublished": [
+   "sign-up requirement",
+   "speaking time limit",
+   "whether the 24-hour rule also covers a plain comment email"
+  ],
+  "as_of": "2026",
+  "source": "https://www.nmlegis.gov/Agendas/Standing/hSched020926.pdf"
+ },
+ "HCPAC": {
+  "code": "HCPAC",
+  "email": "HCPAC@nmlegis.gov",
+  "speak": {
+   "how": "Join the committee's Zoom link on the daily schedule, or attend in person.",
+   "signup_hours": null
+  },
+  "written": {
+   "to": "HCPAC@nmlegis.gov",
+   "word_limit": null
+  },
+  "materials": {
+   "to": "HCPAC@nmlegis.gov",
+   "hours": 24,
+   "applies_to": "amendments, handouts and supplemental information"
+  },
+  "time_limits": [],
+  "unpublished": [
+   "sign-up requirement",
+   "speaking time limit",
+   "whether the 24-hour rule also covers a plain comment email"
+  ],
+  "as_of": "2026",
+  "source": "https://www.nmlegis.gov/Agendas/Standing/hSched020926.pdf"
+ },
+ "HEC": {
+  "code": "HEC",
+  "email": "HEC@nmlegis.gov",
+  "speak": {
+   "how": "Join the committee's Zoom link on the daily schedule, or attend in person.",
+   "signup_hours": null
+  },
+  "written": {
+   "to": "HEC@nmlegis.gov",
+   "word_limit": null
+  },
+  "materials": {
+   "to": "HEC@nmlegis.gov",
+   "hours": 24,
+   "applies_to": "amendments, handouts and supplemental information"
+  },
+  "time_limits": [],
+  "unpublished": [
+   "sign-up requirement",
+   "speaking time limit",
+   "whether the 24-hour rule also covers a plain comment email"
+  ],
+  "as_of": "2026",
+  "source": "https://www.nmlegis.gov/Agendas/Standing/hSched020926.pdf"
+ },
+ "HENRC": {
+  "code": "HENRC",
+  "email": "HENRC@nmlegis.gov",
+  "speak": {
+   "how": "Join the committee's Zoom link on the daily schedule, or attend in person.",
+   "signup_hours": null
+  },
+  "written": {
+   "to": "HENRC@nmlegis.gov",
+   "word_limit": null
+  },
+  "materials": {
+   "to": "HENRC@nmlegis.gov",
+   "hours": 24,
+   "applies_to": "amendments, handouts and supplemental information"
+  },
+  "time_limits": [],
+  "unpublished": [
+   "sign-up requirement",
+   "speaking time limit",
+   "whether the 24-hour rule also covers a plain comment email"
+  ],
+  "as_of": "2026",
+  "source": "https://www.nmlegis.gov/Agendas/Standing/hSched020926.pdf"
+ },
+ "HGEIC": {
+  "code": "HGEIC",
+  "email": "HGEIC@nmlegis.gov",
+  "speak": {
+   "how": "Join the committee's Zoom link on the daily schedule, or attend in person.",
+   "signup_hours": null
+  },
+  "written": {
+   "to": "HGEIC@nmlegis.gov",
+   "word_limit": null
+  },
+  "materials": {
+   "to": "HGEIC@nmlegis.gov",
+   "hours": 24,
+   "applies_to": "amendments, handouts and supplemental information"
+  },
+  "time_limits": [],
+  "unpublished": [
+   "sign-up requirement",
+   "speaking time limit",
+   "whether the 24-hour rule also covers a plain comment email"
+  ],
+  "as_of": "2026",
+  "source": "https://www.nmlegis.gov/Agendas/Standing/hSched020926.pdf"
+ },
+ "HHHC": {
+  "code": "HHHC",
+  "email": "HHHC@nmlegis.gov",
+  "speak": {
+   "how": "Join the committee's Zoom link on the daily schedule, or attend in person.",
+   "signup_hours": null
+  },
+  "written": {
+   "to": "HHHC@nmlegis.gov",
+   "word_limit": null
+  },
+  "materials": {
+   "to": "HHHC@nmlegis.gov",
+   "hours": 24,
+   "applies_to": "amendments, handouts and supplemental information"
+  },
+  "time_limits": [],
+  "unpublished": [
+   "sign-up requirement",
+   "speaking time limit",
+   "whether the 24-hour rule also covers a plain comment email"
+  ],
+  "as_of": "2026",
+  "source": "https://www.nmlegis.gov/Agendas/Standing/hSched020926.pdf"
+ },
+ "HJC": {
+  "code": "HJC",
+  "email": "HJC@nmlegis.gov",
+  "speak": {
+   "how": "Join the committee's Zoom link on the daily schedule, or attend in person.",
+   "signup_hours": null
+  },
+  "written": {
+   "to": "HJC@nmlegis.gov",
+   "word_limit": null
+  },
+  "materials": {
+   "to": "HJC@nmlegis.gov",
+   "hours": 24,
+   "applies_to": "amendments, handouts and supplemental information"
+  },
+  "time_limits": [],
+  "unpublished": [
+   "sign-up requirement",
+   "speaking time limit",
+   "whether the 24-hour rule also covers a plain comment email"
+  ],
+  "as_of": "2026",
+  "source": "https://www.nmlegis.gov/Agendas/Standing/hSched020926.pdf"
+ },
+ "HLVMC": {
+  "code": "HLVMC",
+  "email": "HLVMC@nmlegis.gov",
+  "speak": {
+   "how": "Join the committee's Zoom link on the daily schedule, or attend in person.",
+   "signup_hours": null
+  },
+  "written": {
+   "to": "HLVMC@nmlegis.gov",
+   "word_limit": null
+  },
+  "materials": {
+   "to": "HLVMC@nmlegis.gov",
+   "hours": 24,
+   "applies_to": "amendments, handouts and supplemental information"
+  },
+  "time_limits": [],
+  "unpublished": [
+   "sign-up requirement",
+   "speaking time limit",
+   "whether the 24-hour rule also covers a plain comment email"
+  ],
+  "as_of": "2026",
+  "source": "https://www.nmlegis.gov/Agendas/Standing/hSched020926.pdf"
+ },
+ "HRDLC": {
+  "code": "HRDLC",
+  "email": "HRDLC@nmlegis.gov",
+  "speak": {
+   "how": "Join the committee's Zoom link on the daily schedule, or attend in person.",
+   "signup_hours": null
+  },
+  "written": {
+   "to": "HRDLC@nmlegis.gov",
+   "word_limit": null
+  },
+  "materials": {
+   "to": "HRDLC@nmlegis.gov",
+   "hours": 24,
+   "applies_to": "amendments, handouts and supplemental information"
+  },
+  "time_limits": [],
+  "unpublished": [
+   "sign-up requirement",
+   "speaking time limit",
+   "whether the 24-hour rule also covers a plain comment email"
+  ],
+  "as_of": "2026",
+  "source": "https://www.nmlegis.gov/Agendas/Standing/hSched020926.pdf"
+ },
+ "HTRC": {
+  "code": "HTRC",
+  "email": "HTRC@nmlegis.gov",
+  "speak": {
+   "how": "Join the committee's Zoom link on the daily schedule, or attend in person.",
+   "signup_hours": null
+  },
+  "written": {
+   "to": "HTRC@nmlegis.gov",
+   "word_limit": null
+  },
+  "materials": {
+   "to": "HTRC@nmlegis.gov",
+   "hours": 24,
+   "applies_to": "amendments, handouts and supplemental information"
+  },
+  "time_limits": [],
+  "unpublished": [
+   "sign-up requirement",
+   "speaking time limit",
+   "whether the 24-hour rule also covers a plain comment email"
+  ],
+  "as_of": "2026",
+  "source": "https://www.nmlegis.gov/Agendas/Standing/hSched020926.pdf"
+ },
+ "HTPWC": {
+  "code": "HTPWC",
+  "email": "HTPWC@nmlegis.gov",
+  "speak": {
+   "how": "Join the committee's Zoom link on the daily schedule, or attend in person.",
+   "signup_hours": null
+  },
+  "written": {
+   "to": "HTPWC@nmlegis.gov",
+   "word_limit": null
+  },
+  "materials": {
+   "to": "HTPWC@nmlegis.gov",
+   "hours": 24,
+   "applies_to": "amendments, handouts and supplemental information"
+  },
+  "time_limits": [],
+  "unpublished": [
+   "sign-up requirement",
+   "speaking time limit",
+   "whether the 24-hour rule also covers a plain comment email"
+  ],
+  "as_of": "2026",
+  "source": "https://www.nmlegis.gov/Agendas/Standing/hSched020926.pdf"
+ },
+ "SRC": {
+  "code": "SRC",
+  "email": "SRC.zoom@nmlegis.gov",
+  "speak": {
+   "how": "Email or sign in with the committee secretary: your name, the bill, support or oppose, in person or remote. Zoom requires being logged in to a Zoom account.",
+   "signup_hours": 1
+  },
+  "written": {
+   "to": "SRC.zoom@nmlegis.gov",
+   "word_limit": 300
+  },
+  "materials": {
+   "to": "SRC.comm1@nmlegis.gov",
+   "hours": 24,
+   "applies_to": "lengthy amendments and committee substitutes"
+  },
+  "time_limits": [
+   "Support: 15 minutes total, organized by the sponsor",
+   "Organized opposition: up to 10 minutes total, with a designated spokesperson",
+   "Unorganized opposition: up to 10 minutes total, 1 minute per speaker",
+   "Further comment only if time allows"
+  ],
+  "unpublished": [],
+  "as_of": "2026",
+  "source": "https://www.nmlegis.gov/Entity/Senate/Documents/SENATE%20RULES%20COMMITTEE%20PROCEDURES.pdf"
+ },
+ "SJC": {
+  "code": "SJC",
+  "email": "SJC.Zoom@nmlegis.gov",
+  "speak": {
+   "how": "Sign in with the SJC secretary. To speak by Zoom, email with the bill number, support or oppose, and whether you will be in person or on Zoom.",
+   "signup_hours": 1
+  },
+  "written": {
+   "to": "SJC.Zoom@nmlegis.gov",
+   "word_limit": 300
+  },
+  "materials": null,
+  "time_limits": [
+   "Support: 15 minutes total, organized by the sponsor",
+   "Coordinated opposition: up to 15 minutes total, with a designated spokesperson",
+   "Uncoordinated opposition: up to 10 minutes total, 1 minute per speaker"
+  ],
+  "unpublished": [],
+  "as_of": "2025",
+  "source": "https://www.nmlegis.gov/Entity/Senate/Documents/SJC_Procedures_25.pdf"
+ },
+ "STBTC": {
+  "code": "STBTC",
+  "email": "STBTC.zoom@nmlegis.gov",
+  "speak": {
+   "how": "Opposition: sign in with the committee secretary at least 1 hour before. Support: coordinate with the sponsor, whose speaker list is also due 1 hour before. For priority as an additional commenter, email 24 hours ahead with your name, the bill, support or oppose, in person or remote.",
+   "signup_hours": 1,
+   "priority_hours": 24
+  },
+  "written": {
+   "to": "STBTC.zoom@nmlegis.gov",
+   "word_limit": 300
+  },
+  "materials": null,
+  "time_limits": [
+   "Support: 20 minutes total, organized by the sponsor",
+   "Organized opposition: up to 15 minutes total",
+   "Unorganized opposition: up to 10 minutes total, 1 minute per speaker"
+  ],
+  "unpublished": [],
+  "as_of": "undated",
+  "source": "https://www.nmlegis.gov/Entity/Senate/Documents/STBTC%20COMMITTEE%20PROCEDURES.pdf"
+ },
+ "SCONC": {
+  "code": "SCONC",
+  "email": "SCONC.zoom@nmlegis.gov",
+  "speak": {
+   "how": "Attend in person (priority) or by Zoom. Support speakers are organized by the sponsor.",
+   "signup_hours": null
+  },
+  "written": {
+   "to": "SCONC.zoom@nmlegis.gov",
+   "word_limit": 300,
+   "note": "Members receive these comments after the hearing, so contact members directly if you want to be read before the vote."
+  },
+  "materials": {
+   "to": "SCONC.comm1@nmlegis.gov",
+   "hours": 24,
+   "applies_to": "lengthy amendments and substitutes from bill sponsors"
+  },
+  "time_limits": [
+   "Support: 10 minutes total",
+   "Opposition: 10 minutes total"
+  ],
+  "unpublished": [
+   "sign-up deadline"
+  ],
+  "as_of": "2025",
+  "source": "https://nmlegis.gov/Entity/Senate/Documents/SCONC_Procedures_25.pdf"
+ },
+ "SFC": {
+  "code": "SFC",
+  "email": "SFC.Zoom@nmlegis.gov",
+  "speak": {
+   "how": "Attend in person or join the committee's Zoom. Registered paid lobbyists may not testify by Zoom.",
+   "signup_hours": null
+  },
+  "written": {
+   "to": "SFC.Zoom@nmlegis.gov",
+   "word_limit": null
+  },
+  "materials": null,
+  "time_limits": [
+   "In person: 5 speakers in support and 5 against"
+  ],
+  "unpublished": [
+   "sign-up deadline",
+   "speaking time limit"
+  ],
+  "as_of": "2026",
+  "source": "https://www.nmlegis.gov/Entity/Senate/Documents/Committees/2026%20SFC%20Links%20for%20public.pdf"
+ },
+ "SHPAC": {
+  "code": "SHPAC",
+  "email": "SHPAC.Zoom@nmlegis.gov",
+  "speak": {
+   "how": "Email to register for the Zoom webinar, or attend in person.",
+   "signup_hours": null
+  },
+  "written": {
+   "to": "SHPAC.Zoom@nmlegis.gov",
+   "word_limit": null
+  },
+  "materials": null,
+  "time_limits": [],
+  "unpublished": [
+   "sign-up deadline",
+   "speaking time limit"
+  ],
+  "as_of": "2024",
+  "source": "https://www.nmlegis.gov/Agendas/Standing/sSched020524.pdf"
+ },
+ "SEC": {
+  "code": "SEC",
+  "email": "SEC.Zoom@nmlegis.gov",
+  "speak": {
+   "how": "Join the Zoom link on the schedule, or attend in person.",
+   "signup_hours": null
+  },
+  "written": {
+   "to": "SEC.Zoom@nmlegis.gov",
+   "word_limit": null
+  },
+  "materials": null,
+  "time_limits": [],
+  "unpublished": [
+   "sign-up deadline",
+   "speaking time limit"
+  ],
+  "as_of": "2024",
+  "source": "https://www.nmlegis.gov/Agendas/Standing/sSched012324.pdf"
+ },
+ "SIRC": {
+  "code": "SIRC",
+  "email": "SIRC.Zoom@nmlegis.gov",
+  "speak": {
+   "how": "Join the Zoom link on the schedule, or attend in person.",
+   "signup_hours": null
+  },
+  "written": {
+   "to": "SIRC.Zoom@nmlegis.gov",
+   "word_limit": null
+  },
+  "materials": null,
+  "time_limits": [],
+  "unpublished": [
+   "sign-up deadline",
+   "speaking time limit"
+  ],
+  "as_of": "2024",
+  "source": "https://nmsenate.com/wp-content/uploads/2024/01/1.24.24-Committee-Schedule.pdf"
+ }
+}
