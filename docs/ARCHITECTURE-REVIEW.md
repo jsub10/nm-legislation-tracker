@@ -1,0 +1,38 @@
+# Architecture review
+
+Started December 24, 2026. Read `docs/INPUTS-OUTPUTS.md` first: it lists each role's inputs and outputs and the open handoffs.
+Record decisions here as they are made, and move settled ones to "Decisions and why" in `docs/HANDOFF.md`.
+
+## How it fits together
+
+    Legislature (database, schedules, committee pages)  ─┐
+    News outlets (3)                                     ├─► tracker on the Mac ──► email ──► editor ──► forward ──► website operator ──► Ghost
+    Editors' list (master-list.csv)  ────────────────────┘      launchd, 3×/day        (approves)                  (pastes by hand)
+                                                                 state: var/nmleg.sqlite
+
+Inside the tracker, an update goes from download to stored state, then the decisions about each bill, then the files, then the email.
+
+## Points to examine
+
+Suggested order: 1 first, because it decides whether bulletins arrive in time to be useful.
+
+1. **Time from update to published post.** The 6:00 AM update exists for the 8:00 AM sign-up cutoff. In those two hours the editor
+   reads and forwards the email, and the website operator pastes and publishes: two people, three times a day, for 60 days. A
+   bulletin posted late tells people to sign up after the deadline. Linked to open handoff 2 (who approves, by when).
+2. **The master list's round trip.** The editors would keep it in a Google Sheet; someone exports a CSV onto the Mac. Nothing warns
+   when that copy is out of date. Open handoff 3.
+3. **One Mac does everything.** If it sleeps, loses its network or is off, updates run late or not at all. Its `var/nmleg.sqlite` is
+   the tracker's only memory.
+4. **Silent failures.** A crashed update sends nothing. The only signal is an email that does not arrive.
+5. **The website side.** Every bulletin is a new post, and the master list page is replaced by hand each time. Unknown whether Land
+   of Action also sends bulletins as Ghost newsletters, which limits the format (links within a page already failed in Ghost and in
+   email). Open handoff 4 (the master list page's address).
+6. **Inside the code.** Modules have clear jobs (`status.py` decisions, `bulletin.py` wording, `fetch.py` network). No known problem;
+   worth a proper review.
+
+## Still open from December 24
+
+- Confirm the latest test email (compact bulletin, no table links) reads well, and have the website operator do the checklist's
+  practice step: paste `sample/2026-replay/bulletin-2026-02-06.md` into a Ghost Markdown card and preview at desktop and phone width.
+- `sample/mock-2026/master-list.csv`, a synthetic 15-bill list, is git-ignored by the `master-list.csv` rule. Undecided whether to
+  rename and commit it.
