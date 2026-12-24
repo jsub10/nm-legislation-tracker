@@ -1,17 +1,30 @@
 # New Mexico legislation tracker for Land of Action
 
-Follows the bills on the Land of Action master list through every stage of the session and writes, three times a day:
+Follows the bills on the Land of Action master list through the New Mexico Legislature. Up to three times a day it writes:
 
 - **the bulletin**: only the bills that need action, each with where it is, whom to call, how to attend, and talking points
-- **the master list page**: every bill, with whether it needs action, sponsors, description, recommendation, reasons and coverage
-- **editors-to-do.txt**: text still to be written, wrong bill numbers, and bills whose text changed
+- **the master list page**: every bill on the list, with whether it needs action, sponsors, description, recommendation,
+  reasons and news coverage
+- **editors-to-do.txt**: text still to be written, wrong bill numbers, bills whose text changed, and possible news stories
 
-Facts come from the Legislature. Recommendations, reasons and talking points come only from your master list.
-Nothing is sent or posted: the output is files for an editor to review.
+Facts come from the Legislature. Recommendations, reasons and talking points come only from the master list. Nothing is sent or
+posted: the output is files for an editor to review and put on landofaction.org.
 
-## The master list
+## Quick start
 
-`master-list.csv` in this folder, one row per bill. Edit it in any spreadsheet program and save as CSV (UTF-8).
+Needs Python 3.10 or later and two command-line tools: `mdbtools` reads the bill database and `poppler` reads the schedule PDFs.
+No Python packages are needed to run it.
+
+    brew install mdbtools poppler       # Mac
+    python3 -m nmleg doctor             # check every live source
+    python3 -m nmleg update             # one update
+    open var/out/                       # the bulletin, master list page and editors' to-do list
+
+## Inputs
+
+### What the editors provide: `master-list.csv`
+
+One row per bill. Edit it in any spreadsheet program and save it as CSV (UTF-8). The tracker reads it and never changes it.
 
 | Column | What goes in it |
 |---|---|
@@ -22,62 +35,108 @@ Nothing is sent or posted: the output is files for an editor to review.
 | what_it_does | plain English |
 | why | reasons, one per line (or separated by a vertical bar) |
 | talking_points | one per line (or separated by a vertical bar) |
-| links | one per line: Headline (2027-01-29) https://...  To keep a story out: skip https://... |
+| links | one per line: `Headline (2027-01-29) https://...`. To keep a story out: `skip https://...` |
 | news_words | words that mark a headline as possibly about this bill, one set per line: `road bond`, then `road funding` |
 
-    python3 -m nmleg update       # refresh the data; also writes the bulletin if the list has bills
-    python3 -m nmleg bulletin     # rewrite the bulletin after editing the list
-    open var/out/                 # bulletin-DATE-TIME.html, master-list.html, editors-to-do.txt
+A row with a bad bill number or recommendation is reported in `editors-to-do.txt` and left out, never guessed at.
+`sample/example-master-list.csv` is a filled-in example.
 
-`sample/` has an example. `data/site.json` holds the master list address that bulletins link to, and `data/leadership.json`
-the chamber leaders. The database names up to five sponsors per bill; LegiScan shows the rest.
+### What is kept by hand: `data/`
 
-A bill needs action when it has a hearing posted, a floor vote coming, or is on the governor's desk.
-A bill you support also needs action when it is stalled: 7 days in a committee with no hearing, or 4 days in the last two weeks of the
-session. The count restarts when the bill moves or is heard. Change the numbers in `data/site.json`. All other bills appear only on the master
-list page, as "No Action Needed as of" the date. Every bill in the bulletin gets the same nine fields in the same order. Empty ones say so, and text an editor still owes shows as
-`[Editors: ... needed]`. "In the news" always has a line for the Santa Fe
-New Mexican, Source New Mexico and the Albuquerque Journal; add stories to the links column with a date so older bulletins stay true.
+| File | What it holds | When to update |
+|---|---|---|
+| `site.json` | master list page address, governor and switchboard phones, stalled-bill limits | when the site or a limit changes |
+| `session.json` | this session's first and last days, and the governor's deadline | each year |
+| `leadership.json` | Speaker, President pro tempore and floor leaders, by year | after opening-day votes |
+| `committees.json` | each committee's name, room, days, start time, chair and members | when assignments are published |
+| `rules.json` | each committee's rules for speaking and written comments, with year and source | when committees post new rules |
+| `legislators.json` | every legislator with party, phone, email and dates of service (from Open States) | after an election or vacancy |
 
-### The news search
+`committees.json` and `legislators.json` are rebuilt by `tools/build_reference.py`. The others are edited directly.
 
-Every update also reads the three outlets. A story that names the bill's number is added to the draft bulletin. A headline that only
-matches the bill's news_words goes to `editors-to-do.txt` as a possible story, ready to paste into the links column. An outlet that
-could not be read shows as "could not be fully checked today", never as "nothing found".
+### What is read live
+
+| Source | Address | Read with |
+|---|---|---|
+| Bill database | `nmlegis.gov/Sessions/{YY} Regular/other/LegInfo{YY}.zip` | `mdbtools` |
+| Hearing schedules, today and the next 3 days | `nmlegis.gov/Agendas/Standing/{h,s}Sched{MMDDYY}.pdf` | `poppler` (`pdftotext`) |
+| Source New Mexico | its public feed, plus one search for each bill added to the list | standard library |
+| Santa Fe New Mexican | its news sitemap, and story pages about the Legislature, each opened once | standard library |
+| Albuquerque Journal | its news and article sitemaps only (it bars searches and text mining) | standard library |
+
+`docs/DATA-SOURCES.md` has the file formats, codes and traps for each source.
+
+## What is generated
+
+Everything generated goes in `var/` (or the folder given with `--home`). `var/` is not in git.
+
+| Path | What it is | Kept? |
+|---|---|---|
+| `var/out/bulletin-YYYY-MM-DD-HHMM.html` | the bulletin for that update; Ghost needs only the part inside `<body>` | one per update |
+| `var/out/master-list.html` | the master list page | replaced each update |
+| `var/out/editors-to-do.txt` | what the editors still need to write or check | replaced each update |
+| `var/nmleg.sqlite` | the tracker's memory between runs: last bills and hearings, a log of changes, news stories seen, which sources failed | yes: back it up, and copy it if the tracker moves to another computer |
+| `var/cache/` | downloaded database and schedule PDFs; each `.modified` file lets the next download skip unchanged files | can be deleted; it is downloaded again |
+| `var/update.log` | output of scheduled runs (see `ops/nmleg.plist`) | grows; trim when you like |
+
+The bulletin and master list page are written only when the master list has at least one bill.
+
+## Commands
+
+    python3 -m nmleg update                          # download, compare with the last run, check the news, write the output
+    python3 -m nmleg bulletin                        # rewrite the output from the last update, e.g. after editing the list
+    python3 -m nmleg news                            # check the three news outlets and list what mentions each bill
+    python3 -m nmleg news --since 2027-01-19         # also read the outlets' archives from a date
+    python3 -m nmleg doctor                          # read every live source once and report what works
+
+Options before the command:
+
+- `--home FOLDER` keeps state and output somewhere other than `var/`. Use it for experiments, so the real state is untouched.
+- `--at 2026-02-08T19:00` pretends it is that Mountain time.
+- `bulletin` and `news` take `--list FILE` to read a master list other than `master-list.csv`.
+
+Replay a past evening from saved files, without the network:
+
+    python3 -m nmleg --home /tmp/replay --at 2026-02-08T19:00 update --accdb var/cache/LegInfo26.accdb --schedules pdftest/*Sched020926.pdf
+    python3 -m nmleg --home /tmp/replay --at 2026-02-08T19:00 bulletin --list sample/example-master-list.csv
+
+`--schedules` also takes the text versions in `tests/fixtures/`. Without `--accdb`, bills have no titles or sponsors.
+
+## How the bulletin decides
+
+A bill **needs action** when it has a hearing posted, a floor vote coming, or is on the governor's desk. A bill the list
+**supports** also needs action when it is **stalled**: 7 days in a committee with no hearing, or 4 days in the last two weeks of the
+session. The count restarts when the bill moves or is heard. A stalled bill the list opposes is good news, so it is not flagged.
+The limits are in `data/site.json`.
+
+Only bills that need action are in the bulletin, soonest deadline first, then stalled ones. All others are on the master list page,
+as "No Action Needed as of" the date. Signed and dead bills appear only there.
+
+Every bill in the bulletin has the same nine fields in the same order: what it does, where it is, what's new, calls to make, attend or
+comment, talking points, why we support or oppose it, sponsors, and in the news. An empty field says so, and text an editor still owes
+shows as `[Editors: ... needed]`. "In the news" always has a line for each of the three outlets.
+
+Each hearing's sign-up and written-comment deadlines are marked open, closing (due before the next update) or closed. Room and Zoom
+details come from the posted schedules, usually a day ahead. Before then, the tracker shows the committee's usual room and Zoom link,
+marked as not confirmed, and when it usually starts.
+
+A failed download is reported at the top of the bulletin. It is never treated as a cancelled hearing or as "no news".
+
+## The news search
+
+A story that names a bill's number is added to that bill's "In the news" automatically. A headline that only matches the bill's
+`news_words` goes to `editors-to-do.txt` as a possible story, ready to paste into the links column. An outlet that could not be read
+shows as "could not be fully checked today", never as "nothing found".
 
 | Outlet | What is read | What can be missed |
 |---|---|---|
-| Source New Mexico | full text, from its public feed, plus one search for each bill you add | little |
+| Source New Mexico | full text, from its public feed | little |
 | Santa Fe New Mexican | headlines, and the text of stories about the Legislature | bills named only in stories filed elsewhere |
-| Albuquerque Journal | headlines only; it bars automated searches and text mining | bills named only inside a story |
+| Albuquerque Journal | headlines only | bills named only inside a story |
 
-Possible stories count only from January 1 until the governor's last day to act. Up to 40 Santa Fe New Mexican stories are opened per run;
-if more are waiting, the news line says how many. The tracker keeps links, headlines and bill numbers, not story text. To check the news on its own, or to look further back:
-
-    python3 -m nmleg news
-    python3 -m nmleg news --since 2027-01-19
-
-`sample/2026-replay/` has five bulletins from real days in the 2026 session. To rebuild them:
-
-    python3 tools/replay_2026.py var/cache/LegInfo26.accdb pdftest sample/2026-replay
-
-## Start
-
-Needs Python 3.10+, `mdbtools` and `poppler` (Mac: `brew install mdbtools poppler`). No Python packages are required.
-
-    python3 -m nmleg doctor                                  # check every live source first
-    python3 -m nmleg update                                  # one update
-
-Replay a past evening without the network, keeping the real state in `var/` untouched:
-
-    python3 -m nmleg --home /tmp/replay --at 2026-02-08T19:00 update --schedules tests/fixtures/*Sched020926.txt
-    python3 -m nmleg --home /tmp/replay --at 2026-02-08T19:00 bulletin --list sample/example-master-list.csv
-
-Add titles and sponsors to a replay by naming that year's database too (`doctor` saves it in `var/cache`):
-
-    python3 -m nmleg --home /tmp/replay --at 2026-02-08T19:00 update --accdb var/cache/LegInfo26.accdb --schedules pdftest/*Sched020926.pdf
-
-Tests: `pip install pytest`, then `python3 -m pytest -q`.
+Possible stories count only from January 1 until the governor's last day to act. Up to 40 Santa Fe New Mexican stories are opened per
+run; if more are waiting, the news line says how many. The tracker keeps links, headlines and bill numbers, never story text. Add a
+date to each story in the links column so older bulletins stay true.
 
 ## Three updates a day (Mountain time)
 
@@ -87,46 +146,94 @@ Tests: `pip install pytest`, then `python3 -m pytest -q`.
 | 11:30 AM | Before the 12:30 PM cutoff for 1:30 PM hearings with a 1-hour rule; catches morning changes |
 | 7:00 PM | Tomorrow's hearings, in time to write that evening |
 
-Each hearing's sign-up and written-comment deadlines are marked `open`, `closing` (due before the next update) or `closed`.
-`ops/nmleg.plist` schedules this on a Mac. A failed download is reported and never treated as a cancelled hearing.
+`ops/nmleg.plist` schedules these on a Mac; the instructions are inside it. It is not switched on yet.
 
-Room and Zoom details come from the posted schedules, usually a day ahead. For a hearing known earlier only from the database,
-the tracker shows the committee's usual room and latest Zoom link of the year, marked as unconfirmed.
+## File structure
 
-## Layout
+    master-list.csv          the editors' list of bills (input)
+    data/                    hand-kept facts (input; see above)
+    nmleg/                   the tracker
+    tests/                   automated tests, with saved schedules in tests/fixtures/
+    tools/                   one-off scripts for maintainers
+    pdftest/                 all 51 official schedule PDFs of the 2026 session, for replays and tests of the PDF reader
+    sample/                  an example master list, and five example bulletins with master list pages from 2026
+    ops/nmleg.plist          the Mac schedule for three updates a day
+    docs/HANDOFF.md          status, decisions and why, next steps, known gaps
+    docs/DATA-SOURCES.md     official file formats, codes and traps
+    Heidi's guidance.md      the client's specification
+    CLAUDE.md                rules for Claude Code when working on this project
+    var/                     everything generated (not in git; see above)
 
-Each module depends only on those above it:
+### The `nmleg` package
 
-    nmleg/times.py      Mountain time, the update schedule, the session calendar
-    nmleg/fetch.py      all network access
-    nmleg/position.py   where a bill is: the only reader of the Legislature's location codes
-    nmleg/leginfo.py    the official bill database
-    nmleg/schedule.py   the hearing schedule PDFs
-    nmleg/masterlist.py the editors' master list
-    nmleg/news.py       the three news outlets
-    nmleg/status.py     each bill's hearing, deadlines, stalled days and changes (pure functions)
-    nmleg/bulletin.py   the bulletin and master list page (HTML only)
-    nmleg/store.py      SQLite memory between runs
-    nmleg/engine.py     one update, start to finish: connects the above to the network and the store
-    nmleg/__main__.py   the command line
+Each module uses only those above it in this list:
 
-`tools/replay_2026.py` rebuilds the examples, `tools/measure_waits.py` measures how long bills wait for hearings, and
-`tools/build_reference.py` rebuilds the rosters. `docs/` has the project's status, decisions and data formats.
+| Module | What it does |
+|---|---|
+| `times.py` | Mountain time, hearing times as the Legislature writes them, the update schedule, the session calendar |
+| `fetch.py` | all network access; every download reports its status, so a failure never hides |
+| `position.py` | where a bill is and who decides next; the only reader of the Legislature's location codes |
+| `leginfo.py` | the official bill database |
+| `schedule.py` | the hearing schedule PDFs |
+| `masterlist.py` | reads `master-list.csv` and lists what the editors still owe |
+| `news.py` | the three news outlets |
+| `status.py` | each bill's next hearing, deadlines, stalled days and changes since the last run; pure functions |
+| `bulletin.py` | the bulletin and master list page, as plain HTML for Ghost |
+| `store.py` | saves and loads `var/nmleg.sqlite` |
+| `engine.py` | one update, start to finish: connects the modules above to the network and the store |
+| `__main__.py` | the command line |
+
+### Tools
+
+| Script | What it does |
+|---|---|
+| `tools/replay_2026.py` | rebuilds `sample/2026-replay/`: `python3 tools/replay_2026.py var/cache/LegInfo26.accdb pdftest sample/2026-replay` |
+| `tools/measure_waits.py` | measures how long bills waited for hearings in a past session, the evidence behind the stalled limits |
+| `tools/build_reference.py` | rebuilds `data/legislators.json` and `data/committees.json` from Open States; needs the `pyyaml` package |
+
+The example bulletins use real votes, hearings and news. Their support and oppose labels, reasons and talking points were invented
+for the example, and every page says so.
+
+## Tests
+
+    pip install pytest
+    python3 -m pytest -q
+
+The tests need no network. They run against saved schedules and pages shaped like the outlets' real ones.
+
+| File | What it covers |
+|---|---|
+| `tests/test_sources.py` | times, the session calendar, bill numbers, location codes, schedule PDFs (including awkward 2026 layouts), failed downloads, the `data/` files |
+| `tests/test_status.py` | sign-up and comment deadlines, usual rooms and Zoom links, change detection, failed downloads that must not look like cancellations, a new year |
+| `tests/test_bulletin.py` | reading the master list, each bill's entry at every stage, the whole bulletin and master list page, writing the output, stalled bills |
+| `tests/test_news.py` | finding bill numbers in text, reading each outlet, archives after a gap, refused pages, keeping editors in charge |
+| `tests/common.py` | shared test data: a bill, a hearing, the saved schedules and one update |
+| `tests/fixtures/` | nine 2026 schedules as text |
+
+One test reads a real bill database and is skipped unless you name one:
+
+    NMLEG_ACCDB=var/cache/LegInfo26.accdb python3 -m pytest -q
+
+After changing what the bulletin says, rebuild `sample/2026-replay/` and look at the February 6 bulletin at desktop and phone width.
 
 ## Update before the session
 
 1. `data/committees.json`: 2026 rosters. Replace the lists in `tools/build_reference.py` once 2027 assignments are published.
-2. `data/legislators.json`: rerun the tool on a fresh copy of github.com/openstates/people. As of Dec 22, 2026 it had not
+2. `data/legislators.json`: rerun the tool on a fresh copy of github.com/openstates/people. As of December 22, 2026 it had not
    named the new members for H4, H7, H27, H38, H39, H50, H57, H59, H63, H64 and H66.
 3. `data/rules.json`: each entry has its year and source. Senate Judiciary and Conservation are from 2025; Senate Education,
    Health and Indian/Rural from 2024 schedules; Senate Tax is undated. House committees publish no speaking limits.
+4. `data/leadership.json`: confirm the Speaker and President pro tempore after the opening-day votes.
+5. Run `doctor` when prefiled bills appear, then switch on the schedule.
 
 ## Known limits
 
 - The PDF reader placed all 1,203 bill listings in the 51 official schedules of the 2026 session. Watch the `!` warnings for new layouts.
 - The database's own committee member lists are years out of date, so they are deliberately ignored.
-- Floor votes have no posted time, so those actions carry no deadline.
+- The database names up to five sponsors per bill; LegiScan shows the rest.
+- Floor votes have no posted time, so they carry no deadline.
 - The Legislature's site changes. `doctor` flags any bill it cannot place in a hearing.
+- More gaps, and the decisions behind the rules above, are in `docs/HANDOFF.md`.
 
 ## Credits
 
