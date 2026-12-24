@@ -25,6 +25,7 @@ No Python packages are needed to run it.
 ### What the editors provide: `master-list.csv`
 
 One row per bill. Edit it in any spreadsheet program and save it as CSV (UTF-8). The tracker reads it and never changes it.
+It is not in git. On a new computer, start it from the header row of `sample/example-master-list.csv`.
 
 | Column | What goes in it |
 |---|---|
@@ -150,7 +151,7 @@ date to each story in the links column so older bulletins stay true.
 
 ## File structure
 
-    master-list.csv          the editors' list of bills (input)
+    master-list.csv          the editors' list of bills (input; not in git)
     data/                    hand-kept facts (input; see above)
     nmleg/                   the tracker
     tests/                   automated tests, with saved schedules in tests/fixtures/
@@ -160,7 +161,7 @@ date to each story in the links column so older bulletins stay true.
     ops/nmleg.plist          the Mac schedule for three updates a day
     docs/HANDOFF.md          status, decisions and why, next steps, known gaps
     docs/DATA-SOURCES.md     official file formats, codes and traps
-    Heidi's guidance.md      the client's specification
+    Heidi's guidance.md      the client's specification (not in git)
     CLAUDE.md                rules for Claude Code when working on this project
     var/                     everything generated (not in git; see above)
 

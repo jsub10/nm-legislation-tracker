@@ -6,7 +6,7 @@ and a master list page, up to three times a day, as HTML for landofaction.org (a
 Read before changing behavior:
 - `docs/HANDOFF.md`: current status, decisions already made and why, what is next, known gaps
 - `docs/DATA-SOURCES.md`: official file formats, codes and traps
-- `Heidi's guidance.md`: the client's specification. Later decisions in HANDOFF.md override it where they differ
+- `Heidi's guidance.md`: the client's specification (local only, not in git). Later decisions in HANDOFF.md override it where they differ
 - `README.md`: how to run and use the tracker
 
 ## Commands
@@ -37,7 +37,7 @@ Needs `mdbtools` and `poppler` (Homebrew) and, for tests, `pytest`.
 
 - Facts come from the Legislature. Positions, reasons and talking points come only from `master-list.csv`. Never write or infer them,
   except in `sample/`, where they are labelled as assumptions.
-- `master-list.csv` belongs to the editors. Do not overwrite it.
+- `master-list.csv` belongs to the editors. Do not overwrite it. It is kept out of git on purpose; do not add it back.
 - Nothing is sent, posted or published automatically.
 - A failed download is reported. It must never look like "no hearing", "cancelled" or "no news".
 - Respect the outlets' rules in `docs/DATA-SOURCES.md`. For the Albuquerque Journal, read only its sitemaps: no search, no story pages.

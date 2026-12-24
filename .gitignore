@@ -7,3 +7,6 @@ var/
 # Keys, such as a future Ghost Admin API key
 .env
 *.key
+# The editors' list and the client's specification stay on this computer.
+master-list.csv
+Heidi's guidance.md
