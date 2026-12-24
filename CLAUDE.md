@@ -11,7 +11,7 @@ Read before changing behavior:
 
 ## Commands
 
-    python3 -m pytest -q                          # no network needed; one test is skipped without NMLEG_ACCDB
+    python3 -m pytest -q                          # no network; NMLEG_ACCDB=var/cache/LegInfo26.accdb adds the database check
     python3 -m nmleg doctor                       # check every official source (live)
     python3 -m nmleg update                       # one update; writes var/out/ (live)
     python3 -m nmleg news                         # check the three news outlets only (live)

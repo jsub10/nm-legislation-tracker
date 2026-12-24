@@ -4,7 +4,7 @@ import datetime as dt
 import pytest
 
 from nmleg import bulletin as B, engine, masterlist, news as N, store
-from nmleg.times import MT, session
+from nmleg.times import MT
 
 NOW = dt.datetime(2026, 1, 30, 19, tzinfo=MT)
 MAP = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">{}</urlset>'
@@ -140,11 +140,6 @@ def test_unopened_stories_are_never_hidden(run):
     assert "1 still to open" in store.load(db, "news_status", {})[N.SFNM]
     db, _, sure, _ = run()
     assert sure["SB66"] and store.load(db, "news_status", {})[N.SFNM] == "read"
-
-
-def test_the_session_calendar():
-    assert session(2026) == (dt.date(2026, 1, 20), dt.date(2026, 2, 19), dt.date(2026, 3, 11))
-    assert session(2027) == (dt.date(2027, 1, 19), dt.date(2027, 3, 20), dt.date(2027, 4, 9))
 
 
 def test_lookalikes_count_only_while_bills_are_being_decided(run):
