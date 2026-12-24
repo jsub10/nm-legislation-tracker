@@ -30,10 +30,10 @@ Not done yet:
 2. **Ghost draft posts: wait for the user's go-ahead.** The idea is to save each bulletin as a draft for an editor to approve, through
    Ghost's Admin API (posts created from HTML with `?source=html`). The key must stay out of the repository.
 3. **Before January 19, 2027** (prefiling January 4-15, session January 19 to March 20):
-   - 2027 committee rosters, in `tools/build_reference.py`
+   - committee members come from the Legislature's pages: run `doctor` once 2027 assignments are posted
    - new House members and phone numbers, `data/legislators.json` (README lists the districts missing on December 22)
-   - committee rules, `data/rules.json` (several date from 2024 or 2025)
-   - confirm the Speaker and President pro tempore after the opening-day votes, `data/leadership.json`
+   - which committees make speakers sign up ahead, `signup_hours` in `data/site.json`
+   - confirm the Speaker and President pro tempore after the opening-day votes, `leaders` in `data/site.json`
    - run `doctor` when prefiled bills appear, then switch on the schedule
 
 ## Questions for Heidi
@@ -56,6 +56,9 @@ Not done yet:
 | A story naming the bill number is added automatically; a headline match goes to editors | Topic words alone match many unrelated stories |
 | Headline matches count only from January 1 to the governor's deadline | The live test suggested September uranium stories for a bill that died in February |
 | Bill numbers match only within the same year | Numbers restart every session |
+| Committee members come from the Legislature's committee pages, not a file (December 24, 2026) | A hand-typed roster went stale every session. The pages are read once a day; the last good copy covers a failure |
+| Each entry links to the hearing's schedule for the committee's speaking rules; only sign-up cutoffs are kept, in `site.json` | Copied rules dated from 2024 and 2025 and could not be checked. The schedule is the committee's own current word. The cutoffs set the "act by" time |
+| The session calendar is computed, not kept in a file | The constitution fixes it: third Tuesday of January, 60 or 30 days, then 20 for the governor |
 
 ## Evidence for the stalled threshold
 

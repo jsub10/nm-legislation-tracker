@@ -1,12 +1,12 @@
 """Where bills stand between runs: deadlines, usual rooms, changes, and failures that must not look like news."""
 import datetime as dt
 
-from common import bill, schedules, update
-from nmleg import bulletin, engine, masterlist, status, store
+from common import bill, reference, schedules, update
+from nmleg import bulletin, masterlist, status, store
 from nmleg.times import MT, at
 
 NOW = dt.datetime(2026, 2, 8, 19, tzinfo=MT)
-REF = engine.reference(NOW.date())
+REF = reference(NOW.date())
 FAILED = [{"name": "x", "status": "failed: timeout"}]
 
 
@@ -16,7 +16,7 @@ def test_deadlines_follow_committee_rules():
     assert due("SB40", "signup") == at(dt.date(2026, 2, 9), "12:30 pm")     # Judiciary: 1 hour before 1:30
     assert due("SB40", "comment") == at(dt.date(2026, 2, 9), "1:30 pm")
     assert due("SB238", "signup") == at(dt.date(2026, 2, 9), "8:00 am")     # Rules: 1 hour before 9:00
-    assert "after the hearing" in " ".join(bulletin.attend(items["SB78"], REF))   # Conservation
+    assert 'on <a href="https://www.nmlegis.gov/Agendas/Standing/sSched020926.pdf">its posted schedule</a>' in bulletin.attend(items["SB78"], REF)[-1]
     # At 1:00 PM the Judiciary sign-up has closed, and comments are due before the next update.
     d = {i["bill"]["id"]: i for i in update({}, schedules(), REF, dt.datetime(2026, 2, 9, 13, 0, tzinfo=MT))[0]}["SB40"]["deadlines"]
     assert (d["signup"][1], d["comment"][1]) == ("closed", "closing")

@@ -1,0 +1,636 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>
+	Standing Committees - New Mexico Legislature
+</title><link href="/Content/css?v=cUg5-MMViQqEs_YL2OMy5MuIBxWJlZhtcr11XxqzgVQ1" rel="stylesheet"/>
+<link href="../favicon.ico?v=1" rel="shortcut icon" type="image/x-icon" /><meta name="google-site-verification" content="kIaN-zm0G27sjSZ51sPSO18BHZ7cCqFoYrRjLwYxz4Y" />
+    <style>
+        #reciteme-button {
+            /* Button Styling and Placement */
+            background: #00344c;
+            width: 60px;
+            height: 60px;
+            bottom: 14px;
+            right: 14px;
+            position: fixed;
+            border-radius: 50%;
+            z-index: 100;
+            cursor: pointer;
+        }
+
+            #reciteme-button:hover {
+                /* Hover Color */
+                background: #e9322e;
+            }
+
+            #reciteme-button img {
+                /** Button Image Size */
+                width: 50px;
+                height: 50px;
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+            }
+
+        #announcement-banner {
+            background-color: #ffcc00;
+            color: #000;
+            padding: 20px;
+            font-weight: bold;
+            border-bottom: 2px solid #ccc;
+        }
+        /* Announcement Banner */
+    </style>
+
+
+
+</head>
+<body>
+    <form method="post" action="./Standing_Committee?CommitteeCode=HXRC" id="ctl01">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="LO2fEuG8QRuxg1g81+6GCeM9kY4qbWSAAa/DXt8Whngv4HZf1SuQlJfyZSFnqeEjsj6fo5uE42G1CGLtZwNu5VWmWqZuA+wrBP/GXdKkQlo5E7yiy5gXnkFZLAPZmm3z3zQZwCbBalOQyr2+x8kLmThqoE4dO3yzoka6nRo2bjqvdsfhH2t75kQRHdiprXfOVHoGshm4Ryxk8XJbEC8vje1JFSEj/qUC/4xP2x5QDDhkRsDnu44f7GRnqIU4Q6/3KIQqLTzhoqxv5a1Rom/I6OUIG8RiYxK2aGV6PKeie/pBE0HFAPBg85T+hGNN/MMj1JNwyKkdBVUxg0KYLBGkgaPQP+xQAH8FCDL7Pt/WkewOoq50loDZLKROiuf9U6Hl2XCPIoUg2zOTy3hy7k62bJOw9Ypf11mujnXi9jgy7tmH4QcLuYi+G5tot1+EhSVXCaGTuRJDgd4j/AcRDcdaz82TUXb6H1Yy3bIdRnjKmm/CtEaH1rYxv9tMXG6Ad62sWLsqOErwMM5unrqOe9w9mZcJ4Rfi6ZMyovCzPk7i/SmaRmtvNuFWfV7xS5Fa2JAXNeTMddxYoVlH0fB2QxrZxIB0t0k/2UBYjS9KMU20NsjUDiSE+ldkqUqMmJvCfiSLwmODlIj7x7/RFvEtFqJ/dIqoxEMOOhX2YWc7/SgsMov+UXIvlMygeaxUNx4+aa2L52wBdB+3Ixa1PWyrzYoQFX3x1cvr1yTNO1KOLwW6+NbW0ud+LyJyWv+uvo7eymPr9UC/88GgLdH79yRDdqqm419sqTHaPK+dUTkIsNtnSdfjHBmhQ4PvL272iE6mHNhygKjJnJmKjEn/ZrNyPjEstqFbDug/lLKMVntQK2Folnsoz/hAwJOzgm5FFBfP56YoO/yQfjl7rbFkNYlf6yjXu1j/dpMMVNKPj458heA+R+WOYMl4ToaaIH0nBPNr7AL7pIwfB1kFqExuyuv1VZB2KWNINi83zATfz7zqfpYc+Aj+zQ0hMnAc1A/j/UJDd7Le2zjOy0rxLS+93IR8O5hKZKfsTgXDW9LHPQWNYVEFFeEfuccuNuCe7Z8k24N53HCuD7Pt0e8FAQahhxpbLOX4VuRqJLxrLXp4Sgm3cSKWS0bcOqU3M1Wfz2+kMMUevJhXrrwwhfmengkVTQc6zttdbs2G/Z5fs9QHDaerUFrpwJbE1q9A4KGzdIK+rjGnwCwPz7PMlZsJ/Tq1wD/8t++c5594tw4RGX5J36Ryfw7AEdxVVIiiNZjhYMMgtedbgp5m18/Cuuns4Y+e+yMfsaQMiBwV6oPIvbl4BNYIX1MCBK87S4p0h1iFl4dczHzRov6QfSsCDAudT/2O1w/iE3iq7/I2hLnkIglhSgz76DuF3hVbnkcUqE1qR5oR0ttM5NjlX6IsNwRk2fVIfzeeSwwlwuNmzdG+77M2BkgX/5xOS2A1y3xgW6YlNAqUF1UYU9Vsq/9GP6OAql9SI4sbzN400uRqrEpMpq6Crr/ozojifRRVw++Fi8BzfnTduVqHtHOt5JiNMBJhnC8AgkIFfqxIkL5WpYjVHIFiEKQgPtyjkaR8ZiO7q0Q3q5cT9dHOMaPeBkLeJHzGeQ1feicvNpKAG0zZTkZEBzHwAxv94rtCCn75pl4GNvU9gpdXT3Jkji6dRsslCWOjDwK8LbWx/BMs5ClcvXTXegp4Wj0MRVd8KgZmYVS3bdj2atW+MT+IWcvmVJw3dYrrA1yKqjV5/gzbzjEjFRKtI1B6NDKgiYTuWJvMXU6FK5tXLB2FUDdWWx3DuDbp3J2RrjbzbZOtNEguHdaMqdJYqJAk/x7Frdz23a43xEruvwjP2vwwMdOvtmadspFjt2zrT+Ih/AAiSXlxGRuQrAGzgIlECxBNOKy3Y9VMSxYu0Thh7X+ksQLo0cW5FqpX2qKeJgwgsR3S/pn6LuehZgOCFzLQFL2db3pw0d5G0qEJ+SaKPtFkeAqffKWns5tfhw/mjoANExnJNc4J8I5K1n4XhiKa7CHuNUVsw3KkYZ8K2iyXaFlzJgYtV8tVk871YOSkMc0LVxCyS4TkFks1hiNwadjsiVWAm5KPX7KqrCQEH2rLFUP2WVllrhdceeDWBtohi8UckWZob5Fm/bu0pzRTZVtZrQIp5erTNDktgCCgbx2P5+a8VLnJP4Gx6ln5Lzr51TDr5BXmrpRirizzIUNHJhiPXG9KVdyM9LncyuXEaB4JeUCVrdjlzVHTWkFTnNA81Ac+yrow4wrQY1p/LN1OEzMj1jS0MaMAlcjloXp1teRFZwlb/jFRpGkMm8RoxRdBZLY70wMt8jxw/7/fhOVkOCtZrKDMmiBUBRsne/38x67hgsc2Wuwh03Rp45xJZavKZ2HqbQW4b3H5Kol3YXFdfVPqHdzHOclep50/gk/tJTlwBWx1qLZedZ1gXq1ijh0Zg4zOXMc1bKHZLpkbESuFfW5BdXbzpo2bKEpfzdYdTUodOJEbDB9a9OnDYu292Cxmbu7iXB1XyPyPCD2isE3HhiCfPLO83JIyyNaU1vP0VmbccNQ9Fc8+kjELeksytNJ7R3qefsXRf7t/u4PIfTxvknm4YcAMjf/vy8SMzvLtffJFbURS6o+582QcDODinlBJloLV5n6tXiFgGM3MAnaLEHjCs9B4Dj2jgCWCBEyaNkDKde0krGRAmnTuCqElMXrFSC5bTcEN+i2gOk6kZldw6Lg/Vr2ytA+NWM1I3p/rHws7H3uUdwDb1wEMHZr26egIhNqRAa2KyRViQztbSDvHolhokve/acqENDwlpXmPyFVLHGtms0mUOkS0bFtRmKSJP2hoHnrTHNG7rmKu438T3Oiqn6+UR09XryM4edNdVZyb9H0l/ICtvmRj/G3GABHTbp3wc14SWaoRoS5MjWbGFjgV1hb8lcOZnVPxWnWRXxwiao2j2fupHdjO9TeggJNm4Y4dDdveVwCzj5XZYWVZtU10FbVvmQXkKuvw6pQcRrtvigK3QN17QCDsh2fgyRC30Xt5HrwTBWhNdShGi2VjKpQ7H9AMDtZXjlgMlTGv4vMOKZn3c+yjHrleXu+tp8Acm3FchBScAGBgFvAZVDuGKNm5fbicBW3yWmayC59ycnLjvMeowqmOX3kpFPangHwQmgRxltxi+Bnch+IXjR5488albOQB/G9tIQ4pB5mTmUR6tgrVoI4o32lznkc4W9LROqTCEi0oMycmfwzu95bpFLb8opYhamL0yvuLAlSysuli1HYMgu5LpvHmAit9bBUxpewCPOVh5iS9nEBlenxak0hH7crbgLAh213TkPtNCLt8xdtUpd3fOdVbbcB+XIAAMuhXFN3IJCpwWl3dXc98irXs+neAfMnT5pHV3jG4iIlOJCSxz+Vv5xgQEX8x3RpGVqytgfHMEWeEMvMHv+WYqokE6WVt9cf6+N4WLULT/5TIfwqSg/Iad8HuuMbPbVA2TnMb3tb5jUaeiItKFUw5qOE3pj1mT7pvxs6fzOv/knu70B0NBLUJEjeB/dSGnEqHQpOqzaAvAxNDCVFc+XBEHRFNtnxE8RnLGXkYmxIdSyCjm/Z+51Fuqe2BORC8XxChTCzp/K8pN4pWUBo5fkxT8l4ZfXgDjCFegqcJPAnsdDk4yaprmetnGsSXLOG0WGzkf/+3TZh9i6y5o/83sSbSiVGBF/mcgSK+AcwayyHbiomcUh267aQmPmMeutJAXDx+QSjJTMferO/CjDIJR4eWr/ppM+Y+tMd021Wp9O7TiY68Od7dukyUxDPmKl9g84sz0b3XKm3F62kpEVyIXBLh0WFjkVM+i124VWYMGkIp+NMfuUS+exLvfguy8o9NiPz+9ZvqhoqLlICiihdBotfOGtVO6cTAcECQedieZURpuhsWLwlVnPyHsIMrq2m0yhFcMtaWSYSFq2+kHSUh0Rxaj8e6/T/x7uM9wcgpdiKNUEpmdHTP3xd5/CLR3ANoowjkmNlrHaEslQquumI0zZzJgCqV2ndFo02E5Zl3shS0hzO6Sz+eBi+vvrIuL13Nwz4UMFs1Z4o7XnlmYXC8DEJaE23o9oXJEYVJdneufrG+3BbgyMXSV3UC14b56pV6LnxZUDCwTyLHKl6CvG5cjgmQocVKTclElOcD8pWSVWdkmGWEM+i393AYshdiOEFzRe4QaZyj0NdNdgNIHUZDiPl6er0DHIBSAkxb0/ChowpXj10/80zDyg1mijj848beRLXCPLosSdryQeOk8N67DALaBj1qOGDHL1ovBgvMoXULrZMenExkDAyJmbpOCwrkJMsioeOLqJlDNuZryxDtQ/T2jySvs1nRyxYFS6MrysyJc+pzxAEcWIRi5sw1nPAN8GOQiTkLaUmcLSmGYKztLL1bDoqEjfklmzftim4=" />
+
+
+<script src="../Scripts/jquery-3.4.1.min.js" type="text/javascript"></script>
+<script src="/bundles/MsAjaxJs?v=c42ygB2U07n37m_Sfa8ZbLGVu4Rr2gsBo7MvUEnJeZ81" type="text/javascript"></script>
+<script type="text/javascript">
+//<![CDATA[
+if (typeof(Sys) === 'undefined') throw new Error('ASP.NET Ajax client-side framework failed to load.');
+//]]>
+</script>
+
+<script src="../Scripts/respond.js" type="text/javascript"></script>
+<script src="../Scripts/bootstrap.min.js" type="text/javascript"></script>
+<script src="../Scripts/FooTable/footable.min.js" type="text/javascript"></script>
+<script src="/bundles/WebFormsJs?v=AAyiAYwMfvmwjNSBfIMrBAqfU5exDukMVhrRuZ-PDU01" type="text/javascript"></script>
+<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="F3FBE9B3" />
+<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="1QuA/L1O93SVQ6lgbTVcgPk2SX3hjdZUZtDeZi+aSWPzjx8QbtjkUbKtTMVmC67lEkyVNhHfOUP0hf046LFNX0nlT6+UbZJ7HNT/dYEc9D0kEQdeTcZMzQRXHebPTWKEOfYs/frihTBqQ/OxqnzQ8Eur4muHKBkPD5ktCmAyPSohvfKfy4uSirmSqXdYfSHC91NxRoWXpD2sgxKNJmncnQ==" />
+        
+        <script>
+            (function (i, s, o, g, r, a, m) {
+                i['GoogleAnalyticsObject'] = r; i[r] = i[r] || function () {
+                    (i[r].q = i[r].q || []).push(arguments)
+                }, i[r].l = 1 * new Date(); a = s.createElement(o),
+                    m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m)
+            })(window, document, 'script', '//www.google-analytics.com/analytics.js', 'ga');
+
+            ga('create', 'UA-70773781-1', 'auto');
+            ga('send', 'pageview');
+        </script>
+        <!-- Recite Me code -->
+        <script type="text/javascript">
+            // Location of your button image:
+            var buttonSrc = '/images/reciteme_button.png';
+        </script>
+        <script type="text/javascript">
+            var serviceUrl = "//api.reciteme.com/asset/js?key=";
+            var serviceKey = "88137f490c474af25e9769770e124fc311560d88";
+            var options = {};  // Options can be added as needed
+            var autoLoad = false;
+            var enableFragment = "#reciteEnable";
+            var loaded = [], frag = !1; window.location.hash === enableFragment && (frag = !0); function loadScript(c, b) { var a = document.createElement("script"); a.type = "text/javascript"; a.readyState ? a.onreadystatechange = function () { if ("loaded" == a.readyState || "complete" == a.readyState) a.onreadystatechange = null, void 0 != b && b() } : void 0 != b && (a.onload = function () { b() }); a.src = c; document.getElementsByTagName("head")[0].appendChild(a) } function _rc(c) { c += "="; for (var b = document.cookie.split(";"), a = 0; a < b.length; a++) { for (var d = b[a]; " " == d.charAt(0);) d = d.substring(1, d.length); if (0 == d.indexOf(c)) return d.substring(c.length, d.length) } return null } function loadService(c) { for (var b = serviceUrl + serviceKey, a = 0; a < loaded.length; a++) if (loaded[a] == b) return; loaded.push(b); loadScript(serviceUrl + serviceKey, function () { "function" === typeof _reciteLoaded && _reciteLoaded(); "function" == typeof c && c(); Recite.load(options); Recite.Event.subscribe("Recite:load", function () { Recite.enable() }) }) } "true" == _rc("Recite.Persist") && loadService(); if (autoLoad && "false" != _rc("Recite.Persist") || frag) document.addEventListener ? document.addEventListener("DOMContentLoaded", function (c) { loadService() }) : loadService();
+
+            // Floating Button:
+            function _reciteLoaded() {
+                if (reciteMeButton && reciteMeButton.parentNode) {
+                    reciteMeButton.parentNode.removeChild(reciteMeButton);
+                }
+            }
+
+            var reciteMeButton;
+            function _createReciteButton() {
+                var buttonParentSelector = 'body';
+                var buttonContainer = document.createElement("div");
+                var buttonImage = document.createElement("img");
+                var buttonAlt = "Launch Recite Me Accessibility and Language Support";
+                var buttonTitle = "Launch Recite Me";
+
+                buttonContainer.setAttribute('id', 'reciteme-button');
+                buttonContainer.setAttribute('title', buttonTitle);
+                buttonImage.setAttribute('alt', buttonAlt);
+                buttonImage.setAttribute('src', buttonSrc);
+                buttonContainer.appendChild(buttonImage);
+                var buttonParent = document.querySelector(buttonParentSelector);
+                buttonParent.appendChild(buttonContainer);
+                buttonContainer.addEventListener("click", function () {
+                    loadService();
+                    return false;
+                });
+                reciteMeButton = buttonContainer;
+            }
+            _createReciteButton();
+        </script>
+
+
+        <a class="skip-link" href="#maincontent">Skip to main content</a>
+
+
+        <div class="desktop-header hidden-xs" role="banner">
+            <div id="divBanner" style="background-color: transparent !important;">
+                <a id="linkHeader" href="../"><img id="imgHeader" class="center-block img-responsive" src="../Images/banner_logo.jpg" alt="New Mexico Legislature" /></a>
+            </div>
+        </div>
+        <div class="container body-content">
+            <nav class="navbar navbar-default yamm" role="navigation">
+                <div class="navbar-header main-navbar-header" role="menubar">
+                    <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#main-navigation">
+                        <span class="sr-only">Toggle navigation</span>
+                        <!--
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        -->
+                        Main Menu
+                    </button>
+                </div>
+                <!-- Collect the nav links, forms, and other content for toggling -->
+                <ul class="collapse navbar-collapse nav navbar-nav" id="main-navigation" role="menubar" aria-label="Navigation">
+                    <li><a href="/" role="menuitem">Home</a></li>
+                    <li class="dropdown">
+                        <a href="#" class="dropdown-toggle" data-toggle="dropdown">Districts</a>
+                        <ul class="dropdown-menu" role="menu">
+                            <li><a href="/Members/Find_By_Address_Redistrict">Find Your New District by Address</a></li>
+                            <li><a href="/Members/Districts">Districts</a></li>
+                            <li><a href="/Redistricting2021/Default">2021 Redistricting</a></li>
+                            <li><a href="/Redistricting2011/">2011 Redistricting (Archive)</a></li>
+                        </ul>
+                    </li>
+                    <li class="dropdown">
+                        <a href="#" class="dropdown-toggle" data-toggle="dropdown">Legislators</a>
+                        <ul class="dropdown-menu" role="menu">
+                            <li><a href="/Members/Find_My_Legislator">Find my Legislator</a></li>
+                            <li><a href="/Website_Tutorials?Video=FindingLegislators">Find my Legislator – Tutorial</a></li>
+                            <li><a href="/Members/Leadership">Leadership</a></li>
+                            <li><a href="/Members/Legislator_List?T=R">House</a></li>
+                            <li><a href="/Members/Legislator_List?T=S">Senate</a></li>
+                            <li><a href="/Members/Political_Composition">Political Composition</a></li>
+                            <li class="divider"></li>
+                            <li><a href="/Members/Former_Legislator_List">Former Legislators</a></li>
+                        </ul>
+                    </li>
+                    <li class="dropdown">
+                        <a href="#" class="dropdown-toggle" data-toggle="dropdown">Legislation</a>
+                        <ul class="dropdown-menu" role="menu">
+                            <li><a href="/Legislation/BillFinder/Number">Find Legislation by Number</a></li>
+                            <li><a href="/Legislation/BillFinder/Sponsor">Find Legislation by Sponsor</a></li>
+                            <li><a href="/Search">Find Legislation by Keyword</a></li>
+                            <li><a href="/Legislation/BillFinder/Subject">Find Legislation by Subject</a></li>
+                            <li class="divider"></li>
+                            <li><a href="/Legislation/Bill_Finder">Bill Finder</a></li>
+                            <li><a href="/Legislation/BillFinder/Capital_Outlay">Capital Outlay</a></li>
+                            <li><a href="/Legislation/Legislation_List">Daily Bill Locator</a></li>
+                            <li><a href="/Legislation/Action_Abbreviations">Key to Abbreviations</a></li>
+                            <li class="divider"></li>
+                            <li><a href="/MyRoundhouse/">MyRoundhouse</a></li>
+                            <li><a href="/Website_Tutorials?Video=FindingLegislation">Finding Legislation – Tutorial</a></li>
+                            <li><a href="/Website_Tutorials?Video=MyRoundhouse">How to Track Legislation – Tutorial</a></li>
+                            <li class="divider"></li>
+                            <li><a href="https://nmonesource.com/nmos/en/nav.do" target="_blank">New Mexico Law (Statutes)</a></li>
+                        </ul>
+                    </li>
+                    <li>
+                        <a href="/Legislation/BillFinder/Capital_Outlay/">Capital Outlay</a>
+                    </li>
+
+                    <li class="dropdown yamm-fw">
+                        <a href="#" class="dropdown-toggle" data-toggle="dropdown">Committees</a>
+                        <ul class="dropdown-menu" role="menu">
+                            <li>
+                                <div class="yamm-content" style="padding-top: 0;">
+
+                                    <div class="row hidden-xs" style="margin-top: 0;">
+                                        <ul class="col-sm-3 list-unstyled">
+                                            <li>
+                                                <p class="yamm-header"><strong>House of Representatives Session Committees</strong></p>
+                                            </li>
+                                        </ul>
+                                        <ul class="col-sm-3 list-unstyled">
+                                            <li>
+                                                <p class="yamm-header"><strong>Senate Session Committees</strong></p>
+                                            </li>
+                                        </ul>
+                                        <ul class="col-sm-6 list-unstyled">
+                                            <li>
+                                                <p class="yamm-header"><strong>Interim Committees</strong></p>
+                                            </li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="row">
+                                        <ul class="col-sm-3 list-unstyled">
+                                            <li>
+                                                <p class="yamm-header hidden-sm hidden-md hidden-lg"><strong>House of Representatives Session Committees</strong></p>
+                                            </li>
+                                            <li><a href="/Committee/Standing_Committee?CommitteeCode=HAAWC">Agriculture, Acequias And Water Resources</a></li>
+                                            <li><a href="/Committee/Standing_Committee?CommitteeCode=HAFC">Appropriations & Finance</a></li>
+                                            <li><a href="/Committee/Standing_Committee?CommitteeCode=HCEDC">Commerce & Economic Development</a></li>
+                                            <li><a href="/Committee/Standing_Committee?CommitteeCode=HCPAC">Consumer & Public Affairs</a></li>
+                                            <li><a href="/Committee/Standing_Committee?CommitteeCode=HEC">Education</a></li>
+                                            <li><a href="/Committee/Standing_Committee?CommitteeCode=HENRC">Energy, Environment & Natural Resources</a></li>
+                                            <li><a href="/Committee/Standing_Committee?CommitteeCode=HGEIC">Government, Elections & Indian Affairs</a></li>
+                                            <li><a href="/Committee/Standing_Committee?CommitteeCode=HHHC">Health & Human Services</a></li>
+                                            <li><a href="/Committee/Standing_Committee?CommitteeCode=HJC">Judiciary</a></li>
+                                            <li><a href="/Committee/Standing_Committee?CommitteeCode=HLVMC">Labor, Veterans' & Military Affairs</a></li>
+                                            <li><a href="/Committee/Standing_Committee?CommitteeCode=HXRC">Rules & Order Of Business</a></li>
+                                            <li><a href="/Committee/Standing_Committee?CommitteeCode=HRDLC">Rural Development, Land Grants And Cultural Affairs</a></li>
+                                            <li><a href="/Committee/Interim_Committee?CommitteeCode=HISC">Special Investigatory Committee</a></li>
+                                            <li><a href="/Committee/Standing_Committee?CommitteeCode=HTRC">Taxation & Revenue</a></li>
+                                            <li><a href="/Committee/Standing_Committee?CommitteeCode=HTPWC">Transportation, Public Works & Capital Improvements</a></li>
+                                        </ul>
+                                        <ul class="col-sm-3 list-unstyled">
+                                            <li>
+                                                <p class="yamm-header hidden-sm hidden-md hidden-lg"><strong>Senate Session Committees</strong></p>
+                                            </li>
+                                            <li><a href="/Committee/Standing_Committee?CommitteeCode=SXCC">Committees' Committee</a></li>
+                                            <li><a href="/Committee/Standing_Committee?CommitteeCode=SCONC">Conservation</a></li>
+                                            <li><a href="/Committee/Standing_Committee?CommitteeCode=SEC">Education</a></li>
+                                            <li><a href="/Committee/Standing_Committee?CommitteeCode=SFC">Finance</a></li>
+                                            <li><a href="/Committee/Standing_Committee?CommitteeCode=SHPAC">Health and Public Affairs</a></li>
+                                            <li><a href="/Committee/Standing_Committee?CommitteeCode=SIRC">Indian, Rural and Cultural Affairs</a></li>
+                                            <li><a href="/Committee/Standing_Committee?CommitteeCode=SJC">Judiciary</a></li>
+                                            <li><a href="/Committee/Standing_Committee?CommitteeCode=SRC">Rules</a></li>
+                                            <li><a href="/Committee/Standing_Committee?CommitteeCode=STBTC">Tax, Business and Transportation</a></li>
+                                        </ul>
+                                        <ul class="col-sm-3 list-unstyled">
+                                            <li>
+                                                <p class="yamm-header hidden-sm hidden-md hidden-lg"><strong>Interim Committees</strong></p>
+                                            </li>
+                                            <!--<li><a href="/Committee/Interim_Committee?CommitteeCode=BHS">Behavioral Health Subcommittee</a></li>-->
+                                            <li><a href="/Committee/Capitol_Buildings_Planning_Commission">Capitol Buildings Planning Commission</a></li>
+                                            <li><a href="/Committee/Interim_Committee?CommitteeCode=CRSC">Capitol Recognition Subcommittee</a></li>
+                                            <li><a href="/Committee/Interim_Committee?CommitteeCode=CSS">Capitol Security Subcommittee</a></li>
+                                            <li><a href="/Committee/Interim_Committee?CommitteeCode=CCJ">Courts, Corrections & Justice</a></li>
+                                            <li><a href="/Committee/Interim_Committee?CommitteeCode=ERDPC">Economic & Rural Development & Policy Committee</a></li>
+                                            <li><a href="/Committee/Interim_Committee?CommitteeCode=FRS">Facilities Review Subcommittee</a></li>
+                                            <li><a href="/Committee/Interim_Committee?CommitteeCode=ZFFSS">Federal Funding Stabilization & Affordability Subcommittee</a></li>
+                                            <li><a href="/Committee/Interim_Committee?CommitteeCode=IAC">Indian Affairs</a></li>
+                                            <li><a href="/Committee/Interim_Committee?CommitteeCode=LEC">Interim Legislative Ethics </a></li>
+                                            <li><a href="/Committee/Interim_Committee?CommitteeCode=IPOC">Investments & Pensions Oversight</a></li>
+                                            <li><a href="/Committee/Interim_Committee?CommitteeCode=LGC">Land Grant</a></li>
+                                            <li><a href="/Committee/Interim_Committee?CommitteeCode=ALC">Legislative Council</a></li>
+                                            <li><a href="/Entity/LESC/Default">Legislative Education Study</a></li>
+                                            <li><a href="/Entity/LFC/Default">Legislative Finance</a></li>
+                                            <li><a href="/Committee/Interim_Committee?CommitteeCode=ZLICW">Legislative Interim Committee Working Group</a></li>
+                            </li>
+                            <!--<ul class="list-unstyled">
+                                                    <li><a href="/Committee/Interim_Committee?CommitteeCode=DISC">Disabilities Concerns Subcommittee</a></li>
+                                                </ul>-->
+                        </ul>
+                        <ul class="col-sm-3 list-unstyled">
+                            <li><a href="/Committee/Interim_Committee?CommitteeCode=LHHS">Legislative Health & Human Services</a>
+                            <li><a href="/Committee/Interim_Committee?CommitteeCode=MVAC">Military & Veterans' Affairs</a></li>
+                            <li><a href="/Committee/Interim_Committee?CommitteeCode=MFA">Mortgage Finance Authority Act Oversight</a></li>
+                            <li><a href="/Committee/Interim_Committee?CommitteeCode=NMFA">New Mexico Finance Authority Oversight</a></li>
+                            <li><a href="/Committee/Interim_Committee?CommitteeCode=PSCO">Public School Capital Outlay Oversight Task Force</a></li>
+                            <li><a href="/Committee/Interim_Committee?CommitteeCode=RHMC">Radioactive & Hazardous Materials</a></li>
+                            <li><a href="/Committee/Interim_Committee?CommitteeCode=RSTP">Revenue Stabilization & Tax Policy</a></li>
+                            <li><a href="/Committee/Interim_Committee?CommitteeCode=STTC">Science, Technology & Telecommunications</a></li>
+                            <li><a href="/Committee/Interim_Committee?CommitteeCode=TSROC">Tobacco Settlement Revenue Oversight </a></li>
+                            <li><a href="/Committee/Interim_Committee?CommitteeCode=TIRS">Transportation Infrastructure Revenue Subcommittee</a></li>
+                            <li><a href="/Committee/Interim_Committee?CommitteeCode=WNR">Water & Natural Resources </a></li>
+                        </ul>
+        </div>
+        <div class="row" style="margin-top: 10px; margin-bottom: -15px;">
+            <ul class="col-sm-6 list-unstyled text-center">
+                <li><strong><a href="/Publications/Handbook/House_Standing_Committees_26.pdf" target="_blank">2026 House Standing Committees PDF</a></strong></li>
+                <li><strong><a href="/Publications/Handbook/Senate_Standing_Committees_26.pdf" target="_blank">2026 Senate Standing Committees PDF</a></strong></li>
+            </ul>
+            <ul class="col-sm-6 list-unstyled text-center">
+                <li><strong><a href="/Publications/2026_Interim_Committees.pdf">2026 Interim Committees PDF</a></strong></li>
+                <!--<li><strong><a href="/Agendas/StateLegislativeCalendar.pdf">2025 Tentative Interim Committee Calendar</a></strong></li>-->
+                <li><strong><a href="/Committee/Default">Archived Interim Committee Information</a></strong></li>
+            </ul>
+        </div>
+        </div>
+                    </li>
+                    </ul>
+                        <!--</div>-->
+        </li>
+                    <li>
+                        <a href="/Publications/">Publications</a>
+                    </li>
+        <li>
+            <a href="/Calendar/Whats_Happening">What's Happening</a>
+            <!--<a-- href="/Calendar/Session">What's Happening</a-->
+        </li>
+        <li>
+            <!--<a href="/Webcast/">Webcast</a>-->
+            <a href="https://sg001-harmony.sliq.net/00293/harmony" target="_blank">Webcast</a>
+        </li>
+        <li>
+            <a href="/Legislative_Library">Library</a>
+        </li>
+        <li class="dropdown">
+            <a href="#" class="dropdown-toggle" data-toggle="dropdown">Quick Links</a>
+            <ul class="dropdown-menu" role="menu">
+                <li><a href="/AccessibilityAccommodations/" target="_blank">ADA Access</a></li>
+                <li><a href="/AccessibilityAccommodations/pdfs/ADA Grievance Procedure25 final (1).pdf" target="_blank">ADA Grievance Procedure</a></li>
+                <li><a href="/Publications/anti_harassment_policy.pdf" target="_blank">Anti-Harassment Policy</a></li>
+                <li><a href="/Emergency_Notification" target="_blank">Capitol Emergency Notification Signup</a></li>
+                <li><a href="/Legislation/BillFinder/Capital_Outlay" target="_blank">Capital Outlay</a></li>
+                <li><a href="/Credits" target="_blank">Credits</a></li>
+                <li><a href="/Downloads" target="_blank">Downloads</a></li>
+                <li><a href="https://www.nmlegis.gov/Sessions/27 Regular/" target="_blank">Downloads- FTP</a></li>
+                <li><a href="/Employment" target="_blank">Employment</a></li>
+                <li><a href="/Glossary" target="_blank">Glossary of Legislative Terms</a></li>
+                <li><a href="/Legislation/Action_Abbreviations">Key to Abbreviations</a></li>
+                <li><a href="/Publications/Legislative_Contracts">Legislative Contracts</a></li>
+                <li><a href="/Publications/Handbook/Laws and Policies.pdf">Legislative Council Policies</a></li>
+                <li><a href="/MyRoundhouse/Default">MyRoundhouse</a></li>
+                <li><a href="/Other_Websites">Other Websites</a></li>
+                <li><a href="/Publications/Per_Diem_and_Mileage" target="_blank">Per Diem &amp; Mileage Rates for Legislators</a></li>
+                <li><a href="/Public_Records_Request">Public Records Request</a></li>
+                <li><a href="/Redistricting2021/">2021 Redistricting Information</a></li>
+                <li><a href="/Capitol_Flags">Request a Capitol Flag</a></li>
+                <li><a href="/Publications/Request_For_Proposals">Request for Proposals</a></li>
+                <li><a href="/Publications/Public%20Notice%20ADA%20Requirements.pdf">Public Notice: ADA Requirements</a></li>
+                <li><a href="/Publications/Session_Dates.pdf" target="_blank">Session Dates</a></li>
+                <li><a href="/Publications/Social_Calendar" target="_blank">Social Calendar</a></li>
+                <li><a href="/Visitors">Visit the Capitol</a></li>
+                <li><a href="/Website_Tutorials">Website Video Tutorials</a></li>
+            </ul>
+        </li>
+        <li class="dropdown">
+            <a href="#" class="dropdown-toggle" data-toggle="dropdown">Contact Us</a>
+            <ul class="dropdown-menu contact-list" role="menu" style="list-style: none; margin-left: 0 !important; padding-left: 0;">
+                <li>
+                    <a href="/Members/Find_My_Legislator">Find My Legislator</a>
+                </li>
+                <li>
+                    <a href="/Staff_Directory?Entity=LCS">Legislative Council Service</a>
+                    <span>505-986-4600</span>
+                    <a href="mailto:lcs@nmlegis.gov">lcs@nmlegis.gov</a>
+                </li>
+                <li>
+                    <a href="/Entity/LESC/Default">Legislative Education Study Committee</a>
+                    <span>505-986-4591</span>
+                    <a href="https://goo.gl/maps/W53KByo46jk">325 Don Gaspar, Suite 100<br />
+                        Santa Fe, NM 87501</a>
+                    <a href="mailto:lesc@nmlegis.gov">lesc@nmlegis.gov</a>
+                </li>
+                <li>
+                    <a href="/Entity/LFC/Default">Legislative Finance Committee</a>
+                    <span>505-986-4550</span>
+                    <a href="https://goo.gl/maps/W53KByo46jk">325 Don Gaspar, Suite 101<br />
+                        Santa Fe, NM 87501</a>
+                    <a href="mailto:lfc@nmlegis.gov">lfc@nmlegis.gov</a>
+                </li>
+                <li>
+                    <a href="/Entity/House/Default">House of Representatives</a>
+                    <span>505-986-4751</span>
+                    <a href="mailto:house@nmlegis.gov">house@nmlegis.gov</a>
+                </li>
+                <li>
+                    <a href="/Entity/Senate/Default">Senate</a>
+                    <span>505-986-4714</span>
+                    <a href="mailto:senate@nmlegis.gov">senate@nmlegis.gov</a>
+                </li>
+                <li>
+                    <div style="padding: 3px 20px 3px 20px!important;"><strong>Session Switchboard</strong></div>
+                    <span>505-986-4300</span>
+                    <!--<br />
+                                <span>505-986-4610 (fax)</span>
+                                    -->
+                </li>
+                <li>
+                    <a href="/Visitors">Legislative Information and Tours</a>
+                    <span>505-986-4589</span>
+                </li>
+                <li>
+                    <a href="/Staff_Directory?Entity=LBS">Legislative Building Services</a>
+                    <span>505-986-4575</span>
+                </li>
+                <li>
+                    <!--
+                                <a href="https://goo.gl/1Kmmj3">411 State Capitol, Santa Fe, NM 87501</a>
+                                -->
+                    <a href="https://goo.gl/maps/rdxjh64jABm">The Capitol is located at the corner of
+                                    <br />
+                        Old Santa Fe Trail and Paseo de Peralta<br />
+                        in Santa Fe</a>
+                    <span>505-986-4600</span>
+                    <a href="mailto:lcs@nmlegis.gov">lcs@nmlegis.gov</a>
+                </li>
+            </ul>
+        </li>
+        </ul>
+            </nav>
+            <ol class="breadcrumb">
+                <span id="siteMapBreadcrumbs"><a href="#siteMapBreadcrumbs_SkipLink">Skip Navigation Links</a><span>
+                        <li>
+                            <a id="siteMapBreadcrumbs_lnkPage_0" title="Committees" href="/Committee/Default">Committees</a>
+                        </li>
+                    </span><span> / </span><span>
+                        <li>
+                            <a id="siteMapBreadcrumbs_lnkPage_1" title="Standing Committees" href="/Committee/Standing_Committees">Standing Committees</a>
+                        </li>
+                    </span><span> / </span><span>
+                        <li>
+                            <a id="siteMapBreadcrumbs_lnkPage_2" title="House Standing Committees" href="/Committee/House_Standing">House Standing Committees</a>
+                        </li>
+                    </span><span> / </span><span class="active">
+                        <li>
+                            <a id="siteMapBreadcrumbs_lnkPage_3" title="House Rules &amp; Order Of Business" class="active" href="/Committee/Standing_Committee?CommitteeCode=HXRC">House Rules & Order Of Business</a>
+                        </li>
+                    </span><a id="siteMapBreadcrumbs_SkipLink"></a></span>
+            </ol>
+        <!--<div class="alert alert-danger text-center">The State Capitol will be closed on Wednesday 10/4/2023</div>-->
+        
+    <script type="text/javascript">
+        $(function () {
+            $('.footable').footable({
+            });
+        });
+    </script>
+    <!--Reference the SignalR library.
+    <script src="/Scripts/jquery.signalR-2.2.0.js"></script>
+    <script src="/signalr/hubs"></script>
+    <script src="/Scripts/SessionWebcast.js"></script>
+     -->
+    <table cellspacing="0" id="MainContent_formViewCommitteeInformation" width="100%">
+	<tr>
+		<td colspan="2">
+            <div class="panel panel-default full-width">
+                <div class="panel-heading">
+                    <h1 class="panel-title">
+                        <span id="MainContent_formViewCommitteeInformation_lblCommitteeName">House Rules & Order Of Business</span>
+                    </h1>
+                </div>
+                <div class="panel-body">
+                    
+                    <br />
+                    <table cellspacing="0" id="MainContent_formViewCommitteeInformation_formViewZoomLink">
+
+		</table>
+                    <br />
+                    <h5 style="margin-bottom: 10px;">
+                        <span id="MainContent_formViewCommitteeInformation_lblMeetingDate">At Call of Chair</span>
+                    </h5>
+
+
+                    <!--
+                    <div id="messageTable">
+                        <table>
+                            <tbody>
+                                <tr class="loading">
+                                    <td colspan="5">Loading Webcast Information...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    -->
+                    <br />
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h3 class="panel-title text-center" style="font-weight: bold;">Agenda</h3>
+                        </div>
+                        <div class="panel-body">
+                            <br />
+                            <br />
+                           <!-- <a id="MainContent_formViewCommitteeInformation_linkCommitteeSchedulePDF" href="/Calendar/Session" target="_blank">Click here to view PDF calendars</a>-->
+                            <br />
+                            <br />
+                            <!--div class="alert alert-danger">Please check the <a id="MainContent_formViewCommitteeInformation_linkPDFCalendars" href="/Calendar/Session" target="_blank">PDF calendars</a> for instructions on submitting public comment.</div-->
+                            
+                                    
+                                
+
+                        </div>
+                    </div>
+                    <!--
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h3 class="panel-title text-center" style="font-weight: bold;">Scheduled Legislation</h3></div><div class="panel-body">
+                            <div>
+			<table class="footable" cellspacing="0" cellpadding="3" align="Center" id="MainContent_formViewCommitteeInformation_gridViewScheduledLegislation">
+				<tr>
+					<td colspan="4">No legislation found</td>
+				</tr>
+			</table>
+		</div>
+                        </div>
+                    </div>
+                    -->
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h3 class="panel-title text-center" style="font-weight: bold;">Committee Members</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div>
+			<table class="footable" cellspacing="0" cellpadding="3" align="Center" id="MainContent_formViewCommitteeInformation_gridViewCommitteeMembers">
+				<thead>
+					<tr align="left">
+						<th data-breakpoints="xs sm" scope="col"><font color="Black"><a href="javascript:__doPostBack(&#39;ctl00$MainContent$formViewCommitteeInformation$gridViewCommitteeMembers&#39;,&#39;Sort$Title&#39;)"><font color="Black">Title</font></a></font></th><th scope="col"><font color="Black"><a href="javascript:__doPostBack(&#39;ctl00$MainContent$formViewCommitteeInformation$gridViewCommitteeMembers&#39;,&#39;Sort$LName&#39;)"><font color="Black">Name</font></a></font></th><th data-breakpoints="xs sm" scope="col"><font color="Black"><a href="javascript:__doPostBack(&#39;ctl00$MainContent$formViewCommitteeInformation$gridViewCommitteeMembers&#39;,&#39;Sort$District&#39;)"><font color="Black">District</font></a></font></th><th data-breakpoints="xs sm" scope="col"><font color="Black"><a href="javascript:__doPostBack(&#39;ctl00$MainContent$formViewCommitteeInformation$gridViewCommitteeMembers&#39;,&#39;Sort$Party&#39;)"><font color="Black">Party</font></a></font></th><th scope="col"><font color="Black"><a href="javascript:__doPostBack(&#39;ctl00$MainContent$formViewCommitteeInformation$gridViewCommitteeMembers&#39;,&#39;Sort$Full Status&#39;)"><font color="Black">Role</font></a></font></th>
+					</tr>
+				</thead><tbody>
+					<tr bgcolor="White">
+						<td><font color="Black">Representative</font></td><td class="padding-5px"><font color="Black">
+                                            <a id="MainContent_formViewCommitteeInformation_gridViewCommitteeMembers_linkLegislator_0" href="/Members/Legislator?SponCode=HROAN">Andrea Romero</a>
+                                        </font></td><td><font color="Black">46</font></td><td><font color="Black">D</font></td><td><font color="Black">Chair</font></td>
+					</tr><tr bgcolor="#EEEEEE">
+						<td><font color="Black">Representative</font></td><td class="padding-5px"><font color="Black">
+                                            <a id="MainContent_formViewCommitteeInformation_gridViewCommitteeMembers_linkLegislator_1" href="/Members/Legislator?SponCode=HGARR">Joy Garratt</a>
+                                        </font></td><td><font color="Black">29</font></td><td><font color="Black">D</font></td><td><font color="Black">Vice Chair</font></td>
+					</tr><tr bgcolor="White">
+						<td><font color="Black">Representative</font></td><td class="padding-5px"><font color="Black">
+                                            <a id="MainContent_formViewCommitteeInformation_gridViewCommitteeMembers_linkLegislator_2" href="/Members/Legislator?SponCode=HARMG">Gail Armstrong</a>
+                                        </font></td><td><font color="Black">49</font></td><td><font color="Black">R</font></td><td><font color="Black">Member</font></td>
+					</tr><tr bgcolor="#EEEEEE">
+						<td><font color="Black">Representative</font></td><td class="padding-5px"><font color="Black">
+                                            <a id="MainContent_formViewCommitteeInformation_gridViewCommitteeMembers_linkLegislator_3" href="/Members/Legislator?SponCode=HCHAN">Christine Chandler</a>
+                                        </font></td><td><font color="Black">43</font></td><td><font color="Black">D</font></td><td><font color="Black">Member</font></td>
+					</tr><tr bgcolor="White">
+						<td><font color="Black">Representative</font></td><td class="padding-5px"><font color="Black">
+                                            <a id="MainContent_formViewCommitteeInformation_gridViewCommitteeMembers_linkLegislator_4" href="/Members/Legislator?SponCode=HDUNC">Mark Duncan</a>
+                                        </font></td><td><font color="Black"> 2</font></td><td><font color="Black">R</font></td><td><font color="Black">Member</font></td>
+					</tr><tr bgcolor="#EEEEEE">
+						<td><font color="Black">Representative</font></td><td class="padding-5px"><font color="Black">
+                                            <a id="MainContent_formViewCommitteeInformation_gridViewCommitteeMembers_linkLegislator_5" href="/Members/Legislator?SponCode=HGADO">Doreen Y. Gallegos</a>
+                                        </font></td><td><font color="Black">52</font></td><td><font color="Black">D</font></td><td><font color="Black">Member</font></td>
+					</tr><tr bgcolor="White">
+						<td><font color="Black">Representative</font></td><td class="padding-5px"><font color="Black">
+                                            <a id="MainContent_formViewCommitteeInformation_gridViewCommitteeMembers_linkLegislator_6" href="/Members/Legislator?SponCode=HHERN">Joshua N. Hernandez</a>
+                                        </font></td><td><font color="Black">60</font></td><td><font color="Black">R</font></td><td><font color="Black">Member</font></td>
+					</tr><tr bgcolor="#EEEEEE">
+						<td><font color="Black">Representative</font></td><td class="padding-5px"><font color="Black">
+                                            <a id="MainContent_formViewCommitteeInformation_gridViewCommitteeMembers_linkLegislator_7" href="/Members/Legislator?SponCode=HHOCH">Dayan Hochman-Vigil</a>
+                                        </font></td><td><font color="Black">15</font></td><td><font color="Black">D</font></td><td><font color="Black">Member</font></td>
+					</tr><tr bgcolor="White">
+						<td><font color="Black">Representative</font></td><td class="padding-5px"><font color="Black">
+                                            <a id="MainContent_formViewCommitteeInformation_gridViewCommitteeMembers_linkLegislator_8" href="/Members/Legislator?SponCode=HJOHD">D. Wonda Johnson</a>
+                                        </font></td><td><font color="Black"> 5</font></td><td><font color="Black">D</font></td><td><font color="Black">Member</font></td>
+					</tr><tr bgcolor="#EEEEEE">
+						<td><font color="Black">Representative</font></td><td class="padding-5px"><font color="Black">
+                                            <a id="MainContent_formViewCommitteeInformation_gridViewCommitteeMembers_linkLegislator_9" href="/Members/Legislator?SponCode=HLARA">Raymundo Lara</a>
+                                        </font></td><td><font color="Black">34</font></td><td><font color="Black">D</font></td><td><font color="Black">Member</font></td>
+					</tr><tr bgcolor="White">
+						<td><font color="Black">Representative</font></td><td class="padding-5px"><font color="Black">
+                                            <a id="MainContent_formViewCommitteeInformation_gridViewCommitteeMembers_linkLegislator_10" href="/Members/Legislator?SponCode=HMAAL">Alan T. Martinez</a>
+                                        </font></td><td><font color="Black">23</font></td><td><font color="Black">R</font></td><td><font color="Black">Member</font></td>
+					</tr><tr bgcolor="#EEEEEE">
+						<td><font color="Black">Representative</font></td><td class="padding-5px"><font color="Black">
+                                            <a id="MainContent_formViewCommitteeInformation_gridViewCommitteeMembers_linkLegislator_11" href="/Members/Legislator?SponCode=HMARJ">Javier Martínez</a>
+                                        </font></td><td><font color="Black">11</font></td><td><font color="Black">D</font></td><td><font color="Black">Member</font></td>
+					</tr><tr bgcolor="White">
+						<td><font color="Black">Representative</font></td><td class="padding-5px"><font color="Black">
+                                            <a id="MainContent_formViewCommitteeInformation_gridViewCommitteeMembers_linkLegislator_12" href="/Members/Legislator?SponCode=HROMA">G. Andrés Romero</a>
+                                        </font></td><td><font color="Black">10</font></td><td><font color="Black">D</font></td><td><font color="Black">Member</font></td>
+					</tr><tr bgcolor="#EEEEEE">
+						<td><font color="Black">Representative</font></td><td class="padding-5px"><font color="Black">
+                                            <a id="MainContent_formViewCommitteeInformation_gridViewCommitteeMembers_linkLegislator_13" href="/Members/Legislator?SponCode=HSZCZ">Reena Szczepanski</a>
+                                        </font></td><td><font color="Black">47</font></td><td><font color="Black">D</font></td><td><font color="Black">Member</font></td>
+					</tr><tr bgcolor="White">
+						<td><font color="Black">Representative</font></td><td class="padding-5px"><font color="Black">
+                                            <a id="MainContent_formViewCommitteeInformation_gridViewCommitteeMembers_linkLegislator_14" href="/Members/Legislator?SponCode=HVINC">Harlan Vincent</a>
+                                        </font></td><td><font color="Black">56</font></td><td><font color="Black">R</font></td><td><font color="Black">Member</font></td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </td>
+	</tr>
+</table>
+    
+    
+    
+    
+    
+    
+
+
+        </div>
+        <div class="footer noprint" style="margin-top: -20px;">
+            <div class="row" style="margin-left: -5px; margin-right: -5px;">
+                <div class="col-xs-12 col-sm-8">
+                    <div style="display: block;">
+                        <img id="imgSeal" src="../Images/Capitol/seal.png" alt="State Seal" width="50" style="float: left; margin-left: 5px; margin-right: 5px;" />
+                        <div style="font-weight: bold;">
+                            <span>New Mexico Legislature © 2026</span>
+                            <br />
+                            <span>
+                                <a style="font-style: italic;" href="/Visitors" target="_blank">Visit the Capitol</a>
+                            </span>
+                            <br />
+                            <span>
+                                <a style="font-style: italic;" href="/PrivacyPolicy" target="_blank">Privacy Policy</a>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-12 col-sm-4">
+                    Email <a href="mailto:legis.webmaster@nmlegis.gov">legis.webmaster@nmlegis.gov</a> if you encounter an issue with the website or have a suggestion to improve it. This email is NOT for use to contact your legislators. Please contact them directly.
+                </div>
+            </div>
+        </div>
+
+    </form>
+</body>
+
+</html>

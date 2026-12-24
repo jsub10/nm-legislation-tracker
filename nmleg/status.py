@@ -3,7 +3,7 @@ changed since the last update. Pure functions: no files, no network."""
 import datetime as dt
 
 from .position import committees_after, position
-from .times import next_run
+from .times import next_run, session
 
 
 def by_bill(hearings):
@@ -60,10 +60,12 @@ def learn_usual(usual, hearings):
 
 
 def fill_usual(hearings, usual, committees):
-    """Fill gaps with the committee's usual details, and say so in h["assumed"]."""
+    """Fill gaps with the committee's usual details, and say so in h["assumed"]. What the schedules showed this year
+    comes first, then the committee's own page."""
     out = []
     for h in hearings:
-        known = {"room": committees.get(h["committee"], {}).get("room"), **usual.get(h["committee"], {})}
+        page = committees.get(h["committee"], {})
+        known = {"room": page.get("room"), "zoom": page.get("zoom"), **usual.get(h["committee"], {})}
         gaps = {k: known[k] for k in ("room", "zoom") if not h[k] and known.get(k)}
         out.append({**h, **gaps, "assumed": sorted(gaps)})
     return out
@@ -79,17 +81,16 @@ def remember_waits(old, new, hearings, today):
     return {k: {**b, "waiting_since": max(since(b), last.get((k, b["location"]), ""))} for k, b in new.items()}
 
 
-def deadlines(hearing, rules, now):
+def deadlines(hearing, signup_hours, now):
     """When to sign up to speak and when written comments are due, each as (time, state), and where comments go.
-    state: open, closing (due before the next update) or closed."""
-    r = rules.get(hearing["committee"], {})
+    state: open, closing (due before the next update) or closed. signup_hours: {committee: hours before the start}
+    for committees that make speakers sign up ahead. The email address is the one printed on the schedule."""
     start = dt.datetime.fromisoformat(hearing["starts"]) if hearing["starts"] else None
-    lead = (r.get("speak") or {}).get("signup_hours")
+    lead = signup_hours.get(hearing["committee"])
     soon = next_run(now)
     state = lambda t: (t, "closed" if t <= now else "closing" if t <= soon else "open")
     return {"signup": state(start - dt.timedelta(hours=lead)) if start and lead else None,
-            "comment": state(start) if start else None,
-            "email": (r.get("written") or {}).get("to") or hearing["email"] or r.get("email")}
+            "comment": state(start) if start else None, "email": hearing["email"]}
 
 
 def stalled(item, ref, now):
@@ -98,7 +99,7 @@ def stalled(item, ref, now):
     since, site = item["bill"].get("waiting_since"), ref["site"]
     if item["position"]["stage"] != "committee" or item["hearing"] or not since:
         return None
-    left = (dt.date.fromisoformat(ref["session"]["ends"]) - now.date()).days
+    left = (session(now.year)[1] - now.date()).days
     days = (now.date() - dt.date.fromisoformat(since)).days
     return days if days >= site["stalled_days_late" if left <= site["late_session_days"] else "stalled_days"] else None
 
@@ -120,7 +121,7 @@ def evaluate(bills, hearings, ref, now):
                    "ahead": committees_after(path, h["committee"]), "note": "location taken from the posted schedule"}
         item = {"bill": b, "position": pos, "hearing": h,
                 "heard": next((x["committee"] for x in hearings if not h and b["id"] in x["bills"] and x["date"] == today), None),
-                "deadlines": deadlines(h, ref["rules"], now) if h and pos["stage"] == "committee" else {}}
+                "deadlines": deadlines(h, ref["site"]["signup_hours"], now) if h and pos["stage"] == "committee" else {}}
         item["stalled"] = stalled(item, ref, now)
         out.append(item)
     return out

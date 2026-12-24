@@ -19,7 +19,7 @@ During a session the file name can carry a timestamp; `fetch.leginfo` picks the 
 | `HPREF`, `SPREF`, `HINT`, `SINT` | filed or received, not yet assigned |
 | `SCC` | Senate Committees' Committee: routes bills, does not judge them |
 | `HRC` | House Rules; `not prntd-HRC` marks bills held back in 30-day sessions |
-| other `H...` and `S...` codes | in that committee; names in `data/committees.json` |
+| other `H...` and `S...` codes | in that committee; names and members from the committee pages (below) |
 | `xCAL`, `xCAT`, `xFL` | waiting for a floor vote |
 | `xTBL` | tabled |
 | `xCNR` | waiting for one chamber to accept the other's changes |
@@ -59,4 +59,13 @@ Keep requests light: one second between pages, at most 40 story pages per run, a
 ## Session calendar
 
 Sessions open on the third Tuesday of January and run 60 days in odd years, 30 in even ones. The governor then has 20 days to act.
-2027 dates are in `data/session.json`.
+`times.session(year)` computes them; there is no file to update.
+
+## Committee pages
+
+`https://www.nmlegis.gov/Committee/Standing_Committee?CommitteeCode={code}`, one per standing committee, read at most once a day.
+House Rules is `HXRC` here but `HRC` in the bill database. `SXCC` (Senate Committees' Committee) is skipped. The tracker reads
+elements by id: `lblCommitteeName`, `lblMeetingDate` (for example `Monday, Wednesday & Friday- 1:30 p.m. (Room 309)`, or
+`At Call of Chair`), the Zoom link, and the table `gridViewCommitteeMembers`, whose rows are title, name, district, party and role
+(Chair, Vice Chair, Ranking Member, Member). A seat can be empty: in December 2026 House Consumer & Public Affairs listed no chair.
+The pages carry no rules for the public; those are printed on each schedule.

@@ -4,29 +4,63 @@ the store."""
 import datetime as dt
 import json
 import pathlib
+import time
 
-from . import bulletin, fetch, leginfo, masterlist, news, schedule, status, store
+from . import bulletin, committees, fetch, leginfo, masterlist, news, schedule, status, store
+from .times import MT
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 
 
-def reference(today):
-    """The hand-kept facts in data/: committees, their rules, legislators serving today, leaders, session, site."""
-    read = lambda n: json.loads((DATA / n).read_text("utf8"))
-    live = [l for l in read("legislators.json") if l["start"] <= today.isoformat() <= l["end"]]
-    return {"committees": read("committees.json"), "rules": read("rules.json"), "legislators": {l["district"]: l for l in live},
-            "session": read("session.json"), "leaders": read("leadership.json").get(str(today.year), {}), "site": read("site.json")}
+def read_data(name):
+    """One file from data/, without its notes: top-level keys that start with _ (_about, _example) are for people."""
+    return {k: v for k, v in json.loads((DATA / name).read_text("utf8")).items() if not k.startswith("_")}
 
 
-def master_list(ref):
-    return ROOT / ref["site"]["master_list_file"]
+def reference(today, cache):
+    """What the tracker knows besides the bills: committees (from the pages refresh_committees saved in cache),
+    legislators serving today, this year's leaders, and the site settings."""
+    site = read_data("site.json")
+    live = [l for l in read_data("legislators.json")["legislators"] if l["start"] <= today.isoformat() <= l["end"]]
+    pages = {c: cache / f"committee-{c}.html" for c in committees.CODES}
+    return {"committees": {c: committees.parse(f.read_text("utf8", "replace"), c) for c, f in pages.items() if f.exists()},
+            "legislators": {l["district"]: l for l in live}, "leaders": site["leaders"].get(str(today.year), {}), "site": site}
+
+
+def master_list():
+    return ROOT / "master-list.csv"
+
+
+def refresh_committees(now, cache, get=fetch.text, pause=0.5):
+    """Download each committee's page, at most once a day. A page that fails, or lists no members, leaves the last good
+    copy in place. -> source entry"""
+    cache.mkdir(parents=True, exist_ok=True)
+    read, kept, missing = 0, [], []
+    for code in committees.CODES:
+        path = cache / f"committee-{code}.html"
+        if path.exists() and dt.datetime.fromtimestamp(path.stat().st_mtime, MT).date() == now.date():
+            continue
+        time.sleep(pause)
+        markup, state = get(fetch.committee_url(code))
+        try:
+            committees.parse(markup or "", code)
+        except ValueError:
+            (kept if path.exists() else missing).append(f"{code} ({state if markup is None else 'no member list'})")
+            continue
+        part = path.with_suffix(".part")
+        part.write_text(markup, encoding="utf8")
+        part.replace(path)
+        read += 1
+    problems = [f"{what} {', '.join(codes)}" for what, codes in (("no page for", missing), ("last saved copy used for", kept)) if codes]
+    state = ("failed: " if missing else "updated; ") + "; ".join(problems) if problems else "updated" if read else "unchanged"
+    return {"name": "committee pages", "status": state, "url": fetch.committee_url("HJC").rsplit("=", 1)[0]}
 
 
 def collect(now, cache):
     """Live sources. Missing pieces are reported, and yesterday's data is not mistaken for today's."""
     cache.mkdir(parents=True, exist_ok=True)
-    sources, bills = [], None
+    sources, bills = [refresh_committees(now, cache)], None
     path, state, url = fetch.leginfo(now.year, cache)
     if path:
         bills = leginfo.bills(leginfo.unzip(path, cache))
@@ -52,7 +86,8 @@ def replay(accdb, schedules):
     hearings, sources = [], [{"name": "replay", "status": "updated", "url": accdb}]
     for f in map(pathlib.Path, schedules or []):
         text = schedule.pdf_text(f) if f.suffix == ".pdf" else f.read_text("utf8")
-        found, warn = schedule.parse(text, f.name[0].upper(), str(f))
+        url = fetch.schedule_url(f.stem + ".pdf")             # link readers to the official copy
+        found, warn = schedule.parse(text, f.name[0].upper(), url)
         hearings += found
         sources.append({"name": f.name, "status": "updated", "url": str(f), "warnings": warn})
     if bills and hearings:

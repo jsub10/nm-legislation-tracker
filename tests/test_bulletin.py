@@ -4,13 +4,13 @@ import re
 
 import pytest
 
-from common import OK, bill, hearing, update
+from common import OK, bill, hearing, reference, update
 from nmleg import bulletin as B, engine, masterlist, status, store
 from nmleg.position import position
 from nmleg.times import MT
 
 NOW = dt.datetime(2027, 2, 10, 19, tzinfo=MT)
-REF = engine.reference(NOW.date())
+REF = reference(NOW.date())
 PEOPLE = [{"code": "HCHAN", "name": "Chandler, Christine", "party": "D", "seat": "H43"},
           {"code": "SNAVA", "name": "Nava, Cindy", "party": "D", "seat": "S9"}]
 SCHEDULED = {"scheduled": "2027-02-12", "hearing_time": "1:30 PM"}
@@ -108,6 +108,19 @@ def test_every_bill_has_the_same_fields_in_the_same_order():
     ("support", {"location": "HTBL"}, "taken up again")])
 def test_calls_match_the_stage_and_the_recommendation(side, change, says):
     assert says in full(side, **change)
+
+
+def test_the_governors_deadline_follows_the_calendar():
+    assert "The governor has 3 days (Sundays excepted) to act." in full(location="PASS")
+    assert B.governor_note(dt.datetime(2027, 3, 18, 19, tzinfo=MT)) == "The governor has until April 9, 2027 to act."
+
+
+def test_a_committee_whose_page_could_not_be_read():
+    """HTRC has no saved page in the fixtures: callers get the switchboard, and no field is left empty."""
+    text = full(location="HTRC", referrals_h="HTRC")
+    assert "Call the House switchboard, 505-986-4751, and ask for the committee." in text
+    text = B.entry_html(update({"HB1": bill(location="HTRC")}, [hearing(["HB1"], committee="HTRC")], REF, NOW)[0][0], entry(), (), REF, NOW)
+    assert "The member list could not be read today." in text
 
 
 def test_no_call_for_a_hearing_the_day_it_was_heard():

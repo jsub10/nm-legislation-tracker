@@ -2,17 +2,18 @@
 
 Set NMLEG_ACCDB to a LegInfo database (doctor saves one in var/cache) to run the database check."""
 import datetime as dt
+import json
 import os
 
 import pytest
 
-from common import FIX, bill, schedules
-from nmleg import engine, fetch, leginfo, schedule
+from common import FIX, bill, reference, schedules
+from nmleg import committees, engine, fetch, leginfo, schedule
 from nmleg.position import bill_id, position
 from nmleg.times import MT, clock, next_run, session
 
 NOW = dt.datetime(2026, 2, 8, 19, tzinfo=MT)
-REF = engine.reference(NOW.date())
+REF = reference(NOW.date())
 
 
 @pytest.mark.parametrize("text,want", [("1:30 PM or Half Hour After Floor Session", (13, 30)), ("8 am", (8, 0)), ("9:00", (9, 0)),
@@ -100,19 +101,58 @@ def test_bad_pdf_is_reported_not_fatal(tmp_path, monkeypatch):
     bad.write_text("<html>error</html>")
     monkeypatch.setattr(fetch, "leginfo", lambda y, c: (None, "not posted", "u"))
     monkeypatch.setattr(fetch, "schedules", lambda d, c: [{"chamber": "H", "url": "u/x.pdf", "path": bad, "status": "updated"}])
+    monkeypatch.setattr(engine, "refresh_committees", lambda now, cache: {"name": "committee pages", "status": "unchanged"})
     _, hear, sources = engine.collect(NOW, tmp_path)
-    assert hear == [] and "not a PDF" in sources[1]["status"] and not bad.exists()
+    assert hear == [] and "not a PDF" in sources[-1]["status"] and not bad.exists()
 
 
 def test_reference_data():
     assert set(REF["legislators"]) == {f"H{n}" for n in range(1, 71)} | {f"S{n}" for n in range(1, 43)}
+    assert set(REF["committees"]) == {"HJC", "SJC", "HRC"}
     for code, c in REF["committees"].items():
-        assert len(set(c["seats"])) == len(c["seats"]) and all(s[0] == code[0] for s in c["seats"])
-        assert code == "HRC" or code in REF["rules"]
+        assert len(set(c["seats"])) == len(c["seats"]) and all(s[0] == code[0] for s in c["seats"]) and c["chair"] == c["seats"][0]
+        assert all(s in REF["legislators"] for s in c["seats"])
+
+
+def test_committee_pages():
+    page = lambda c: committees.parse((FIX / f"committee-{c}.html").read_text("utf8"), c)
+    hjc, sjc, hrc = page("HJC"), page("SJC"), page("HRC")
+    assert (hjc["name"], hjc["room"], hjc["start"], hjc["chair"], hjc["vice"]) == ("House Judiciary", "309", "13:30", "H43", "H46")
+    assert len(hjc["seats"]) == 10 and hjc["zoom"].endswith("85261255418")
+    assert (sjc["start"], sjc["chair"], sjc["seats"][2]) == ("13:00", "S31", "S35")              # ranking member third
+    assert (hrc["name"], hrc["room"], hrc["start"], hrc["zoom"]) == ("House Rules & Order Of Business", None, None, None)   # "At Call of Chair"
+    with pytest.raises(ValueError):
+        committees.parse("<html>Too many requests</html>", "HJC")
+
+
+def test_committee_pages_keep_the_last_good_copy(tmp_path):
+    good = (FIX / "committee-HJC.html").read_text("utf8")
+    first = engine.refresh_committees(NOW, tmp_path, get=lambda u: (good, "read") if u.endswith("=HJC") else (None, "failed: HTTP 500"), pause=0)
+    assert first["status"].startswith("failed: no page for HAAWC (failed: HTTP 500)")
+    later = dt.datetime.now(MT) + dt.timedelta(days=1)                                       # the saved copy is a day old
+    second = engine.refresh_committees(later, tmp_path, get=lambda u: ("<html>Too many requests</html>", "read"), pause=0)
+    assert "last saved copy used for HJC (no member list)" in second["status"]
+    assert engine.reference(NOW.date(), tmp_path)["committees"]["HJC"]["chair"] == "H43"
+    asked = []
+    engine.refresh_committees(dt.datetime.now(MT), tmp_path, get=lambda u: asked.append(u) or (None, "failed: offline"), pause=0)
+    assert len(asked) == len(committees.CODES) - 1 and not any(u.endswith("=HJC") for u in asked)   # HJC was saved today
+
+
+def test_each_data_file_explains_itself():
+    """Both data/ files start with _about and an _example shaped like the real data, and the tracker skips both."""
+    assert sorted(f.name for f in engine.DATA.glob("*.json")) == ["legislators.json", "site.json"]
+    for name in ("legislators.json", "site.json"):
+        raw = json.loads((engine.DATA / name).read_text("utf8"))
+        assert list(raw)[:2] == ["_about", "_example"] and not any(k.startswith("_") for k in engine.read_data(name))
+    legislators = json.loads((engine.DATA / "legislators.json").read_text("utf8"))
+    assert set(legislators["_example"]) == set(legislators["legislators"][0])
+    site = json.loads((engine.DATA / "site.json").read_text("utf8"))
+    assert set(site["_example"]) == set(engine.read_data("site.json"))
 
 
 def test_leaders_are_dated():
-    assert dict(engine.reference(dt.date(2026, 2, 1))["leaders"]["S"])["Majority floor leader"] == "S25"
+    assert dict(reference(dt.date(2026, 2, 1))["leaders"]["S"])["Majority floor leader"] == "S25"
+    assert dict(reference(dt.date(2027, 2, 1))["leaders"]["S"])["Majority floor leader"] == "S24"
 
 
 @pytest.mark.skipif("NMLEG_ACCDB" not in os.environ, reason="needs a LegInfo database")

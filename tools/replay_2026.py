@@ -1,6 +1,7 @@
 """Rebuild five evening bulletins, each with that day's master list page, from the 2026 session.
 
 Usage: python3 tools/replay_2026.py LegInfo26.accdb FOLDER_OF_SCHEDULES OUTPUT_FOLDER
+Committee members come from the committee pages in var/cache, saved by `python3 -m nmleg doctor` or `update`.
 Bills, weeks and days were drawn at random (seeds 2026 and 2027). Dates of each step come from LegiScan and the official
 schedules. Recommendations and talking points in sample/example-master-list.csv are assumptions for this example.
 """
@@ -9,7 +10,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from nmleg import bulletin, engine, leginfo, masterlist, schedule, status
+from nmleg import bulletin, engine, fetch, leginfo, masterlist, schedule, status
 from nmleg.times import MT
 
 DAYS = ["2026-01-21", "2026-01-30", "2026-02-06", "2026-02-19", "2026-02-24"]
@@ -56,20 +57,19 @@ def hearings(folder, day):
     for f in files:
         if stamp(f) <= (later[0] if later else day):
             text = schedule.pdf_text(f) if f.suffix == ".pdf" else f.read_text("utf8")
-            out += schedule.parse(text, f.name[0].upper(), f.name)[0]
+            out += schedule.parse(text, f.name[0].upper(), fetch.schedule_url(f.stem + ".pdf"))[0]
     return schedule.dedupe(out)
 
 
 def main(accdb, folder, out):
     official = leginfo.bills(accdb)
-    entries, _ = masterlist.read(pathlib.Path(__file__).resolve().parent.parent / "sample" / "example-master-list.csv")
+    entries, _ = masterlist.read(engine.ROOT / "sample" / "example-master-list.csv")
     out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
     for n, day in enumerate(DAYS):
         now = dt.datetime.fromisoformat(day + "T19:00").replace(tzinfo=MT)
-        ref = engine.reference(now.date())
+        ref = engine.reference(now.date(), engine.ROOT / "var" / "cache")
         mine = {b: e for b, e in entries.items() if ADDED[b] <= n}
         bills = {b: as_of(official, b, day) for b in mine}
-        ref["session"] = {**ref["session"], "ends": END, "governor_note": "The governor has until March 11, 2026 to act." if day >= END else "The governor has 3 days (Sundays excepted) to act."}
         hear = [h for h in hearings(folder, day) if set(h["bills"]) & set(mine)]
         items = status.evaluate(bills, hear, ref, now)
         last = DAYS[n - 1] if n else "2026-01-19"

@@ -9,7 +9,7 @@ import re
 from .news import OUTLETS
 from .position import FLOOR
 from .status import imminent
-from .times import show
+from .times import session, show
 
 E = lambda s: html.escape(str(s or ""), quote=True)
 CHAMBER = {"H": "House", "S": "Senate"}
@@ -157,11 +157,27 @@ def _date(iso):
     return d.strftime("%b %-d, %Y")
 
 
+def switchboard(code, ref):
+    """Who to call when the committee's own page could not be read."""
+    return f"Call the {CHAMBER[code[0]]} switchboard, {ref['site']['switchboard'][code[0]]}, and ask for the committee."
+
+
 def members(code, ref):
     """A committee's members with phone and email, chair first."""
-    c = ref["committees"].get(code, {})
-    role = {c.get("chair"): "Chair: ", c.get("vice"): "Vice chair: "}
-    return [role.get(d, "") + contact(d, ref) for d in c.get("seats", [])]
+    c = ref["committees"].get(code)
+    if not c:
+        return [f"The member list could not be read today. {switchboard(code, ref)}"]
+    role = {c["chair"]: "Chair: ", c["vice"]: "Vice chair: "}
+    return [role.get(d, "") + contact(d, ref) for d in c["seats"]]
+
+
+def governor_note(now):
+    """How long the governor has. Bills reaching the governor in the session's last three days, or after it, have until
+    20 days after it ends; earlier ones have 3 days, Sundays excepted."""
+    _, ends, last = session(now.year)
+    if now.date() >= ends - dt.timedelta(3):
+        return f"The governor has until {long_date(last)} to act."
+    return "The governor has 3 days (Sundays excepted) to act."
 
 
 def stuck(item, entry):
@@ -173,7 +189,7 @@ def needs_action(item, entry):
     return imminent(item) or bool(stuck(item, entry))
 
 
-def calls(item, entry, ref):
+def calls(item, entry, ref, now):
     """The phone calls to make, given the bill's step and the recommendation."""
     p, yes, site = item["position"], entry["recommendation"] == "support", ref["site"]
     stage, seat = p["stage"], p["chamber"]
@@ -188,16 +204,14 @@ def calls(item, entry, ref):
     if stage == "committee":
         chair = ref["committees"].get(p["body"], {}).get("chair")
         ask = f"ask for a hearing on {b}" if yes else f"say you oppose {b} and do not want it to advance"
-        if not chair:
-            return []
-        out = [f"<strong>Committee chair</strong>, who decides what is heard: {ask}. {contact(chair, ref)}"]
+        out = [f"<strong>Committee chair</strong>, who decides what is heard: {ask}. {contact(chair, ref) if chair else switchboard(p['body'], ref)}"]
         return out + ([f"<strong>{own.replace('>your own', '>Your own')}</strong>: if they sit on this committee, ask them to press for a hearing too."] if stuck(item, entry) else [])
     if stage in ("floor", "concurrence"):
         ask = "bring it to a vote" if yes else "not bring it to a vote"
         out = [f"<strong>{own}</strong>: ask for a <strong>{vote}</strong> vote on {b}."]
         return out + ([f"<strong>Chamber leaders</strong>: ask them to {ask}. " + "; ".join(leaders)] if leaders and stage == "floor" else [])
     if stage == "governor":
-        return [f"<strong>The governor</strong>: ask for {b} to be <strong>{'signed' if yes else 'vetoed'}</strong>. {site['governor_phone']} or {a(site['governor_url'], 'online')}. {E(ref['session'].get('governor_note'))}"]
+        return [f"<strong>The governor</strong>: ask for {b} to be <strong>{'signed' if yes else 'vetoed'}</strong>. {site['governor_phone']} or {a(site['governor_url'], 'online')}. {governor_note(now)}"]
     if stage == "tabled" and yes:
         return [f"<strong>{own}</strong>: ask for {b} to be taken up again."]
     if stage == "done":
@@ -239,27 +253,14 @@ def attend(item, ref):
     if d.get("email"):
         state = d["comment"][1] if d["comment"] else "open"
         out.append(f"To comment in writing, email {a('mailto:' + d['email'], d['email'])} before the hearing{shut.get(state, '')}.")
-    return out + [committee_rules(h["committee"], ref)]
+    return out + [instructions(h)]
 
 
-def committee_rules(code, ref):
-    """A committee's rules for the public, without repeating the contact details printed beside them."""
-    r = ref["rules"].get(code)
-    if not r:
-        return "Committee rules: none on file. Ask the session switchboard, 505-986-4300."
-    s, w, m = r["speak"], r["written"], r.get("materials")
-    parts = [s["how"]] if s.get("signup_hours") or code in ("SFC", "SCONC") else []
-    if w.get("word_limit"):
-        parts.append(f"Written comments: up to {w['word_limit']} words.")
-    if w.get("note"):
-        parts.append(w["note"])
-    parts += [l + "." for l in r["time_limits"]]
-    if m:
-        parts.append(f"{m['applies_to'].capitalize()} are due {m['hours']} hours before.")
-    if r["unpublished"]:
-        parts.append(f"Not published: {', '.join(r['unpublished'])}.")
-    year = "undated" if r["as_of"] == "undated" else f"from {r['as_of']}"
-    return a(r["source"], "Committee rules") + E(f" ({year}; confirm for this session): {' '.join(parts)}")
+def instructions(h):
+    """Where the committee's own rules for speaking and written comments are: on its posted schedule."""
+    if h["source"].startswith("http"):
+        return f"The committee&rsquo;s rules for speaking and written comments are on {a(h['source'], 'its posted schedule')}."
+    return "The committee&rsquo;s rules for speaking and written comments will be on its schedule, usually posted the day before."
 
 
 def script(entry, item):
@@ -284,7 +285,7 @@ def entry_html(item, entry, events, ref, now, unread=()):
         ("What it does", [E(entry["what_it_does"]) if entry["what_it_does"] else todo("plain-English description")]),
         ("Where it is", [journey_html(item), (f"<strong>Stalled: {stuck(item, entry)} days without a hearing.</strong> " if stuck(item, entry) else "") + E(standing(item, ref)) + (f" Votes so far: {E('; '.join(votes))}." if votes else "")]),
         ("What&rsquo;s new", [E(" ".join(whats_new(b, events, item)))]),
-        ("Calls to make", calls(item, entry, ref)),
+        ("Calls to make", calls(item, entry, ref, now)),
         ("Attend or comment", attend(item, ref)),
         ("Talking points", points),
         ("Why we " + entry["recommendation"] + " it", [E(w) for w in entry["why"]] or [todo("reasons")]),

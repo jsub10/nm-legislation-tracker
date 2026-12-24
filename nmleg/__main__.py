@@ -3,8 +3,8 @@ import argparse
 import datetime as dt
 import pathlib
 
-from . import engine, leginfo, masterlist, news, store
-from .times import MT, next_run, show
+from . import committees, engine, leginfo, masterlist, news, store
+from .times import MT, next_run, session, show
 
 
 def parser():
@@ -27,27 +27,28 @@ def parser():
 def main():
     args = parser().parse_args()
     now = dt.datetime.fromisoformat(args.at).replace(tzinfo=MT) if args.at else dt.datetime.now(MT)
-    ref = engine.reference(now.date())
+    cache = args.home / "cache"
     if args.cmd == "doctor":
-        return doctor(now, ref, args.home)
+        return doctor(now, cache)
     args.home.mkdir(parents=True, exist_ok=True)
     db = store.connect(args.home / "nmleg.sqlite")
-    path = getattr(args, "list", None) or engine.master_list(ref)
+    path = getattr(args, "list", None) or engine.master_list()
     if args.cmd == "update":
-        update(db, ref, now, args, path)
+        update(db, now, args, path)
     elif args.cmd == "news":
         check_news(db, now, path, args.since)
         show_news(db, now, path)
     else:
-        publish(db, ref, now, args.home, path)
+        publish(db, engine.reference(now.date(), cache), now, args.home, path)
 
 
-def update(db, ref, now, args, path):
+def update(db, now, args, path):
     replay = args.accdb or args.schedules
     try:
         bills, hearings, sources = engine.replay(args.accdb, args.schedules) if replay else engine.collect(now, args.home / "cache")
     except (ValueError, OSError) as e:
         raise SystemExit(f"Cannot read a schedule: {e}")
+    ref = engine.reference(now.date(), args.home / "cache")     # after collect, which refreshes the committee pages
     items, events, hearings = engine.update(db, bills, hearings, ref, now, sources)
     print_sources(sources)
     if path.exists():
@@ -99,16 +100,20 @@ def publish(db, ref, now, home, path):
     print("Editors:\n" + "\n".join(f"  - {t}" for t in todo) if todo else "Editors: nothing outstanding.")
 
 
-def doctor(now, ref, home):
+def doctor(now, cache):
     """Read every live source once and say plainly what works."""
-    bills, pdf_h, sources = engine.collect(now, home / "cache")
+    bills, pdf_h, sources = engine.collect(now, cache)
+    ref = engine.reference(now.date(), cache)
     db_h = leginfo.hearings(bills or {}, now.date(), "database")
     print_sources(sources)
     print(f"bills read: {len(bills or {})}; hearings from schedules: {len(pdf_h)}; from the database: {len(db_h)}")
+    missing = [c for c in committees.CODES if c not in ref["committees"]]
+    print(f"committees with a member list: {len(ref['committees'])} of {len(committees.CODES)}" + (f" (missing: {', '.join(missing)})" if missing else ""))
     seats = [f"H{n}" for n in range(1, 71)] + [f"S{n}" for n in range(1, 43)]
     print("districts without a current legislator on file:", ", ".join(d for d in seats if d not in ref["legislators"]) or "none")
-    print("committee rosters:", {c["as_of"] for c in ref["committees"].values()}, "| rules:",
-          {k: r["as_of"] for k, r in ref["rules"].items()})
+    opens, ends, last = session(now.year)
+    print(f"{now.year} session: {opens:%B %-d} to {ends:%B %-d}; governor's last day {last:%B %-d}. Leaders on file for {now.year}:",
+          "yes" if ref["leaders"] else "no")
 
 
 if __name__ == "__main__":

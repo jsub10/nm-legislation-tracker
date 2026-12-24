@@ -56,13 +56,23 @@ def leginfo(year, cache):
     return path, status, base + name
 
 
+def schedule_url(name):
+    """The official address of a schedule PDF, from its file name: hSched020926.pdf"""
+    return f"{SITE}/Agendas/Standing/{name}"
+
+
+def committee_url(code):
+    """A standing committee's page. House Rules' page uses HXRC, not the bill database's HRC."""
+    return f"{SITE}/Committee/Standing_Committee?CommitteeCode={ {'HRC': 'HXRC'}.get(code, code)}"
+
+
 def schedules(today, cache, days=4):
     """House and Senate schedule PDFs for today and the next few days."""
     out = []
     for ch in "HS":
         for d in (today + dt.timedelta(n) for n in range(days)):
             name = f"{ch.lower()}Sched{d:%m%d%y}.pdf"
-            url = f"{SITE}/Agendas/Standing/{name}"
+            url = schedule_url(name)
             path, status = get(url, cache / name)
             out.append({"chamber": ch, "url": url, "path": path, "status": status})
     return out

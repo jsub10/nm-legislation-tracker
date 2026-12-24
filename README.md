@@ -42,18 +42,26 @@ It is not in git. On a new computer, start it from the header row of `sample/exa
 A row with a bad bill number or recommendation is reported in `editors-to-do.txt` and left out, never guessed at.
 `sample/example-master-list.csv` is a filled-in example.
 
-### What is kept by hand: `data/`
+### What is kept in files: `data/`
 
-| File | What it holds | When to update |
-|---|---|---|
-| `site.json` | master list page address, governor and switchboard phones, stalled-bill limits | when the site or a limit changes |
-| `session.json` | this session's first and last days, and the governor's deadline | each year |
-| `leadership.json` | Speaker, President pro tempore and floor leaders, by year | after opening-day votes |
-| `committees.json` | each committee's name, room, days, start time, chair and members | when assignments are published |
-| `rules.json` | each committee's rules for speaking and written comments, with year and source | when committees post new rules |
-| `legislators.json` | every legislator with party, phone, email and dates of service (from Open States) | after an election or vacancy |
+Two JSON files. Each starts with `_about`, which says what the file holds and how to update it, and `_example`, a sample entry
+in the right form. The tracker skips both.
 
-`committees.json` and `legislators.json` are rebuilt by `tools/build_reference.py`. The others are edited directly.
+| File | What it holds | Source | How it is updated |
+|---|---|---|---|
+| `legislators.json` | every legislator with party, phone, email and dates of service | Open States (github.com/openstates/people, public domain) | Built by script: `tools/build_reference.py`, after an election or vacancy |
+| `site.json` | master list page address, governor and switchboard phones, stalled-bill limits, sign-up cutoffs, chamber leaders by year | Land of Action and the project's decisions; leaders from caucus announcements linked in the file | Edited by hand |
+
+"Edited by hand" means a person types the facts into the file; nothing checks them, so a wrong entry stays wrong until someone fixes
+it. "Built by script" means a tool writes the file; rerun the tool rather than editing the file.
+
+### What is read live instead
+
+| Fact | Where it comes from |
+|---|---|
+| Committee names, usual room and start time, Zoom link, chair, vice chair and members | Each committee's page on nmlegis.gov (`/Committee/Standing_Committee?CommitteeCode=HJC`), read at most once a day and saved in `var/cache/`. If a page fails, the last good copy is used and the update says so. With no copy at all, the bulletin gives the switchboard number instead of names. |
+| Each committee's rules for speaking and written comments | The hearing's own schedule PDF. Each bill's entry links to it. Only the sign-up cutoffs (Senate Rules, Judiciary and Tax: 1 hour before) are kept, in `site.json`, because they set the "act by" time. |
+| Session dates and the governor's deadline | Computed: third Tuesday of January, 60 days in odd years and 30 in even, then 20 days for the governor. |
 
 ### What is read live
 
@@ -77,7 +85,7 @@ Everything generated goes in `var/` (or the folder given with `--home`). `var/` 
 | `var/out/master-list.html` | the master list page | replaced each update |
 | `var/out/editors-to-do.txt` | what the editors still need to write or check | replaced each update |
 | `var/nmleg.sqlite` | the tracker's memory between runs: last bills and hearings, a log of changes, news stories seen, which sources failed | yes: back it up, and copy it if the tracker moves to another computer |
-| `var/cache/` | downloaded database and schedule PDFs; each `.modified` file lets the next download skip unchanged files | can be deleted; it is downloaded again |
+| `var/cache/` | downloaded database, schedule PDFs and committee pages; each `.modified` file lets the next download skip unchanged files | can be deleted; it is downloaded again |
 | `var/update.log` | output of scheduled runs (see `ops/nmleg.plist`) | grows; trim when you like |
 
 The bulletin and master list page are written only when the master list has at least one bill.
@@ -98,6 +106,7 @@ Options before the command:
 
 Replay a past evening from saved files, without the network:
 
+    mkdir -p /tmp/replay/cache && cp var/cache/committee-*.html /tmp/replay/cache/     # committee members, saved by doctor
     python3 -m nmleg --home /tmp/replay --at 2026-02-08T19:00 update --accdb var/cache/LegInfo26.accdb --schedules pdftest/*Sched020926.pdf
     python3 -m nmleg --home /tmp/replay --at 2026-02-08T19:00 bulletin --list sample/example-master-list.csv
 
@@ -152,9 +161,9 @@ date to each story in the links column so older bulletins stay true.
 ## File structure
 
     master-list.csv          the editors' list of bills (input; not in git)
-    data/                    hand-kept facts (input; see above)
+    data/                    legislators and site settings (input; see above)
     nmleg/                   the tracker
-    tests/                   automated tests, with saved schedules in tests/fixtures/
+    tests/                   automated tests, with saved schedules and committee pages in tests/fixtures/
     tools/                   one-off scripts for maintainers
     pdftest/                 all 51 official schedule PDFs of the 2026 session, for replays and tests of the PDF reader
     sample/                  an example master list, and five example bulletins with master list pages from 2026
@@ -175,6 +184,7 @@ Each module uses only those above it in this list:
 | `fetch.py` | all network access; every download reports its status, so a failure never hides |
 | `position.py` | where a bill is and who decides next; the only reader of the Legislature's location codes |
 | `leginfo.py` | the official bill database |
+| `committees.py` | the committee pages: name, room, start time, Zoom link, chair and members |
 | `schedule.py` | the hearing schedule PDFs |
 | `masterlist.py` | reads `master-list.csv` and lists what the editors still owe |
 | `news.py` | the three news outlets |
@@ -188,9 +198,9 @@ Each module uses only those above it in this list:
 
 | Script | What it does |
 |---|---|
-| `tools/replay_2026.py` | rebuilds `sample/2026-replay/`: `python3 tools/replay_2026.py var/cache/LegInfo26.accdb pdftest sample/2026-replay` |
+| `tools/replay_2026.py` | rebuilds `sample/2026-replay/`: `python3 tools/replay_2026.py var/cache/LegInfo26.accdb pdftest sample/2026-replay`. Uses the committee pages saved in `var/cache/` (run `doctor` first) |
 | `tools/measure_waits.py` | measures how long bills waited for hearings in a past session, the evidence behind the stalled limits |
-| `tools/build_reference.py` | rebuilds `data/legislators.json` and `data/committees.json` from Open States; needs the `pyyaml` package |
+| `tools/build_reference.py` | rebuilds `data/legislators.json` from Open States; needs the `pyyaml` package |
 
 The example bulletins use real votes, hearings and news. Their support and oppose labels, reasons and talking points were invented
 for the example, and every page says so.
@@ -204,12 +214,12 @@ The tests need no network. They run against saved schedules and pages shaped lik
 
 | File | What it covers |
 |---|---|
-| `tests/test_sources.py` | times, the session calendar, bill numbers, location codes, schedule PDFs (including awkward 2026 layouts), failed downloads, the `data/` files |
+| `tests/test_sources.py` | times, the session calendar, bill numbers, location codes, schedule PDFs (including awkward 2026 layouts), committee pages, failed downloads, the `data/` files |
 | `tests/test_status.py` | sign-up and comment deadlines, usual rooms and Zoom links, change detection, failed downloads that must not look like cancellations, a new year |
 | `tests/test_bulletin.py` | reading the master list, each bill's entry at every stage, the whole bulletin and master list page, writing the output, stalled bills |
 | `tests/test_news.py` | finding bill numbers in text, reading each outlet, archives after a gap, refused pages, keeping editors in charge |
 | `tests/common.py` | shared test data: a bill, a hearing, the saved schedules and one update |
-| `tests/fixtures/` | nine 2026 schedules as text |
+| `tests/fixtures/` | nine 2026 schedules as text, and three committee pages (House Judiciary, House Rules, Senate Judiciary) |
 
 One test reads a real bill database and is skipped unless you name one:
 
@@ -219,12 +229,12 @@ After changing what the bulletin says, rebuild `sample/2026-replay/` and look at
 
 ## Update before the session
 
-1. `data/committees.json`: 2026 rosters. Replace the lists in `tools/build_reference.py` once 2027 assignments are published.
+1. Committee members update themselves from the Legislature's pages. Run `doctor` once 2027 assignments are posted and check
+   that it reads all 22 committees.
 2. `data/legislators.json`: rerun the tool on a fresh copy of github.com/openstates/people. As of December 22, 2026 it had not
    named the new members for H4, H7, H27, H38, H39, H50, H57, H59, H63, H64 and H66.
-3. `data/rules.json`: each entry has its year and source. Senate Judiciary and Conservation are from 2025; Senate Education,
-   Health and Indian/Rural from 2024 schedules; Senate Tax is undated. House committees publish no speaking limits.
-4. `data/leadership.json`: confirm the Speaker and President pro tempore after the opening-day votes.
+3. `site.json`, `signup_hours`: check which committees make speakers sign up ahead, from the first schedules of the session.
+4. `site.json`, `leaders`: confirm the Speaker and President pro tempore after the opening-day votes.
 5. Run `doctor` when prefiled bills appear, then switch on the schedule.
 
 ## Known limits
@@ -238,6 +248,6 @@ After changing what the bulletin says, rebuild `sample/2026-replay/` and look at
 
 ## Credits
 
-Legislator data: Open States (public domain). Bills, schedules, rosters and rules: New Mexico Legislature.
+Legislator data: Open States (public domain). Bills, schedules and committee members: New Mexico Legislature.
 The GPL-licensed akkana/billtracker and openstates-scrapers projects were consulted to learn the official file formats;
 no code from either is included.

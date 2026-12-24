@@ -1,10 +1,16 @@
 {
+ "_about": "Land of Action's settings, edited by hand. master_list_url is where bulletins link to the master list page. A supported bill counts as stalled after stalled_days in a committee with no hearing, or stalled_days_late in the last late_session_days days of the session. switchboard numbers are given when a legislator has no phone on file. signup_hours lists the committees whose own procedures make speakers sign up ahead, and how many hours before the start; check them each year. leaders lists, for each year, the chamber leaders as [role, district] pairs, called in this order before a floor vote; confirm the Speaker and President pro tempore after opening day. Committees, their members and the session calendar need no settings: they come from the Legislature's pages and the state calendar.",
+ "_example": {"name": "Land of Action", "master_list_url": "https://www.landofaction.org/legislation/", "find_legislator_url": "https://www.nmlegis.gov/Members/Find_My_Legislator", "governor_phone": "505-476-2200", "governor_url": "https://www.governor.state.nm.us/contact-the-governor/", "stalled_days": 7, "stalled_days_late": 4, "late_session_days": 14, "switchboard": {"H": "505-986-4751", "S": "505-986-4714"}, "signup_hours": {"SJC": 1}, "leaders": {"2028": {"H": [["Speaker", "H11"], ["Majority floor leader", "H47"]], "S": [["President pro tempore", "S17"], ["Majority floor leader", "S24"]], "note": "optional: what still needs confirming", "sources": ["https://..."]}}},
  "name": "Land of Action",
- "master_list_file": "master-list.csv",
  "master_list_url": "https://www.landofaction.org/legislation/",
  "find_legislator_url": "https://www.nmlegis.gov/Members/Find_My_Legislator",
  "governor_phone": "505-476-2200",
  "governor_url": "https://www.governor.state.nm.us/contact-the-governor/",
  "stalled_days": 7, "stalled_days_late": 4, "late_session_days": 14,
- "switchboard": {"H": "505-986-4751", "S": "505-986-4714"}
+ "switchboard": {"H": "505-986-4751", "S": "505-986-4714"},
+ "signup_hours": {"SRC": 1, "SJC": 1, "STBTC": 1},
+ "leaders": {
+  "2026": {"H": [["Speaker", "H11"], ["Majority floor leader", "H47"]], "S": [["President pro tempore", "S17"], ["Majority floor leader", "S25"]]},
+  "2027": {"H": [["Speaker", "H11"], ["Majority floor leader", "H47"]], "S": [["President pro tempore", "S17"], ["Majority floor leader", "S24"]], "note": "Chosen by the majority caucuses in fall 2026. The full chambers vote on the Speaker and President pro tempore on opening day, January 19, 2027; confirm then.", "sources": ["https://sourcenm.com/2026/10/05/new-mexico-senate-democrats-name-chamber-leaders-ahead-of-upcoming-legislative-session/", "https://www.ksfr.org/ksfr-daily-news-update/2026-11-16/democrats-and-republicans-announce-leadership-valuable-painting-of-lobo-peak-resurfaces-more"]}
+ }
 }

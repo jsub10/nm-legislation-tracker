@@ -1,7 +1,9 @@
-"""Shared test data: a bill, a hearing, the saved 2026 schedules, and one update run against an empty store."""
+"""Shared test data: a bill, a hearing, the saved 2026 schedules, reference data, and one update against an empty store.
+
+fixtures/ holds three committee pages (HJC, SJC, HRC), so reference() has those committees and no others."""
 import pathlib
 
-from nmleg import engine, schedule, store
+from nmleg import engine, fetch, schedule, store
 
 FIX = pathlib.Path(__file__).parent / "fixtures"
 OK = [{"name": "x", "status": "updated"}]
@@ -23,8 +25,12 @@ def schedules(day="020926"):
     """Hearings from the saved House and Senate schedules of one day (020926: 19 hearings, 74 bills)."""
     out = []
     for f in sorted(FIX.glob(f"*Sched{day}.txt")):
-        out += schedule.parse(f.read_text("utf8"), f.name[0].upper(), f.name)[0]
+        out += schedule.parse(f.read_text("utf8"), f.name[0].upper(), fetch.schedule_url(f.stem + ".pdf"))[0]
     return out
+
+
+def reference(today):
+    return engine.reference(today, FIX)
 
 
 def update(bills, hearings, ref, now, db=None, sources=OK):
