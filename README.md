@@ -174,6 +174,7 @@ date to each story in the links column so older bulletins stay true.
     checklist.md             what to do before and during the 2027 session, for each operator
     docs/HANDOFF.md          status, decisions and why, next steps, known gaps
     docs/DATA-SOURCES.md     official file formats, codes and traps
+    docs/INPUTS-OUTPUTS.md   what goes in and comes out for each operator and the editors
     Heidi's guidance.md      the client's specification (not in git)
     CLAUDE.md                rules for Claude Code when working on this project
     var/                     everything generated (not in git; see above)

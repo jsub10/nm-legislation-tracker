@@ -6,6 +6,7 @@ and a master list page, up to three times a day, as HTML for landofaction.org (a
 Read before changing behavior:
 - `docs/HANDOFF.md`: current status, decisions already made and why, what is next, known gaps
 - `docs/DATA-SOURCES.md`: official file formats, codes and traps
+- `docs/INPUTS-OUTPUTS.md`: inputs and outputs for each operator and the editors, and the handoffs not yet settled
 - `Heidi's guidance.md`: the client's specification (local only, not in git). Later decisions in HANDOFF.md override it where they differ
 - `README.md`: how to run and use the tracker
 - `checklist.md`: what each operator does before and during the 2027 session; keep it in step with changes
