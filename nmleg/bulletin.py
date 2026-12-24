@@ -6,10 +6,9 @@ import datetime as dt
 import html
 import re
 
-from .engine import imminent
 from .news import OUTLETS
-from .position import position
-from .report import _when, compact_rules
+from .position import FLOOR
+from .status import imminent
 from .times import show
 
 E = lambda s: html.escape(str(s or ""), quote=True)
@@ -40,8 +39,8 @@ def title(bill, entry):
     return entry["short_title"] or bill["title"]
 
 
-def contact(seat, ref, site):
-    l = ref["legislators"].get(seat)
+def contact(seat, ref):
+    l, site = ref["legislators"].get(seat), ref["site"]
     if not l:
         return f"{CHAMBER[seat[0]]} District {seat[1:]}: seat changed hands; call {site['switchboard'][seat[0]]}"
     phone = l["phone"] or f"{site['switchboard'][seat[0]]} (switchboard)"
@@ -76,7 +75,7 @@ def journey(item):
     last = re.findall(r"\b([HS])([A-Z]{2,4})\b", b.get("ended_at") or b.get("action_text", "").replace("API", ""))
     end = 1
     if last:
-        end = (3 if CHAMBER[last[-1][0]] != home else 1) + (1 if last[-1][1] in ("CAL", "CAT", "FL", "TBL") else 0)
+        end = (3 if CHAMBER[last[-1][0]] != home else 1) + (1 if last[-1][1] in FLOOR | {"TBL"} else 0)
     return [(s, "done" if i < end else "stopped" if i == end else "next") for i, s in enumerate(steps)]
 
 
@@ -158,11 +157,11 @@ def _date(iso):
     return d.strftime("%b %-d, %Y")
 
 
-def members(code, ref, site):
+def members(code, ref):
     """A committee's members with phone and email, chair first."""
     c = ref["committees"].get(code, {})
     role = {c.get("chair"): "Chair: ", c.get("vice"): "Vice chair: "}
-    return [role.get(d, "") + contact(d, ref, site) for d in c.get("seats", [])]
+    return [role.get(d, "") + contact(d, ref) for d in c.get("seats", [])]
 
 
 def stuck(item, entry):
@@ -174,16 +173,16 @@ def needs_action(item, entry):
     return imminent(item) or bool(stuck(item, entry))
 
 
-def calls(item, entry, ref, site):
+def calls(item, entry, ref):
     """The phone calls to make, given the bill's step and the recommendation."""
-    p, yes = item["position"], entry["recommendation"] == "support"
+    p, yes, site = item["position"], entry["recommendation"] == "support", ref["site"]
     stage, seat = p["stage"], p["chamber"]
     vote, b = ("yes" if yes else "no"), number(item["bill"]["id"])
     own = f"{a(site['find_legislator_url'], 'your own ' + {'H': 'representative', 'S': 'senator'}.get(seat, 'legislators'))}"
-    leaders = [f"{role}: {contact(d, ref, site)}" for role, d in ref["leaders"].get(seat, [])]
+    leaders = [f"{role}: {contact(d, ref)}" for role, d in ref["leaders"].get(seat, [])]
     com = committee_name(p["body"], ref)
     if stage == "committee" and item["hearing"]:
-        return [f"<strong>{E(com)} members</strong>, before the hearing: ask them to vote <strong>{vote}</strong> on {b}. If {own} is on this list, start there.{ul(members(p['body'], ref, site))}"]
+        return [f"<strong>{E(com)} members</strong>, before the hearing: ask them to vote <strong>{vote}</strong> on {b}. If {own} is on this list, start there.{ul(members(p['body'], ref))}"]
     if stage == "committee" and item.get("heard"):
         return [f"No calls needed until the result is posted. The committee took up {b} today."]
     if stage == "committee":
@@ -191,7 +190,7 @@ def calls(item, entry, ref, site):
         ask = f"ask for a hearing on {b}" if yes else f"say you oppose {b} and do not want it to advance"
         if not chair:
             return []
-        out = [f"<strong>Committee chair</strong>, who decides what is heard: {ask}. {contact(chair, ref, site)}"]
+        out = [f"<strong>Committee chair</strong>, who decides what is heard: {ask}. {contact(chair, ref)}"]
         return out + ([f"<strong>{own.replace('>your own', '>Your own')}</strong>: if they sit on this committee, ask them to press for a hearing too."] if stuck(item, entry) else [])
     if stage in ("floor", "concurrence"):
         ask = "bring it to a vote" if yes else "not bring it to a vote"
@@ -215,26 +214,52 @@ def attend(item, ref):
     if not h:
         return [{"committee": "No hearing is scheduled yet. Schedules often come out only a day ahead.", "governor": "No more hearings. The Legislature has finished with it.",
                  "floor": "The public can watch a floor vote from the gallery or online, but cannot speak.", "done": "No more hearings."}.get(stage, "No hearing is scheduled yet.")]
-    acts = {x["kind"]: x for x in item["actions"]}
-    start = _when(h["starts"])
-    when = show(start) if start else f"{h['date']}, time not posted"
-    if h["floating"]:
-        when += " or later, after the floor session" if re.search("floor|session", h["time_text"], re.I) else " or when the chair calls it"
+    d = item["deadlines"]
+    start = h["starts"] and dt.datetime.fromisoformat(h["starts"])
+    after_floor = re.search("floor|session", h["time_text"], re.I)
+    if start:
+        when, timing = show(start), []
+        if h["floating"]:
+            when += " or later, after the floor session" if after_floor else " or when the chair calls it"
+    else:
+        when = dt.date.fromisoformat(h["date"]).strftime("%a %b %-d")
+        usual = ref["committees"].get(h["committee"], {}).get("start")
+        timing = [("It starts after the floor session." if after_floor else "It starts when the chair calls it.") if h["floating"]
+                  else "The time for this hearing is not posted yet."]
+        if usual:
+            timing[0] += f" This committee usually starts at {dt.time.fromisoformat(usual).strftime('%-I:%M %p')}."
     place = (f"Room {h['room']}" if str(h["room"]).isdigit() else h["room"]) if h["room"] else "room not posted"
     if "room" in h.get("assumed", ()):
         place += " (usual room, not confirmed)"
     zoom = a(h["zoom"], "join by Zoom") + (" (usual link, not confirmed)" if "zoom" in h.get("assumed", ()) else "") if h["zoom"] else "no Zoom link posted yet"
-    out = [f"{E(when)}, {E(place)} at the Capitol, or {zoom}."]
-    s, w = acts.get("speak"), acts.get("write")
+    out = [f"{E(when)}, {E(place)} at the Capitol, or {zoom}.", *timing]
     shut = {"closed": " (closed)", "closing": " (before our next update)"}
-    if s and s["deadline"] and start and _when(s["deadline"]) < start:
-        out.append(f"To speak, sign up by {show(_when(s['deadline']))}{shut.get(s['status'], '')}.")
-    if w and w["how"].get("email"):
-        out.append(f"To comment in writing, email {a('mailto:' + w['how']['email'], w['how']['email'])} before the hearing{shut.get(w['status'], '')}.")
-    rule = compact_rules(h["committee"], ref["rules"])
-    m = re.match(r"\[(.+?)\]\((.+?)\)(.*)", rule, re.S)
-    out.append((a(m[2], m[1]) + E(m[3])) if m else E(rule))
-    return out
+    if d.get("signup"):
+        out.append(f"To speak, sign up by {show(d['signup'][0])}{shut.get(d['signup'][1], '')}.")
+    if d.get("email"):
+        state = d["comment"][1] if d["comment"] else "open"
+        out.append(f"To comment in writing, email {a('mailto:' + d['email'], d['email'])} before the hearing{shut.get(state, '')}.")
+    return out + [committee_rules(h["committee"], ref)]
+
+
+def committee_rules(code, ref):
+    """A committee's rules for the public, without repeating the contact details printed beside them."""
+    r = ref["rules"].get(code)
+    if not r:
+        return "Committee rules: none on file. Ask the session switchboard, 505-986-4300."
+    s, w, m = r["speak"], r["written"], r.get("materials")
+    parts = [s["how"]] if s.get("signup_hours") or code in ("SFC", "SCONC") else []
+    if w.get("word_limit"):
+        parts.append(f"Written comments: up to {w['word_limit']} words.")
+    if w.get("note"):
+        parts.append(w["note"])
+    parts += [l + "." for l in r["time_limits"]]
+    if m:
+        parts.append(f"{m['applies_to'].capitalize()} are due {m['hours']} hours before.")
+    if r["unpublished"]:
+        parts.append(f"Not published: {', '.join(r['unpublished'])}.")
+    year = "undated" if r["as_of"] == "undated" else f"from {r['as_of']}"
+    return a(r["source"], "Committee rules") + E(f" ({year}; confirm for this session): {' '.join(parts)}")
 
 
 def script(entry, item):
@@ -248,7 +273,7 @@ def script(entry, item):
     return f"&ldquo;Hello, my name is ___ and I live in ___. I&rsquo;m calling to ask you to {ask}, {E(title(item['bill'], entry))}.&rdquo;"
 
 
-def entry_html(item, entry, events, ref, site, now, unread=()):
+def entry_html(item, entry, events, ref, now, unread=()):
     """The same nine fields for every bill, in the same order. An empty one says so."""
     b = item["bill"]["id"]
     todo = lambda what: f"<em>[Editors: {what} needed]</em>"
@@ -259,7 +284,7 @@ def entry_html(item, entry, events, ref, site, now, unread=()):
         ("What it does", [E(entry["what_it_does"]) if entry["what_it_does"] else todo("plain-English description")]),
         ("Where it is", [journey_html(item), (f"<strong>Stalled: {stuck(item, entry)} days without a hearing.</strong> " if stuck(item, entry) else "") + E(standing(item, ref)) + (f" Votes so far: {E('; '.join(votes))}." if votes else "")]),
         ("What&rsquo;s new", [E(" ".join(whats_new(b, events, item)))]),
-        ("Calls to make", calls(item, entry, ref, site)),
+        ("Calls to make", calls(item, entry, ref)),
         ("Attend or comment", attend(item, ref)),
         ("Talking points", points),
         ("Why we " + entry["recommendation"] + " it", [E(w) for w in entry["why"]] or [todo("reasons")]),
@@ -273,7 +298,8 @@ def entry_html(item, entry, events, ref, site, now, unread=()):
 
 
 def act_by(item):
-    ends = [_when(x["deadline"]) for x in item["actions"] if x["deadline"] and x["status"] != "closed"]
+    d = item["deadlines"]
+    ends = [x[0] for x in (d.get("signup"), d.get("comment")) if x and x[1] != "closed"]
     return show(min(ends)) if ends else "As soon as you can"
 
 
@@ -303,20 +329,20 @@ def heading(now, n):
     return f"{long_date(now)}. {spelled(n)} {'Bill Needs' if n == 1 else 'Bills Need'} Action"
 
 
-def bulletin(entries, items, events, ref, site, now, sources=(), unread=()):
+def bulletin(entries, items, events, ref, now, sources=(), unread=()):
     """-> (heading, html). Only bills that need action: soonest first, then stalled ones. The rest are on the master list page."""
     live = {i["bill"]["id"]: i for i in items}
     active = [(live[b], e) for b, e in entries.items() if b in live and live[b]["position"]["stage"] != "done"]
     hot = sorted((x for x in active if needs_action(*x)), key=lambda x: (bool(stuck(*x)), (x[0]["hearing"] or {}).get("starts") or "9999"))
     rest = len(active) - len(hot)
-    others = f" {spelled(rest)} other active bill{' needs' if rest == 1 else 's need'} no action today; see the {a(site['master_list_url'], 'master list')}." if rest else ""
+    others = f" {spelled(rest)} other active bill{' needs' if rest == 1 else 's need'} no action today; see the {a(ref['site']['master_list_url'], 'master list')}." if rest else ""
     out = [f"<p>As of {show(now)}.{others}</p>"]
     bad = [s["name"] for s in sources if s["status"].startswith("failed")]
     if bad:
         out.append(f"<p><strong>Some official sources could not be read ({E(', '.join(bad))}). Check times before you go.</strong></p>")
     if hot:
         out.append(glance(hot))
-    out += [entry_html(i, e, events, ref, site, now, unread) for i, e in hot]
+    out += [entry_html(i, e, events, ref, now, unread) for i, e in hot]
     return heading(now, len(hot)), "\n".join(out)
 
 
@@ -346,16 +372,16 @@ def sponsors(bill, entry, ref):
     return rows
 
 
-def master_page(entries, bills, items, ref, site, now, unread=(), events=()):
+def master_page(entries, items, ref, now, unread=(), events=()):
     """The full reference page, one section per bill, with an anchor the bulletins link to."""
     live, year = {i["bill"]["id"]: i for i in items}, now.year
     out = [f"<p>Updated {show(now)}.</p>"]
     order = lambda b: (b[0], re.sub(r"\d", "", b), int(re.sub(r"\D", "", b)))
     for b in sorted(entries, key=order):
-        e, bill = entries[b], bills.get(b)
-        if not bill:
+        e, item = entries[b], live.get(b)
+        if not item:
             continue
-        item = live.get(b) or {"bill": bill, "position": position(bill), "hearing": None, "actions": []}
+        bill = item["bill"]
         fresh = whats_new(b, events, item)
         status = standing(item, ref)
         votes = tallies(bill, ref)

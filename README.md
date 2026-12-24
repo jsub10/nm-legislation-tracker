@@ -61,57 +61,23 @@ if more are waiting, the news line says how many. The tracker keeps links, headl
 
     python3 tools/replay_2026.py var/cache/LegInfo26.accdb pdftest sample/2026-replay
 
-The district and topic digests described below still work, but the bulletin does not use them. Their wording is neutral.
-
 ## Start
 
 Needs Python 3.10+, `mdbtools` and `poppler` (Mac: `brew install mdbtools poppler`). No Python packages are required.
 
     python3 -m nmleg doctor                                  # check every live source first
     python3 -m nmleg update                                  # one update
-    python3 -m nmleg address "490 Old Santa Fe Trail, Santa Fe, NM 87501"
-    python3 -m nmleg show H47 S25                            # same digest, by district
-    python3 -m nmleg bill HB99
 
-Replay a past evening without the network:
+Replay a past evening without the network, keeping the real state in `var/` untouched:
 
     python3 -m nmleg --home /tmp/replay --at 2026-02-08T19:00 update --schedules tests/fixtures/*Sched020926.txt
-    python3 -m nmleg --home /tmp/replay --at 2026-02-08T19:00 show H47 S25
+    python3 -m nmleg --home /tmp/replay --at 2026-02-08T19:00 bulletin --list sample/example-master-list.csv
 
-Add topics and sponsors to a replay by naming that year's database too (`doctor` saves it in `var/cache`):
+Add titles and sponsors to a replay by naming that year's database too (`doctor` saves it in `var/cache`):
 
     python3 -m nmleg --home /tmp/replay --at 2026-02-08T19:00 update --accdb var/cache/LegInfo26.accdb --schedules pdftest/*Sched020926.pdf
 
 Tests: `pip install pytest`, then `python3 -m pytest -q`.
-
-## The unit of influence: a legislative district at a decision point
-
-A legislator answers to a district, and a bill sits with one deciding body at a time. So each alert joins two things:
-the **decision point** (committee, chamber or governor that acts next) and the **districts** whose legislator votes there.
-Every resident has one House and one Senate district, found from a street address.
-
-Counties fail as the unit. Using 2026 rosters, for the 21 committees that hold regular hearings there are 272
-county-committee pairs where the county has at least one seat. In 231 of them (85%) only some of the county's districts
-have one, so a county-wide "call your representative" alert would misdirect the rest. Counties remain useful for browsing
-(`data/districts.json` maps all 112 districts to the 33 counties).
-
-Actions have one of two scopes:
-- `district`: contacting your own legislator. Only shown to residents of a district with a vote at that step.
-- `anyone`: speaking, written comment, asking a chair for a hearing, contacting the governor.
-
-## Topics
-
-`data/topics.json` folds the Legislature's 78 subject tags into 9 plain topics; every tag belongs to exactly one.
-`python3 -m nmleg topics` lists them. A resident picks any number:
-
-    python3 -m nmleg show H47 S25 --topics health land
-
-Add `--brief` for the short version meant for email. It lists every bill the resident's legislators vote on next, one
-"how to weigh in" entry per hearing, and a one-line summary of each other hearing. `report.brief` also returns a subject line.
-
-The digest shows bills in those topics first, then bills outside them that the resident's own legislator is about to vote on.
-"About to vote" means a hearing is posted or the bill is up for a floor vote. A bill with several tags is listed once, under
-the first picked topic it fits. Bills with no tag yet are always shown, so a missing tag cannot hide one.
 
 ## Three updates a day (Mountain time)
 
@@ -121,7 +87,7 @@ the first picked topic it fits. Bills with no tag yet are always shown, so a mis
 | 11:30 AM | Before the 12:30 PM cutoff for 1:30 PM hearings with a 1-hour rule; catches morning changes |
 | 7:00 PM | Tomorrow's hearings, in time to write that evening |
 
-Every action has a deadline and a status: `open`, `closing` (due before the next update) or `closed`.
+Each hearing's sign-up and written-comment deadlines are marked `open`, `closing` (due before the next update) or `closed`.
 `ops/nmleg.plist` schedules this on a Mac. A failed download is reported and never treated as a cancelled hearing.
 
 Room and Zoom details come from the posted schedules, usually a day ahead. For a hearing known earlier only from the database,
@@ -129,19 +95,23 @@ the tracker shows the committee's usual room and latest Zoom link of the year, m
 
 ## Layout
 
-    nmleg/position.py   where a bill is, who decides next     nmleg/engine.py   one update, start to finish
-    nmleg/actions.py    actions, deadlines, rules             nmleg/store.py    SQLite memory, change detection
-    nmleg/schedule.py   hearing schedule PDFs                 nmleg/report.py   digest text and JSON feeds
-    nmleg/leginfo.py    official bill database                nmleg/fetch.py    downloads, address lookup
-    nmleg/masterlist.py reads the editors' master list        nmleg/bulletin.py the bulletin and master list page
-    nmleg/news.py       the three news outlets                nmleg/times.py    Mountain time helpers
+Each module depends only on those above it:
+
+    nmleg/times.py      Mountain time, the update schedule, the session calendar
+    nmleg/fetch.py      all network access
+    nmleg/position.py   where a bill is: the only reader of the Legislature's location codes
+    nmleg/leginfo.py    the official bill database
+    nmleg/schedule.py   the hearing schedule PDFs
+    nmleg/masterlist.py the editors' master list
+    nmleg/news.py       the three news outlets
+    nmleg/status.py     each bill's hearing, deadlines, stalled days and changes (pure functions)
+    nmleg/bulletin.py   the bulletin and master list page (HTML only)
+    nmleg/store.py      SQLite memory between runs
+    nmleg/engine.py     one update, start to finish: connects the above to the network and the store
+    nmleg/__main__.py   the command line
 
 `tools/replay_2026.py` rebuilds the examples, `tools/measure_waits.py` measures how long bills wait for hearings, and
 `tools/build_reference.py` rebuilds the rosters. `docs/` has the project's status, decisions and data formats.
-
-`var/out/` holds `bills.json`, `changes.json` and one file per district. A web app or email sender reads those files;
-it needs no legislative logic. District files are not filtered by topic; each bill carries its topics, so picks are applied
-when sending. A subscriber record needs only an email, two district numbers and the topics picked, not a home address.
 
 ## Update before the session
 

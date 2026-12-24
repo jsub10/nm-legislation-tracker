@@ -18,7 +18,7 @@ import urllib.parse
 import xml.etree.ElementTree as ET
 
 from . import fetch
-from .times import MT
+from .times import MT, session
 
 SFNM, SOURCE, ABQJ = "Santa Fe New Mexican", "Source New Mexico", "Albuquerque Journal"
 OUTLETS = ((SFNM, "santafenewmexican.com"), (SOURCE, "sourcenm.com"), (ABQJ, "abqjournal.com"))
@@ -249,18 +249,11 @@ def open_pages(stories, get=fetch.text, pause=PAUSE, limit=MAX_PAGES):
 
 # ---- matching ----
 
-def season(year):
-    """January 1 through the last day the governor can act. Sessions open on the third Tuesday of January and run
-    60 days in odd years and 30 in even ones; the governor then has 20 days."""
-    opens = next(d for d in (dt.date(year, 1, n) for n in range(15, 22)) if d.weekday() == 1)
-    return dt.date(year, 1, 1).isoformat(), (opens + dt.timedelta((60 if year % 2 else 30) + 20)).isoformat()
-
-
 def match(entries, stories, now):
     """-> ({bill: stories naming it}, {bill: stories whose headline resembles it}). This year's stories only,
     because bill numbers start over every year. A resemblance counts only while the bills are being decided:
     a story about uranium in September is not about a bill that died in February."""
-    (first, decided), last = season(now.year), now.date().isoformat()
+    first, decided, last = f"{now.year}-01-01", session(now.year)[2].isoformat(), now.date().isoformat()
     sure, maybe = {b: [] for b in entries}, {b: [] for b in entries}
     for s in sorted(stories, key=lambda s: s["date"], reverse=True):
         if not first <= s["date"] <= last:

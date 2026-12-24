@@ -30,7 +30,7 @@ Needs `mdbtools` and `poppler` (Homebrew) and, for tests, `pytest`.
 - Whom to call goes inside each bill's entry. Sponsors are listed in the entry too, not behind a link.
 - Show a bill's progress as a named path with the current stage marked. Never "Step 1 of 5".
 - "In the news" always has a line for the Santa Fe New Mexican, Source New Mexico and the Albuquerque Journal.
-- No tracking by where people live. The district digest (`report.py`) is older work, kept but not part of the product.
+- No tracking by where people live. An earlier district digest was removed on December 24, 2026; git history has it.
 - **Do not start the Ghost draft-post step until the user says so.**
 
 ## Rules that protect trust
@@ -48,6 +48,7 @@ Needs `mdbtools` and `poppler` (Homebrew) and, for tests, `pytest`.
 - Modular and functional: plain functions and dicts, no classes (the one exception is the HTML parser in `news.py`).
 - Standard library only at run time. Ask before adding a dependency.
 - Keep network access in `fetch.py`, and pass fetchers in as arguments so tests stay offline.
+- Decisions go in `status.py` (pure), wording in `bulletin.py`, wiring in `engine.py`. `__main__.py` only parses and prints.
 - Reader-facing text: plain English, short sentences, no jargon.
 - Add a test with each behavior change. After changing output, rebuild `sample/2026-replay` and look at the February 6 bulletin at
   desktop and phone width.

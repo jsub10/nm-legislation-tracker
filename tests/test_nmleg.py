@@ -5,9 +5,9 @@ import pathlib
 
 import pytest
 
-from nmleg import actions as A, engine, fetch, leginfo, report, schedule, store
+from nmleg import bulletin, engine, fetch, leginfo, schedule, status, store
 from nmleg.position import bill_id, position
-from nmleg.times import MT, at, clock
+from nmleg.times import MT, at, clock, next_run
 
 FIX = pathlib.Path(__file__).parent / "fixtures"
 NOW = dt.datetime(2026, 2, 8, 19, tzinfo=MT)
@@ -17,7 +17,7 @@ OK = [{"name": "x", "status": "updated"}]
 
 def bill(**k):
     return {"id": "HB1", "type": "B", "title": "T", "location": "HJC", "referrals_h": "HHHC/HJC/HAFC", "referrals_s": "",
-            "action_text": "", "scheduled": "", "hearing_time": "", "sponsors": [], "url": "", **k}
+            "action_text": "", "scheduled": "", "hearing_time": "", **k}
 
 
 def load():
@@ -108,57 +108,27 @@ def test_unplaced_bill_is_reported():
 
 def test_deadlines_follow_committee_rules():
     items = {i["bill"]["id"]: i for i in replay()[0]}
-    act = lambda b, k: next(a for a in items[b]["actions"] if a["kind"] == k)
-    assert act("SB40", "speak")["deadline"] == at(dt.date(2026, 2, 9), "12:30 pm")     # Judiciary: 1 hour before 1:30
-    assert act("SB40", "write")["deadline"] == at(dt.date(2026, 2, 9), "1:30 pm")
-    assert act("SB238", "speak")["deadline"] == at(dt.date(2026, 2, 9), "8:00 am")     # Rules: 1 hour before 9:00
-    assert "after the hearing" in act("SB78", "write")["note"]                          # Conservation
+    due = lambda b, k: items[b]["deadlines"][k][0]
+    assert due("SB40", "signup") == at(dt.date(2026, 2, 9), "12:30 pm")     # Judiciary: 1 hour before 1:30
+    assert due("SB40", "comment") == at(dt.date(2026, 2, 9), "1:30 pm")
+    assert due("SB238", "signup") == at(dt.date(2026, 2, 9), "8:00 am")     # Rules: 1 hour before 9:00
+    assert "after the hearing" in " ".join(bulletin.attend(items["SB78"], REF))   # Conservation
 
 
 def test_signup_closes_before_the_hearing():
     items = {i["bill"]["id"]: i for i in replay(dt.datetime(2026, 2, 9, 13, 0, tzinfo=MT))[0]}
-    s = {a["kind"]: a["status"] for a in items["SB40"]["actions"]}
-    assert s == {"contact_member": "closing", "speak": "closed", "write": "closing"}
+    d = items["SB40"]["deadlines"]
+    assert (d["signup"][1], d["comment"][1]) == ("closed", "closing")
 
 
-def test_district_feeds_differ_within_a_county():
-    items, _ = replay()
-    ids = lambda d: {i["bill"]["id"] for i in engine.feed(items, (d,))["decides"]}
-    assert "HB99" in ids("H47") and "HB99" not in ids("H45") and REF["districts"]["H45"] == ["Santa Fe"]
 
 
-def test_every_item_is_in_exactly_one_section():
-    items, _ = replay()
-    for d in REF["districts"]:
-        f = engine.feed(items, (d,))
-        a, b = ({i["bill"]["id"] for i in f[k]} for k in ("decides", "open"))
-        assert not a & b and len(a | b) == 74
 
 
-def test_topics_cover_every_official_tag_once():
-    tags = [x for t in REF["topics"] for x in t["tags"]]
-    assert len(tags) == len(set(tags)) == 78 and len(REF["topics"]) == 9
 
 
-def test_picks_split_the_feed_without_losing_votes():
-    db = store.connect(":memory:")
-    hear = load()
-    tag = {"HB99": ["HE"], "HB72": ["CR"], "HB165": ["TP", "ST"]}       # all in House Judiciary
-    bills = {b: {**engine.placeholder(b, h), "tags": tag.get(b, [])} for h in hear for b in h["bills"]}
-    items = engine.update(db, bills, hear, REF, NOW, OK)[0]
-    ids = lambda f, k: {i["bill"]["id"] for i in f[k]}
-    whole, f = engine.feed(items, ("H47", "S25")), engine.feed(items, ("H47", "S25"), ["health"])
-    assert ids(whole, "decides") == ids(f, "decides") | ids(f, "outside") and not whole["outside"]
-    assert "HB99" in ids(f, "decides") and ids(f, "outside") == {"HB72", "HB165"}
-    assert "HB127" in ids(f, "decides")                                  # untagged, so never hidden
-    text = report.digest(f, ("H47", "S25"), REF, NOW, (), ["health"])
-    assert text.index("HB99") < text.index("Outside your topics") < text.index("[HB72]") < text.index("How to take part")
 
 
-def test_bill_listed_once_under_first_picked_topic():
-    i = {"topics": ["money", "government"], "bill": {"id": "HB1"}}
-    assert [n for n, _ in report.by_topic([i], REF, None)] == ["Taxes and state spending"]
-    assert [n for n, _ in report.by_topic([i], REF, ["government"])] == ["Government and elections"]
 
 
 def test_gaps_use_the_committees_usual_details_and_say_so():
@@ -169,61 +139,27 @@ def test_gaps_use_the_committees_usual_details_and_say_so():
     items, _, hear = engine.update(db, {"HB1": b}, [], REF, day, OK)
     h = next(x for x in hear if x["date"] == "2026-02-16")
     assert h["room"] == "309" and h["zoom"].endswith("85261255418") and h["assumed"] == ["room", "zoom"]
-    text = report.block(items[0], REF)
-    assert "usual room, not yet confirmed" in text and "usually starts at 1:30 PM" in text and "?" not in text.split("Official")[0]
+    text = " ".join(bulletin.attend(items[0], REF))
+    assert "Room 309 (usual room, not confirmed)" in text and "(usual link, not confirmed)" in text
+    assert text.startswith("Mon Feb 16, Room 309") and "2026-02-16" not in text
+    assert "The time for this hearing is not posted yet. This committee usually starts at 1:30 PM." in text
 
 
 def test_published_details_are_never_replaced():
     h = {**load()[0], "room": "House Floor Chambers"}
-    assert engine.fill_usual([h], {h["committee"]: {"room": "999", "zoom": "x"}}, REF["committees"])[0]["room"] == "House Floor Chambers"
+    assert status.fill_usual([h], {h["committee"]: {"room": "999", "zoom": "x"}}, REF["committees"])[0]["room"] == "House Floor Chambers"
 
 
-def test_placeholder_bills_stay_hidden_until_scheduled():
-    shell = bill(title="PUBLIC PEACE, HEALTH, SAFETY & WELFARE", tags=[])
-    f = lambda b: engine.feed(engine.update(store.connect(":memory:"), {"HB1": b}, [], REF, NOW, OK)[0], ("H47",))
-    assert not any(f(shell).values())
-    assert f({**shell, "scheduled": "2026-02-10"})["decides"]
 
 
-def tagged_replay(now=NOW):
-    tag = {"HB99": ["HE"], "HB72": ["CR"], "HB165": ["TP"], "HB279": ["HE"], "SB40": ["CR"]}
-    hear = load()
-    bills = {b: {**engine.placeholder(b, h), "tags": tag.get(b, ["LE"])} for h in hear for b in h["bills"]}
-    return engine.update(store.connect(":memory:"), bills, hear, REF, now, OK)[0]
 
 
-def test_brief_and_digest_agree_on_every_bill():
-    items = tagged_replay()
-    for pair in (("H47", "S25"), ("H6", "S4"), ("H67", "S7")):
-        for picks in (None, ["health"], ["native"]):
-            f = engine.feed(items, pair, picks)
-            short, full = report.brief(f, pair, REF, NOW, (), picks)[1], report.digest(f, pair, REF, NOW, (), picks)
-            for k in ("decides", "outside", "open"):
-                for i in f[k]:
-                    assert f"[{i['bill']['id']}]" in short and f"[{i['bill']['id']}]" in full
-            assert len(short) < len(full)
 
 
-def test_brief_subject_names_the_first_open_deadline():
-    pair = ("H47", "S25")
-    subject = lambda now: report.brief(engine.feed(tagged_replay(now), pair, ["health"]), pair, REF, now, (), ["health"])[0]
-    assert subject(NOW).endswith("first deadline Mon Feb 9, 8:30 AM")
-    # 12:45: Senate Judiciary sign-up (12:30) has closed, so the next deadline is the 1:30 hearing itself
-    assert subject(dt.datetime(2026, 2, 9, 12, 45, tzinfo=MT)).endswith("first deadline Mon Feb 9, 1:30 PM")
 
 
-def test_brief_carries_committee_rules_and_early_cutoffs():
-    pair = ("H47", "S25")
-    text = report.brief(engine.feed(tagged_replay(), pair), pair, REF, NOW)[1]
-    assert "sign up by Mon Feb 9, 12:30 PM" in text and "up to 300 words" in text and "1 minute per speaker" in text
-    rules = next(l for l in text.splitlines() if l.startswith("- Senate Rules"))
-    assert "sign up to speak by Mon Feb 9, 8:00 AM" in rules
-    assert all(report.compact_rules(c, REF["rules"]).startswith("[Committee rules]") for c in REF["rules"])
 
 
-def test_brief_with_nothing_scheduled():
-    s, text = report.brief(engine.feed([], ("H47", "S25"), ["land"]), ("H47", "S25"), REF, NOW, (), ["land"])
-    assert s == "No votes scheduled for your legislators" and "Nothing scheduled." in text
 
 
 def test_changes():
@@ -263,23 +199,18 @@ def test_bad_pdf_is_reported_not_fatal(tmp_path, monkeypatch):
     bad.write_text("<html>error</html>")
     monkeypatch.setattr(fetch, "leginfo", lambda y, c: (None, "not posted", "u"))
     monkeypatch.setattr(fetch, "schedules", lambda d, c: [{"chamber": "H", "url": "u/x.pdf", "path": bad, "status": "updated"}])
-    _, hear, sources = engine.collect(NOW, 2026, tmp_path)
+    _, hear, sources = engine.collect(NOW, tmp_path)
     assert hear == [] and "not a PDF" in sources[1]["status"] and not bad.exists()
 
 
-def test_geocoder_reply():
-    g = {"2026 State Legislative Districts - Upper": [{"BASENAME": "025"}], "2026 State Legislative Districts - Lower": [{"BASENAME": "047"}]}
-    assert fetch.read_geocoder({"result": {"addressMatches": [{"geographies": g}]}}) == ("H47", "S25")
-    assert fetch.read_geocoder({"result": {"addressMatches": []}}) is None
 
 
 def test_next_run():
-    assert engine.next_run(dt.datetime(2027, 1, 20, 19, 0, tzinfo=MT)) == dt.datetime(2027, 1, 21, 6, 0, tzinfo=MT)
+    assert next_run(dt.datetime(2027, 1, 20, 19, 0, tzinfo=MT)) == dt.datetime(2027, 1, 21, 6, 0, tzinfo=MT)
 
 
 def test_reference_data():
-    assert len(REF["districts"]) == 112 and len({c for v in REF["districts"].values() for c in v}) == 33
-    assert set(REF["legislators"]) == set(REF["districts"])
+    assert set(REF["legislators"]) == {f"H{n}" for n in range(1, 71)} | {f"S{n}" for n in range(1, 43)}
     for code, c in REF["committees"].items():
         assert len(set(c["seats"])) == len(c["seats"]) and all(s[0] == code[0] for s in c["seats"])
         assert code == "HRC" or code in REF["rules"]
@@ -287,9 +218,8 @@ def test_reference_data():
 
 @pytest.mark.skipif("NMLEG_ACCDB" not in os.environ, reason="needs a LegInfo database")
 def test_real_database():
-    b = leginfo.bills(os.environ["NMLEG_ACCDB"], 2024)
+    b = leginfo.bills(os.environ["NMLEG_ACCDB"])
     assert len(b) == 445 and not [x["id"] for x in b.values() if position(x)["stage"] == "unknown"]
-    assert sum(not engine.topics_of(x, REF["topics"]) for x in b.values()) == 3
     last = lambda x: x["action_text"].replace("germane", "").rstrip(" -")
     com = [x for x in b.values() if position(x)["stage"] in ("committee", "screening")]
     assert [x["id"] for x in com if not last(x).endswith(x["location"])] == []

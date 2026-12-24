@@ -9,7 +9,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from nmleg import bulletin, engine, leginfo, masterlist, schedule, store
+from nmleg import bulletin, engine, leginfo, masterlist, schedule, status
 from nmleg.times import MT
 
 DAYS = ["2026-01-21", "2026-01-30", "2026-02-06", "2026-02-19", "2026-02-24"]
@@ -57,11 +57,11 @@ def hearings(folder, day):
         if stamp(f) <= (later[0] if later else day):
             text = schedule.pdf_text(f) if f.suffix == ".pdf" else f.read_text("utf8")
             out += schedule.parse(text, f.name[0].upper(), f.name)[0]
-    return engine.dedupe(out)
+    return schedule.dedupe(out)
 
 
 def main(accdb, folder, out):
-    official = leginfo.bills(accdb, 2026)
+    official = leginfo.bills(accdb)
     entries, _ = masterlist.read(pathlib.Path(__file__).resolve().parent.parent / "sample" / "example-master-list.csv")
     out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
     for n, day in enumerate(DAYS):
@@ -71,18 +71,18 @@ def main(accdb, folder, out):
         bills = {b: as_of(official, b, day) for b in mine}
         ref["session"] = {**ref["session"], "ends": END, "governor_note": "The governor has until March 11, 2026 to act." if day >= END else "The governor has 3 days (Sundays excepted) to act."}
         hear = [h for h in hearings(folder, day) if set(h["bills"]) & set(mine)]
-        items = [i for i in engine.evaluate(bills, hear, ref, now, keep_finished=True) if i["bill"]["id"] in mine]
+        items = status.evaluate(bills, hear, ref, now)
         last = DAYS[n - 1] if n else "2026-01-19"
         events = [(b, "listed", None, None) for b in mine if ADDED[b] == n] + [
             (b, "note", None, s[3]) for b in mine for s in STEPS[b] if last < s[0] <= day and s[3]]
         events += [(i["bill"]["id"], "hearing_added", None, None) for i in items if i["hearing"]]
-        site = {**ref["site"], "master_list_url": f"master-list-{day}.html"}
-        subject, body = bulletin.bulletin(mine, items, events, ref, site, now)
+        ref["site"] = {**ref["site"], "master_list_url": f"master-list-{day}.html"}
+        subject, body = bulletin.bulletin(mine, items, events, ref, now)
         note = ('<p style="background:#fff3cd;padding:.7rem 1rem;border-radius:6px"><strong>EXAMPLE.</strong> A replay of a real day in the 2026 session. '
                 "Bills were picked at random. The support and oppose labels, reasons and talking points are assumptions, not positions of Land of Action.</p>")
         (out / f"bulletin-{day}.html").write_text(bulletin.preview(subject, note + body), encoding="utf8")
         print(subject)
-        page = bulletin.master_page(mine, bills, items, ref, site, now, events=events)
+        page = bulletin.master_page(mine, items, ref, now, events=events)
         (out / f"master-list-{day}.html").write_text(bulletin.preview("Land of Action master list", note + page), encoding="utf8")
 
 

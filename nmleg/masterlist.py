@@ -63,9 +63,8 @@ def read(path):
     return entries, problems
 
 
-def to_do(entries, items, events):
-    """What the editors still need to write or recheck."""
-    known = {i["bill"]["id"] for i in items}
+def to_do(entries, known, events):
+    """What the editors still need to write or recheck. known: the bill ids the Legislature has."""
     out = []
     for b, e in entries.items():
         gaps = [name for key, name in WRITTEN.items() if not e[key]]

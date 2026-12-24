@@ -15,7 +15,6 @@ Not done yet:
 - `master-list.csv` has only its header row. Land of Action has not supplied bills.
 - The tracker has never run during a live session. 2026 was replayed from saved files.
 - The three-times-a-day schedule (`ops/nmleg.plist`) is not switched on.
-- No git repository yet.
 
 ## Next steps
 

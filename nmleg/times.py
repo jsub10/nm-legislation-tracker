@@ -1,9 +1,10 @@
-"""Mountain-time parsing for the many ways hearing times are written."""
+"""Mountain time: hearing times as the Legislature writes them, the update schedule and the session calendar."""
 import datetime as dt
 import re
 from zoneinfo import ZoneInfo
 
 MT = ZoneInfo("America/Denver")
+RUNS = (dt.time(6, 0), dt.time(11, 30), dt.time(19, 0))   # the three daily updates; see README
 
 
 def clock(text):
@@ -32,3 +33,16 @@ def at(date, text):
 
 def show(when):
     return when.strftime("%a %b %-d, %-I:%M %p")
+
+
+def next_run(now):
+    slots = [dt.datetime.combine(now.date() + dt.timedelta(d), t, MT) for d in (0, 1) for t in RUNS]
+    return next(s for s in slots if s > now)
+
+
+def session(year):
+    """-> (first day, last day, governor's last day to act). Sessions open on the third Tuesday of January and run
+    60 days in odd years and 30 in even ones; the governor then has 20 days."""
+    opens = next(d for d in (dt.date(year, 1, n) for n in range(15, 22)) if d.weekday() == 1)
+    ends = opens + dt.timedelta(60 if year % 2 else 30)
+    return opens, ends, ends + dt.timedelta(20)

@@ -1,10 +1,8 @@
-"""Downloads. Every function returns (path or None, status) so one failure never hides."""
+"""All network access. Every function returns (result or None, status), so one failure never hides."""
 import datetime as dt
-import json
 import pathlib
 import re
 import urllib.error
-import urllib.parse
 import urllib.request
 
 SITE = "https://www.nmlegis.gov"
@@ -69,20 +67,3 @@ def schedules(today, cache, days=4):
             out.append({"chamber": ch, "url": url, "path": path, "status": status})
     return out
 
-
-def districts_for(address):
-    """Street address -> ('H45', 'S25') through the free U.S. Census geocoder. Nothing is stored."""
-    q = urllib.parse.urlencode({"address": address, "benchmark": "Public_AR_Current",
-                                "vintage": "Current_Current", "layers": "all", "format": "json"})
-    url = f"https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress?{q}"
-    with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=60) as r:
-        return read_geocoder(json.load(r))
-
-
-def read_geocoder(reply):
-    match = (reply["result"]["addressMatches"] or [None])[0]
-    if not match:
-        return None
-    pick = lambda word: next(int(v[0]["BASENAME"]) for k, v in match["geographies"].items()
-                             if "Legislative Districts" in k and word in k)
-    return f"H{pick('Lower')}", f"S{pick('Upper')}"

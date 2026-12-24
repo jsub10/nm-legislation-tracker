@@ -3,8 +3,8 @@ import datetime as dt
 
 import pytest
 
-from nmleg import __main__ as app, bulletin as B, masterlist, news as N, store
-from nmleg.times import MT
+from nmleg import bulletin as B, engine, masterlist, news as N, store
+from nmleg.times import MT, session
 
 NOW = dt.datetime(2026, 1, 30, 19, tzinfo=MT)
 MAP = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">{}</urlset>'
@@ -44,19 +44,14 @@ def web(broken=(), asked=None):
 
 
 @pytest.fixture
-def run(tmp_path, monkeypatch):
+def run(tmp_path):
     path = tmp_path / "list.csv"
     path.write_text(",".join(masterlist.COLUMNS) + '\nSB29,support,Better math teaching,,,,,,math\nSB66,support,Uranium mine cleanup,,,,,,\nSB12,oppose,Physician tax credit,,,,,,\n')
     db = store.connect(":memory:")
 
     def go(broken=(), now=NOW, asked=None, limit=N.MAX_PAGES):
-        get = web(broken, asked)
-        collect, pages = N.collect, N.open_pages
-        with monkeypatch.context() as m:
-            m.setattr(app.news, "collect", lambda *a: collect(*a, get=get, pause=0))
-            m.setattr(app.news, "open_pages", lambda s, **k: pages(s, get=get, pause=0, limit=limit))
-            app.check_news(db, now, path)
         entries, _ = masterlist.read(path)
+        engine.check_news(db, now, entries, get=web(broken, asked), pause=0, limit=limit)
         return db, entries, *N.match(entries, store.stories(db), now)
     return go
 
@@ -147,8 +142,9 @@ def test_unopened_stories_are_never_hidden(run):
     assert sure["SB66"] and store.load(db, "news_status", {})[N.SFNM] == "read"
 
 
-def test_the_season():
-    assert N.season(2026) == ("2026-01-01", "2026-03-11") and N.season(2027) == ("2027-01-01", "2027-04-09")
+def test_the_session_calendar():
+    assert session(2026) == (dt.date(2026, 1, 20), dt.date(2026, 2, 19), dt.date(2026, 3, 11))
+    assert session(2027) == (dt.date(2027, 1, 19), dt.date(2027, 3, 20), dt.date(2027, 4, 9))
 
 
 def test_lookalikes_count_only_while_bills_are_being_decided(run):

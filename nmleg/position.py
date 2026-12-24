@@ -1,12 +1,10 @@
 """Where a bill stands and who decides next.
 
-A "decision point" is the next body that must act: a committee, a full chamber,
-the governor or the voters. Everything a resident can do hangs off it.
+The next body that must act is a committee, a full chamber, the governor or the voters.
+This is the only module that interprets the Legislature's location codes (see docs/DATA-SOURCES.md).
 """
 import re
 
-TYPES = {"B": "bill", "M": "memorial", "JM": "joint memorial", "R": "resolution",
-         "JR": "joint resolution", "CR": "concurrent resolution"}
 FINAL = {"PCH": "became law", "PCA": "sent to voters", "PVET": "vetoed", "PKVT": "pocket vetoed",
          "DEAD": "died", "API": "died: action postponed indefinitely", "QSUB": "replaced by a substitute", "OCER": "certificate"}
 FLOOR = {"CAL", "CAT", "FL", "CW"}
@@ -53,13 +51,6 @@ def position(bill):
     if rest == "ZLM":
         return out("unknown", chamber, note="between steps")
     return out("committee", loc, committees_after(refs, loc))
-
-
-def seats_at(body, committees, districts):
-    """Districts whose legislator votes at a decision point."""
-    if body in ("H", "S"):
-        return [d for d in districts if d[0] == body]
-    return committees.get(body, {}).get("seats", [])
 
 
 BILL_ID = re.compile(r"\b(H|S)\s?(JR|JM|CR|B|M|R)\s*0*(\d{1,4})\b")

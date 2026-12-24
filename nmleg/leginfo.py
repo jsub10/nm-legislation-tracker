@@ -21,10 +21,9 @@ def unzip(path, folder):
         return z.extract(name, folder)
 
 
-def bills(accdb, year):
+def bills(accdb):
+    """{bill id: bill record} from the database's Legislation table."""
     roll = {s["SponsorCode"]: s for s in table(accdb, "tblSponsors")}
-    people = {k: s["FullName"] for k, s in roll.items()}
-    subjects = {s["SubjectCode"]: s["Subject"] for s in table(accdb, "TblSubjects")}
     out = {}
     for r in table(accdb, "Legislation"):
         b = bill_id(r["Chamber"] + r["LegType"] + r["LegNo"])
@@ -32,19 +31,21 @@ def bills(accdb, year):
             continue
         codes = [r[k] for k in ("SponsorCode", "SponsorCode2", "SponsorCode3", "SponsorCode4", "SponsorCode5")]
         out[b] = {
-            "id": b, "type": r["LegType"], "title": r["Title"], "emergency": r["Emergency"] == "1",
-            "sponsors": [people.get(c, c) for c in codes if c not in ("", "NONE", "X")],
+            "id": b, "type": r["LegType"], "title": r["Title"],
             "people": [{"code": c, "name": roll[c]["FullName"], "party": roll[c]["Party"], "seat": c[0] + roll[c]["DISTRICT"].strip()}
                        for c in codes if c in roll and roll[c]["DISTRICT"].strip()],
             "version": r.get("Prefix", "") + r.get("Suffix", ""),
-            "subjects": [subjects[r[k]] for k in ("SubjectCode1", "SubjectCode2", "SubjectCode3") if r[k] in subjects],
-            "tags": [r[k] for k in ("SubjectCode1", "SubjectCode2", "SubjectCode3") if r[k]],
             "location": r["LocationCode"], "referrals_h": r["ReferralsH"], "referrals_s": r["ReferralsS"],
             "action_text": r["ActionText"], "votes": r["CommitteeVotes"],
-            "scheduled": r["ScheduledDate"][:10], "hearing_time": r["HearingTime"],
-            "url": f"https://www.nmlegis.gov/Legislation/Legislation?chamber={r['Chamber']}"
-                   f"&legType={r['LegType']}&legNo={int(r['LegNo'])}&year={year % 100}"}
+            "scheduled": r["ScheduledDate"][:10], "hearing_time": r["HearingTime"]}
     return out
+
+
+def placeholder(b, hearing):
+    """A bill on a posted schedule but not in the database yet. It still deserves an alert."""
+    return {"id": b, "type": b[1:].rstrip("0123456789"), "title": hearing["titles"].get(b, ""), "people": [], "version": "",
+            "location": hearing["committee"], "referrals_h": "", "referrals_s": "", "action_text": "", "votes": "",
+            "scheduled": "", "hearing_time": ""}
 
 
 def remember_schedule(old, new):

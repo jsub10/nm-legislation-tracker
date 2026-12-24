@@ -119,3 +119,8 @@ def merge(primary, secondary):
         if left:
             extra.append({**h, "bills": left})
     return sorted(primary + extra, key=lambda h: (h["date"], h["starts"] or "", h["committee"]))
+
+
+def dedupe(hearings):
+    """The same hearing appears in consecutive daily schedules; the later file wins."""
+    return list({(h["committee"], h["date"], h["starts"]): h for h in hearings}.values())

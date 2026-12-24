@@ -1,4 +1,4 @@
-"""SQLite memory between runs, plus the pure function that finds what changed."""
+"""SQLite memory between runs: the last bills and hearings, every change found, and news stories."""
 import json
 import sqlite3
 
@@ -40,39 +40,10 @@ def recent(db, since):
                       "where r.at > ? order by e.run", (since.isoformat(),)).fetchall()
 
 
-def by_bill(hearings):
-    """Each bill's next hearing."""
-    out = {}
-    for h in sorted(hearings, key=lambda h: (h["date"], h["starts"] or "")):
-        for b in h["bills"]:
-            out.setdefault(b, h)
-    return out
-
-
-def changes(old_bills, new_bills, old_hearings, new_hearings, now):
-    """now: ISO timestamp. A hearing that already started, or whose bill moved on, was not cancelled."""
-    ev, moved = [], set()
-    for b, n in new_bills.items():
-        o = old_bills.get(b)
-        if o is None:
-            ev.append((b, "new", None, n["location"]))
-        elif o["location"] != n["location"]:
-            moved.add(b)
-            ev.append((b, "moved", o["location"], n["location"]))
-        if o and o.get("version") is not None and n.get("version", "") != o["version"] and n.get("version"):
-            ev.append((b, "amended", o["version"], n["version"]))
-    tag = lambda h: f"{h['committee']} {h['date']} {h['time_text']} Room {h['room'] or '?'}".strip()
-    core = lambda h: (h["committee"], h["date"], h["starts"], h["room"])
-    old, new = by_bill(old_hearings), by_bill(new_hearings)
-    for b in sorted(set(old) | set(new)):
-        o, n = old.get(b), new.get(b)
-        if n and not o:
-            ev.append((b, "hearing_added", None, tag(n)))
-        elif o and not n and b not in moved and (o["starts"] or o["date"] + "T23:59") > now:
-            ev.append((b, "hearing_dropped", tag(o), None))
-        elif o and n and core(o) != core(n):
-            ev.append((b, "hearing_changed", tag(o), tag(n)))
-    return ev
+def last_sources(db):
+    """What the last update read, and how each source went."""
+    row = db.execute("select sources from runs order by id desc limit 1").fetchone()
+    return json.loads(row[0]) if row else []
 
 
 def save(db, at, sources, bills, hearings, events, year, usual):

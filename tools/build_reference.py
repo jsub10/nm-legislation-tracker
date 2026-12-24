@@ -1,4 +1,4 @@
-"""Rebuild data/districts.json, legislators.json, committees.json.
+"""Rebuild data/legislators.json and data/committees.json.
 
 Usage: python tools/build_reference.py PATH_TO_openstates_people_checkout
 Legislators come from Open States (public domain) and carry start/end dates, so
@@ -11,20 +11,6 @@ import yaml
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 
-HOUSE = """1 San Juan;2 San Juan;3 San Juan;4 San Juan;5 McKinley,San Juan;6 Cibola,McKinley;7 Valencia;8 Valencia;9 McKinley
-22 Bernalillo,Torrance;23 Sandoval;32 Doña Ana,Hidalgo,Luna;38 Doña Ana,Sierra,Socorro;39 Catron,Grant,Hidalgo
-40 Colfax,Mora,Rio Arriba,San Miguel,Taos;41 Rio Arriba,Sandoval,Santa Fe,Taos;42 Taos;43 Los Alamos,Sandoval,Santa Fe
-44 Bernalillo,Sandoval;49 Catron,Sierra,Socorro,Valencia;50 Sandoval,Santa Fe;51 Otero;52 Doña Ana;53 Doña Ana,Otero
-54 Eddy,Chaves,Otero;55 Eddy,Lea;56 Lincoln,Otero;57 Sandoval;60 Sandoval;58 Chaves;59 Chaves;61 Lea;62 Lea
-63 Curry,De Baca,Guadalupe,Roosevelt,San Miguel;64 Chaves,Curry,Roosevelt;65 Rio Arriba,Sandoval,San Juan;66 Chaves,Eddy,Lea
-67 Colfax,Curry,Harding,Quay,San Miguel,Union;68 Bernalillo;69 Bernalillo,Cibola,McKinley,San Juan,Socorro,Valencia;70 San Miguel,Torrance"""
-SENATE = """1 San Juan;2 San Juan;3 McKinley,San Juan;4 Cibola,McKinley,San Juan;5 Los Alamos,Rio Arriba,Sandoval,Santa Fe
-6 Los Alamos,Rio Arriba,Santa Fe,Taos;7 Curry,Harding,Quay,Union;8 Colfax,Guadalupe,Harding,Mora,Quay,San Miguel,Taos
-9 Bernalillo,Sandoval;12 Bernalillo,Sandoval;19 Bernalillo,Sandoval,Santa Fe,Torrance;22 Bernalillo,McKinley,Rio Arriba,Sandoval,San Juan
-24 Santa Fe;25 Santa Fe;27 Chaves,Curry,De Baca,Lea,Roosevelt;28 Grant,Hidalgo,Luna;29 Socorro,Valencia
-30 Bernalillo,Cibola,McKinley,Socorro,Valencia;31 Doña Ana,Otero;32 Chaves,Eddy;33 Chaves,Lincoln,Otero;34 Eddy,Otero
-35 Catron,Doña Ana,Grant,Hidalgo,Luna,Sierra,Socorro;36 Doña Ana;37 Doña Ana;38 Doña Ana;39 San Miguel,Santa Fe,Torrance,Valencia
-40 Sandoval;41 Eddy,Lea;42 Chaves,Eddy,Lea"""
 
 # code: (name, room, days, start, "chair; vice; ranking; members...") -- official 2026 handbook
 COMMITTEES = {
@@ -55,20 +41,6 @@ SNAPSHOT = "2026-01-21"
 
 def plain(s):
     return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
-
-def districts():
-    out = {}
-    for ch, block, n in (("H", HOUSE, 70), ("S", SENATE, 42)):
-        given = {}
-        for part in re.split(r"[;\n]", block):
-            num, names = part.strip().split(" ", 1)
-            given[int(num)] = names.split(",")
-        for d in range(1, n + 1):
-            if d not in given:
-                given[d] = (["Santa Fe"] if ch == "H" and 45 <= d <= 48 else
-                            ["Doña Ana"] if ch == "H" and 33 <= d <= 37 else ["Bernalillo"])
-            out[f"{ch}{d}"] = sorted(given[d])
-    return out
 
 def legislators(src):
     rows = []
@@ -113,7 +85,7 @@ def committees(legs):
 def main(src):
     legs = legislators(src)
     dump = lambda n, o: (DATA / n).write_text(json.dumps(o, indent=1, ensure_ascii=False), encoding="utf8")
-    dump("districts.json", districts()); dump("legislators.json", legs); dump("committees.json", committees(legs))
+    dump("legislators.json", legs); dump("committees.json", committees(legs))
 
 if __name__ == "__main__":
     main(sys.argv[1])

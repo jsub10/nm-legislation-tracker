@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from nmleg import bulletin as B, engine, masterlist, store
+from nmleg import bulletin as B, engine, masterlist, status, store
 from nmleg.position import position
 from nmleg.times import MT
 
@@ -16,7 +16,7 @@ HEAD = ",".join(masterlist.COLUMNS) + "\n"
 
 def bill(b="HB1", **k):
     return {"id": b, "type": "B", "title": "A TITLE", "location": "HJC", "referrals_h": "HHHC/HJC", "referrals_s": "SFC", "action_text": "",
-            "votes": "", "scheduled": "", "hearing_time": "", "sponsors": [], "people": [], "tags": [], "version": "", "url": "", **k}
+            "votes": "", "scheduled": "", "hearing_time": "", "people": [], "version": "", **k}
 
 
 def entry(side="support", b="HB1", **k):
@@ -26,13 +26,13 @@ def entry(side="support", b="HB1", **k):
 
 def make(side="support", events=(), sources=OK, e=None, **k):
     items = engine.update(store.connect(":memory:"), {"HB1": bill(**k)}, [], REF, NOW, OK)[0]
-    return B.bulletin(entry(side, **(e or {})), items, events, REF, REF["site"], NOW, sources)
+    return B.bulletin(entry(side, **(e or {})), items, events, REF, NOW, sources)
 
 
 def full(side="support", **k):
     """One bill's entry at any stage, whether or not the bulletin would list it today."""
     item = engine.update(store.connect(":memory:"), {"HB1": bill(**k)}, [], REF, NOW, OK)[0][0]
-    return B.entry_html(item, entry(side)["HB1"], (), REF, REF["site"], NOW)
+    return B.entry_html(item, entry(side)["HB1"], (), REF, NOW)
 
 
 @pytest.mark.parametrize("change,step,says", [
@@ -66,8 +66,8 @@ def test_every_bill_has_the_same_fields_in_the_same_order():
             b = bill(**change)
             db = store.connect(":memory:")
             engine.update(db, {"HB1": b}, [], REF, NOW, OK)
-            item = engine.evaluate(store.load(db, "bills", {}), store.load(db, "hearings", []), REF, NOW, keep_finished=True)[0]
-            text = B.entry_html(item, entry(**extra)["HB1"], [], REF, REF["site"], NOW)
+            item = status.evaluate(store.load(db, "bills", {}), store.load(db, "hearings", []), REF, NOW)[0]
+            text = B.entry_html(item, entry(**extra)["HB1"], [], REF, NOW)
             found = re.findall(r"<p><strong>([^<]+)</strong>(?:<br>|</p><ul><li>)[^<]*(?:<|\w)", text)
             found = [f.replace("oppose", "support") for f in found]
             fields = fields or found
@@ -102,8 +102,8 @@ def several(**places):
     bills = {b: bill(b, location=loc) for b, loc in places.items()}
     db, e = store.connect(":memory:"), {b: entry(b=b)[b] for b in bills}
     engine.update(db, bills, [{**HEARD, "bills": ["HB1", "HB2"]}], REF, NOW, OK)
-    items = engine.evaluate(bills, store.load(db, "hearings", []), REF, NOW, keep_finished=True)
-    return *B.bulletin(e, items, (), REF, REF["site"], NOW), B.master_page(e, bills, items, REF, REF["site"], NOW)
+    items = status.evaluate(bills, store.load(db, "hearings", []), REF, NOW)
+    return *B.bulletin(e, items, (), REF, NOW), B.master_page(e, items, REF, NOW)
 
 
 @pytest.mark.parametrize("n,says", [(0, "No Bills Need"), (1, "One Bill Needs"), (2, "Two Bills Need"), (21, "Twenty-One Bills Need"), (30, "Thirty Bills Need")])
@@ -136,7 +136,7 @@ def test_no_call_for_a_hearing_the_day_it_was_heard():
     db, h = store.connect(":memory:"), {"committee": "HJC", "date": "2027-02-10", "starts": "2027-02-10T13:30:00-07:00", "floating": False, "time_text": "1:30 PM",
                                        "room": "309", "zoom": None, "email": None, "bills": ["HB1"], "titles": {}, "source": "x"}
     items = engine.update(db, {"HB1": bill()}, [h], REF, NOW, OK)[0]
-    text = B.entry_html(items[0], entry()["HB1"], (), REF, REF["site"], NOW)
+    text = B.entry_html(items[0], entry()["HB1"], (), REF, NOW)
     assert "until the result is posted" in text and "ask for a hearing" not in text
 
 
@@ -151,10 +151,10 @@ def test_editors_text_is_escaped():
 def test_master_page_keeps_finished_bills_and_names_the_lead():
     people = [{"code": "HCHAN", "name": "Chandler, Christine", "party": "D", "seat": "H43"}, {"code": "SNAVA", "name": "Nava, Cindy", "party": "D", "seat": "S9"}]
     b = {"HB1": bill(location="PCH", people=people, votes="HJC (10-0) SJC (8-1)", action_text="[9] PASSED/H (66-3) PASSED/S (40-2) SGND")}
-    page = B.master_page(entry(), b, [], REF, REF["site"], NOW)
+    page = B.master_page(entry(), status.evaluate(b, [], REF, NOW), REF, NOW)
     assert "It is now law." in page and "full House 66-3; full Senate 40-2" in page and 'id="hb1"' in page
     assert page.index("Lead:") < page.index("Chandler") < page.index("Nava")
-    page = B.master_page(entry(bill_manager="Nava, Cindy"), b, [], REF, REF["site"], NOW)
+    page = B.master_page(entry(bill_manager="Nava, Cindy"), status.evaluate(b, [], REF, NOW), REF, NOW)
     assert page.index("Lead:") < page.index("Nava") < page.index("Chandler")
 
 
@@ -172,7 +172,7 @@ def test_editors_are_told_when_the_text_changes():
     engine.update(db, {"HB1": {**old, "version": "HJC/CS"}}, [], REF, NOW + dt.timedelta(hours=11), OK)
     ev = store.recent(db, NOW)
     assert [k for _, k, *_ in ev] == ["amended"]
-    assert any("recheck" in t for t in masterlist.to_do(entry(), [{"bill": old}], ev))
+    assert any("recheck" in t for t in masterlist.to_do(entry(), {"HB1"}, ev))
 
 
 def test_leaders_are_dated():
@@ -188,8 +188,8 @@ def waiting(days, side="support", now=NOW, heard=None, **k):
         hear = [{**HEARD, "bills": ["HB1"], "date": heard, "starts": f"{heard}T13:30:00-07:00"}] if heard == (at + dt.timedelta(d)).date().isoformat() else []
         engine.update(db, {"HB1": bill(**k)}, hear, REF, at + dt.timedelta(d), OK)
     bills = store.load(db, "bills", {})
-    items = engine.evaluate(bills, store.load(db, "hearings", []), REF, now, keep_finished=True)
-    return *B.bulletin(e, items, (), REF, REF["site"], now), B.master_page(e, bills, items, REF, REF["site"], now)
+    items = status.evaluate(bills, store.load(db, "hearings", []), REF, now)
+    return *B.bulletin(e, items, (), REF, now), B.master_page(e, items, REF, now)
 
 
 def test_a_stalled_bill_joins_the_bulletin():
@@ -214,3 +214,12 @@ def test_the_bulletin_names_the_sponsors_itself():
     people = [{"code": "HCHAN", "name": "Chandler, Christine", "party": "D", "seat": "H43"}, {"code": "SNAVA", "name": "Nava, Cindy", "party": "D", "seat": "S9"}]
     part = full(location="HCAL", people=people).split("<strong>Sponsors</strong>")[1].split("In the news")[0]
     assert part.index("Lead:") < part.index("Chandler, Christine") < part.index("Nava, Cindy") and "mailto:" in part
+
+
+def test_publish_writes_the_three_files_and_nothing_else(tmp_path):
+    db = store.connect(":memory:")
+    engine.update(db, {"HB1": bill(location="HCAL")}, [], REF, NOW, OK)
+    heading, paths, todo = engine.publish(db, REF, NOW, tmp_path, entry())
+    assert heading.endswith("One Bill Needs Action") and "HB 1" in paths[0].read_text()
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["bulletin-2027-02-10-1900.html", "editors-to-do.txt", "master-list.html"]
+    assert todo == ["HB1: add news_words, or most Albuquerque Journal stories will be missed"]

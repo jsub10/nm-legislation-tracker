@@ -7,6 +7,7 @@ UATactions table; the 2024 mid-session copy did not have it.
 """
 import collections
 import datetime as dt
+import json
 import pathlib
 import re
 import statistics
@@ -15,17 +16,10 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from nmleg import leginfo, schedule
 from nmleg.engine import DATA
-from nmleg.news import season
-import json
+from nmleg.times import session
 
 SCREENING = {"SCC", "HRC", "SRC"}        # these route bills; they do not hear them on the merits
 RECORD_ONLY = {"7650"}                   # action code: postponed indefinitely at adjournment
-
-
-def session_days(year):
-    """First and last day: 60 days in odd years, 30 in even ones."""
-    opens = dt.date.fromisoformat(season(year)[1]) - dt.timedelta((60 if year % 2 else 30) + 20)
-    return opens, opens + dt.timedelta(60 if year % 2 else 30)
 
 
 def histories(accdb):
@@ -75,7 +69,7 @@ def report(rows, ends):
 
 
 def main(accdb, year, folder=None):
-    opens, ends = session_days(int(year))
+    opens, ends, _ = session(int(year))
     committees = set(json.loads((DATA / "committees.json").read_text("utf8"))) - SCREENING
     rows = waits(histories(accdb), hearing_days(folder) if folder else {}, committees, opens, ends)
     print(f"{year} session, {opens} to {ends}, {'schedules and database' if folder else 'database only'}")
