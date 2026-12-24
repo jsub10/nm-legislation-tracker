@@ -18,6 +18,7 @@ Read before changing behavior:
     python3 -m nmleg update                       # one update; writes var/out/ (live)
     python3 -m nmleg news                         # check the three news outlets only (live)
     python3 -m nmleg bulletin                     # rewrite the output from the last update
+    python3 -m nmleg mail                         # email the newest bulletin to the editor (live; needs mail.json)
     python3 tools/replay_2026.py var/cache/LegInfo26.accdb pdftest sample/2026-replay    # rebuild the examples
 
 Use `--home /tmp/something` for experiments, so the real state in `var/` is untouched; copy `var/cache/committee-*.html` into its `cache/`
@@ -41,7 +42,9 @@ Needs `mdbtools` and `poppler` (Homebrew) and, for tests, `pytest`.
 - Facts come from the Legislature. Positions, reasons and talking points come only from `master-list.csv`. Never write or infer them,
   except in `sample/`, where they are labelled as assumptions.
 - `master-list.csv` belongs to the editors. Do not overwrite it. It is kept out of git on purpose; do not add it back.
-- Nothing is sent, posted or published automatically.
+- Nothing is posted or published automatically. The one thing sent is the draft email to the editor after each scheduled update
+  (`update --mail`, decided December 24, 2026). It goes to the editor only, never to the website operator: the editor approves and
+  forwards. `mail.json` holds the addresses and stays out of git; the password stays in the Keychain.
 - A failed download is reported. It must never look like "no hearing", "cancelled" or "no news".
 - Respect the outlets' rules in `docs/DATA-SOURCES.md`. For the Albuquerque Journal, read only its sitemaps: no search, no story pages.
 - Do not copy code from akkana/billtracker or openstates-scrapers. Both are GPL and were consulted only for file formats.
@@ -50,7 +53,7 @@ Needs `mdbtools` and `poppler` (Homebrew) and, for tests, `pytest`.
 
 - Modular and functional: plain functions and dicts, no classes (the one exception is the HTML parser in `news.py`).
 - Standard library only at run time. Ask before adding a dependency.
-- Keep network access in `fetch.py`, and pass fetchers in as arguments so tests stay offline.
+- Keep network access in `fetch.py`, email included, and pass fetchers and senders in as arguments so tests stay offline.
 - Decisions go in `status.py` (pure), wording in `bulletin.py`, wiring in `engine.py`. `__main__.py` only parses and prints.
 - Reader-facing text: plain English, short sentences, no jargon.
 - Add a test with each behavior change. After changing output, rebuild `sample/2026-replay` and look at the February 6 bulletin at

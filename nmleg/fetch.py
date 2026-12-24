@@ -1,7 +1,9 @@
-"""All network access. Every function returns (result or None, status), so one failure never hides."""
+"""All network access, email included. Every function returns (result or None, status), so one failure never hides."""
 import datetime as dt
 import pathlib
 import re
+import smtplib
+import ssl
 import urllib.error
 import urllib.request
 
@@ -77,3 +79,21 @@ def schedules(today, cache, days=4):
             out.append({"chamber": ch, "url": url, "path": path, "status": status})
     return out
 
+
+
+def send_mail(msg, host, port, user, password, timeout=60):
+    """Send one email through the account's mail server: SSL on port 465, STARTTLS otherwise. -> (True or None, status)"""
+    try:
+        if port == 465:
+            server = smtplib.SMTP_SSL(host, port, timeout=timeout, context=ssl.create_default_context())
+        else:
+            server = smtplib.SMTP(host, port, timeout=timeout)
+            server.starttls(context=ssl.create_default_context())
+        with server:
+            server.login(user, password)
+            server.send_message(msg)
+        return True, "sent"
+    except smtplib.SMTPAuthenticationError:
+        return None, "failed: the mail server refused the account or app password"
+    except (smtplib.SMTPException, OSError) as e:
+        return None, f"failed: {e}"

@@ -10,11 +10,14 @@ Working and tested:
 - News search, confirmed on the live sites by the user on December 22: all three outlets read in full
 - Stalled bills in the bulletin
 - Five example bulletins with matching master lists, in `sample/2026-replay/`
+- Emailing each new bulletin to the editor (`update --mail`), tested offline only
 
 Not done yet:
 - `master-list.csv` has only its header row. Land of Action has not supplied bills.
 - The tracker has never run during a live session. 2026 was replayed from saved files.
 - The three-times-a-day schedule (`ops/nmleg.plist`) is not switched on.
+- The email to the editor has not been sent for real. It needs `mail.json`, a sending account and its Keychain entry (README,
+  "Email to the editor"), and the editor's address from Land of Action.
 
 ## Next steps
 
@@ -34,12 +37,13 @@ Not done yet:
    - new House members and phone numbers, `data/legislators.json` (README lists the districts missing on December 22)
    - which committees make speakers sign up ahead, `signup_hours` in `data/site.json`
    - confirm the Speaker and President pro tempore after the opening-day votes, `leaders` in `data/site.json`
+   - set up the email to the editor and send one by hand (`python3 -m nmleg mail`)
    - run `doctor` when prefiled bills appear, then switch on the schedule
    - the full list for both operators is in `checklist.md`
 
 ## Questions for Heidi
 
-- Who approves bulletins, and by what time?
+- Who approves bulletins, and by what time? Their email address is needed for `mail.json`.
 - Where will the master list live? A shared Google Sheet was suggested. The tracker reads a CSV today.
 - What is the master list page's real address? `master_list_url` in `data/site.json` is a placeholder.
 - Are 7 days, and 4 late in the session, the right limits for a stalled bill?
@@ -59,6 +63,7 @@ Not done yet:
 | Bill numbers match only within the same year | Numbers restart every session |
 | Committee members come from the Legislature's committee pages, not a file (December 24, 2026) | A hand-typed roster went stale every session. The pages are read once a day; the last good copy covers a failure |
 | Each entry links to the hearing's schedule for the committee's speaking rules; only sign-up cutoffs are kept, in `site.json` | Copied rules dated from 2024 and 2025 and could not be checked. The schedule is the committee's own current word. The cutoffs set the "act by" time |
+| Each scheduled update emails the bulletin, master list page and to-do list to the editor only (December 24, 2026) | The editor approves before anything reaches the website operator. The tracker sends it itself, with Python's own mail library, so no Claude session or extra service is needed. The password stays in the Keychain and the addresses in an untracked `mail.json`. This replaced the rule that nothing is sent |
 | The session calendar is computed, not kept in a file | The constitution fixes it: third Tuesday of January, 60 or 30 days, then 20 for the governor |
 
 ## Evidence for the stalled threshold

@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- macOS schedule: 6:00, 11:30 and 19:00 local time. Replace PROJECT with the folder's full path, then:
+<!-- macOS schedule: 6:00, 11:30 and 19:00 local time. Each run updates, then emails the new bulletin, the master list
+     page and the editors' to-do list to the editor named in mail.json (never to the website operator).
+     First set up mail.json and the Keychain entry (README.md, "Email to the editor") and check with: python3 -m nmleg mail
+     Then replace PROJECT with the folder's full path, and:
      cp ops/nmleg.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/nmleg.plist
      Unlike cron, launchd runs a missed update when the Mac wakes. -->
 <plist version="1.0"><dict>
   <key>Label</key><string>nmleg</string>
   <key>WorkingDirectory</key><string>PROJECT</string>
   <key>EnvironmentVariables</key><dict><key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string></dict>
-  <key>ProgramArguments</key><array><string>/usr/bin/env</string><string>python3</string><string>-m</string><string>nmleg</string><string>update</string></array>
+  <key>ProgramArguments</key><array><string>/usr/bin/env</string><string>python3</string><string>-m</string><string>nmleg</string><string>update</string><string>--mail</string></array>
   <key>StartCalendarInterval</key><array>
     <dict><key>Hour</key><integer>6</integer><key>Minute</key><integer>0</integer></dict>
     <dict><key>Hour</key><integer>11</integer><key>Minute</key><integer>30</integer></dict>

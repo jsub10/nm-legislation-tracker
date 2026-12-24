@@ -15,15 +15,17 @@ Written December 24, 2026, as the starting point for reviewing the architecture.
 | News | Source New Mexico, Santa Fe New Mexican, Albuquerque Journal, read by the tracker | Feeds and sitemaps; some story pages, never the Journal's | Each update |
 | `data/legislators.json` | Open States, via `tools/build_reference.py` | JSON | After elections and vacancies |
 | `data/site.json` | Edited by hand, from Land of Action's decisions | JSON: page address, phone numbers, stalled limits, sign-up cutoffs, leaders | A few times a year |
-| The clock | `ops/nmleg.plist`, or a person running a command | Updates at 6:00 AM, 11:30 AM and 7:00 PM Mountain | Three times a day |
+| The clock | `ops/nmleg.plist`, or a person running a command | Updates at 6:00 AM, 11:30 AM and 7:00 PM Mountain, each followed by the email | Three times a day |
+| `mail.json` and the Keychain entry `nmleg-mail` | Claude operator, once | JSON: the editor's address and the sending account; the app password in the Keychain | When the editor changes |
 
 ### Outputs
 
 | Output | Goes to | Form |
 |---|---|---|
-| `var/out/bulletin-YYYY-MM-DD-HHMM.html` | Editor, then the website operator | HTML. Only bills needing action; the part inside `<body>` goes into Ghost |
-| `var/out/master-list.html` | Editor, then the website operator | HTML, every bill on the list |
-| `var/out/editors-to-do.txt` | Editors | Text: missing descriptions, reasons and talking points; wrong bill numbers; changed bill text; possible news stories |
+| `var/out/bulletin-YYYY-MM-DD-HHMM.html` | Editor, by email; the editor forwards it to the website operator | HTML. Only bills needing action; the part inside `<body>` goes into Ghost |
+| `var/out/master-list.html` | Editor, by email; the editor forwards it to the website operator | HTML, every bill on the list |
+| `var/out/editors-to-do.txt` | Editors, by email | Text: missing descriptions, reasons and talking points; wrong bill numbers; changed bill text; possible news stories |
+| Email `Draft for review: <heading>` | Editor only, after each scheduled update | The three files above attached; the text names any source that could not be read |
 | Update summary in `var/update.log` | Claude operator | Text: bills, hearings, changes, failed sources, `!` schedule warnings |
 | `doctor` report | Claude operator | Text: the state of each source and committee, and empty districts |
 | `var/nmleg.sqlite` | Stays on the Mac; back it up | The tracker's memory between runs |
@@ -33,8 +35,8 @@ Written December 24, 2026, as the starting point for reviewing the architecture.
 
 | Inputs | Outputs |
 |---|---|
-| `editors-to-do.txt`, the draft bulletin, the master list page | An updated `master-list.csv` |
-| | Approval, or corrections, for each bulletin |
+| The draft email: `editors-to-do.txt`, the bulletin, the master list page | An updated `master-list.csv` |
+| | Approval, by forwarding the bulletin and master list page to the website operator; or corrections, by replying |
 
 ## Website operator (Ghost, landofaction.org)
 
@@ -42,9 +44,9 @@ Written December 24, 2026, as the starting point for reviewing the architecture.
 
 | Input | From | Form |
 |---|---|---|
-| Bulletin HTML | Claude operator, after the editor approves it | HTML file; the part inside `<body>` |
-| `master-list.html` | Claude operator | HTML file |
-| The editor's approval | Editor | Not decided |
+| Bulletin HTML | Editor, forwarded once approved | HTML file attached to the email; the part inside `<body>` |
+| `master-list.html` | Editor, forwarded with the bulletin | HTML file attached to the email |
+| The editor's approval | Editor | The forward is the approval |
 
 ### Outputs
 
@@ -57,8 +59,8 @@ Written December 24, 2026, as the starting point for reviewing the architecture.
 
 These are also the open questions in `docs/HANDOFF.md`:
 
-1. How files get from the Claude operator to the editors and the website operator: a shared folder, email, or later Ghost drafts.
-   Ghost drafts wait for the project owner's go-ahead.
-2. Who approves each bulletin, and by what time of day.
+1. Settled December 24, 2026: each scheduled update emails the files to the editor only, and the editor forwards approved ones to
+   the website operator. Ghost drafts may replace the forward later, and wait for the project owner's go-ahead.
+2. Who approves each bulletin, and by what time of day. Their address goes in `mail.json`.
 3. Where the master list lives. A Google Sheet was suggested; the tracker reads a CSV, so someone exports it.
 4. The master list page's real address. It is a placeholder in `site.json`.

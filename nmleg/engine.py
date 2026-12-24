@@ -6,7 +6,7 @@ import json
 import pathlib
 import time
 
-from . import bulletin, committees, fetch, leginfo, masterlist, news, schedule, status, store
+from . import bulletin, committees, fetch, leginfo, mail, masterlist, news, schedule, status, store
 from .times import MT
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -30,6 +30,10 @@ def reference(today, cache):
 
 def master_list():
     return ROOT / "master-list.csv"
+
+
+def mail_settings():
+    return ROOT / "mail.json"
 
 
 def refresh_committees(now, cache, get=fetch.text, pause=0.5):
@@ -142,7 +146,7 @@ def check_news(db, now, entries, since=None, get=fetch.text, pause=news.PAUSE, l
 
 def publish(db, ref, now, folder, entries, problems=()):
     """Write the bulletin, the master list page and the editors' to-do list from the last update. Nothing is sent
-    or posted. -> (heading, (bulletin path, master list path), to-do lines)"""
+    or posted here; send_draft emails them to the editor. -> (heading, (bulletin path, master list path), to-do lines)"""
     sure, maybe = news.match(entries, store.stories(db), now)
     entries = news.with_news(entries, sure)
     outlets = store.load(db, "news_status", {})
@@ -160,3 +164,18 @@ def publish(db, ref, now, folder, entries, problems=()):
     paths[1].write_text(bulletin.preview("Land of Action master list", page), encoding="utf8")
     (folder / "editors-to-do.txt").write_text("\n".join(todo) or "Nothing outstanding.", encoding="utf8")
     return heading, paths, todo
+
+
+def send_draft(db, now, bulletin, settings_path, send=fetch.send_mail, secret=mail.password):
+    """Email one bulletin, with the master list page and the to-do list, to the editor in mail.json. Never to the
+    website operator: the editor approves and forwards. -> status, such as "sent to editor@example.org" or "failed: ..."."""
+    try:
+        conf = mail.settings(settings_path)
+    except ValueError as e:
+        return f"failed: {e}"
+    word, state = secret(conf["from"])
+    if word is None:
+        return state
+    msg = mail.message(conf, bulletin, store.last_sources(db), store.load(db, "news_status", {}), now)
+    ok, state = send(msg, conf["host"], conf["port"], conf["from"], word)
+    return f"sent to {', '.join(conf['to'])}" if ok else state

@@ -7,8 +7,11 @@ Follows the bills on the Land of Action master list through the New Mexico Legis
   reasons and news coverage
 - **editors-to-do.txt**: text still to be written, wrong bill numbers, bills whose text changed, and possible news stories
 
-Facts come from the Legislature. Recommendations, reasons and talking points come only from the master list. Nothing is sent or
-posted: the output is files for an editor to review and put on landofaction.org.
+After each scheduled update it emails all three to the editor as a draft. The editor approves it and forwards it to the website
+operator, who puts it on landofaction.org.
+
+Facts come from the Legislature. Recommendations, reasons and talking points come only from the master list. Nothing is posted or
+published automatically, and the email goes only to the editor.
 
 ## Quick start
 
@@ -90,10 +93,37 @@ Everything generated goes in `var/` (or the folder given with `--home`). `var/` 
 
 The bulletin and master list page are written only when the master list has at least one bill.
 
+## Email to the editor
+
+`python3 -m nmleg update --mail`, which the schedule runs, emails the new bulletin, `master-list.html` and `editors-to-do.txt` to the
+editor. The subject is `Draft for review:` and the bulletin's heading. The text says nothing has been posted, names any source or
+news outlet that could not be read, and repeats the editors' to-do list. It goes to the editor only. The editor approves the draft
+and forwards it to the website operator, or replies with corrections.
+
+Set it up once on the tracker's Mac:
+
+1. Use a Gmail account for sending, with 2-Step Verification on. Create an app password for it (Google Account, Security, App
+   passwords).
+2. Put the app password in the Keychain, never in a file:
+
+       security add-generic-password -s nmleg-mail -a SENDING-ACCOUNT@gmail.com -w
+
+   It asks for the password. To change it later, add `-U`.
+3. Copy `ops/mail.example.json` to `mail.json` in the project folder, and fill in the editor's address (`to`) and the sending
+   account (`from`). `mail.json` stays out of git. Another provider works too: set `host` and `port` (465, or 587 for STARTTLS).
+4. Run `python3 -m nmleg update`, then `python3 -m nmleg mail` to send that bulletin. Check that it arrives.
+
+`python3 -m nmleg mail` sends the newest bulletin in `var/out/` at any time, for example after `bulletin` rewrites it.
+
+If the email cannot be sent, the update still writes its files, and the log says why on a line starting `mail`. A missing email at
+an update time means something went wrong: the operator checks `var/update.log`.
+
 ## Commands
 
     python3 -m nmleg update                          # download, compare with the last run, check the news, write the output
+    python3 -m nmleg update --mail                   # the same, then email the new bulletin to the editor (what the schedule runs)
     python3 -m nmleg bulletin                        # rewrite the output from the last update, e.g. after editing the list
+    python3 -m nmleg mail                            # email the newest bulletin to the editor now
     python3 -m nmleg news                            # check the three news outlets and list what mentions each bill
     python3 -m nmleg news --since 2027-01-19         # also read the outlets' archives from a date
     python3 -m nmleg doctor                          # read every live source once and report what works
@@ -159,18 +189,21 @@ date to each story in the links column so older bulletins stay true.
 | 11:30 AM | Before the 12:30 PM cutoff for 1:30 PM hearings with a 1-hour rule; catches morning changes |
 | 7:00 PM | Tomorrow's hearings, in time to write that evening |
 
-`ops/nmleg.plist` schedules these on a Mac; the instructions are inside it. It is not switched on yet.
+`ops/nmleg.plist` schedules these on a Mac, each followed by the email to the editor; the instructions are inside it. Set up the
+email first. It is not switched on yet.
 
 ## File structure
 
     master-list.csv          the editors' list of bills (input; not in git)
+    mail.json                the editor's address and the sending account (not in git; see "Email to the editor")
     data/                    legislators and site settings (input; see above)
     nmleg/                   the tracker
     tests/                   automated tests, with saved schedules and committee pages in tests/fixtures/
     tools/                   one-off scripts for maintainers
     pdftest/                 all 51 official schedule PDFs of the 2026 session, for replays and tests of the PDF reader
     sample/                  an example master list, and five example bulletins with master list pages from 2026
-    ops/nmleg.plist          the Mac schedule for three updates a day
+    ops/nmleg.plist          the Mac schedule for three updates a day, each emailed to the editor
+    ops/mail.example.json    a template for mail.json
     checklist.md             what to do before and during the 2027 session, for each operator
     docs/HANDOFF.md          status, decisions and why, next steps, known gaps
     docs/DATA-SOURCES.md     official file formats, codes and traps
@@ -186,7 +219,7 @@ Each module uses only those above it in this list:
 | Module | What it does |
 |---|---|
 | `times.py` | Mountain time, hearing times as the Legislature writes them, the update schedule, the session calendar |
-| `fetch.py` | all network access; every download reports its status, so a failure never hides |
+| `fetch.py` | all network access, including sending email; every download reports its status, so a failure never hides |
 | `position.py` | where a bill is and who decides next; the only reader of the Legislature's location codes |
 | `leginfo.py` | the official bill database |
 | `committees.py` | the committee pages: name, room, start time, Zoom link, chair and members |
@@ -196,6 +229,7 @@ Each module uses only those above it in this list:
 | `status.py` | each bill's next hearing, deadlines, stalled days and changes since the last run; pure functions |
 | `bulletin.py` | the bulletin and master list page, as plain HTML for Ghost |
 | `store.py` | saves and loads `var/nmleg.sqlite` |
+| `mail.py` | the draft email to the editor: settings, the Keychain password, the message and its attachments |
 | `engine.py` | one update, start to finish: connects the modules above to the network and the store |
 | `__main__.py` | the command line |
 
@@ -223,6 +257,7 @@ The tests need no network. They run against saved schedules and pages shaped lik
 | `tests/test_status.py` | sign-up and comment deadlines, usual rooms and Zoom links, change detection, failed downloads that must not look like cancellations, a new year |
 | `tests/test_bulletin.py` | reading the master list, each bill's entry at every stage, the whole bulletin and master list page, writing the output, stalled bills |
 | `tests/test_news.py` | finding bill numbers in text, reading each outlet, archives after a gap, refused pages, keeping editors in charge |
+| `tests/test_mail.py` | the draft email to the editor: recipients, attachments, failed sources named, missing settings or password reported |
 | `tests/common.py` | shared test data: a bill, a hearing, the saved schedules and one update |
 | `tests/fixtures/` | nine 2026 schedules as text, and three committee pages (House Judiciary, House Rules, Senate Judiciary) |
 

@@ -15,14 +15,15 @@ Key dates for 2027:
 | March 20 | Session ends (noon) |
 | April 9 | Governor's last day to sign or veto |
 
-Nothing is posted automatically. The tracker writes files; a person reads them and posts them. Saving bulletins as Ghost drafts is
-planned but not started, and waits for the project owner's go-ahead.
+Nothing is posted automatically. After each scheduled update the tracker emails the bulletin, the master list page and the editors'
+to-do list to the editor, and to no one else. The editor approves and forwards them to the website operator, who posts them. Saving
+bulletins as Ghost drafts is planned but not started, and waits for the project owner's go-ahead.
 
 ## Before the session
 
 ### Decisions to get from Land of Action (both)
 
-- [ ] Who approves each bulletin, and by what time of day.
+- [ ] Who approves each bulletin, and by what time of day, and the editor's email address.
 - [ ] Where the master list lives (a shared Google Sheet was suggested), and who exports it to `master-list.csv`.
 - [ ] The master list page's real address on landofaction.org.
 - [ ] Whether a supported bill counts as stalled after 7 days without a hearing (4 in the last two weeks).
@@ -49,9 +50,12 @@ During prefiling (January 4-15):
 - [ ] Once the editors have a list, save it as `master-list.csv` in the project folder (UTF-8 CSV, header row as in
       `sample/example-master-list.csv`). Never edit it on the editors' behalf.
 - [ ] Run `python3 -m nmleg news --since 2027-01-01` once, so stories from before the session are found.
-- [ ] Run `python3 -m nmleg update` and send `var/out/editors-to-do.txt` to the editors: it lists missing text and wrong bill numbers.
+- [ ] Set up the email to the editor: a sending Gmail account with an app password in the Keychain, and `mail.json`. Follow "Email
+      to the editor" in `README.md`.
+- [ ] Run `python3 -m nmleg update`, then `python3 -m nmleg mail`. Check with the editor that the email arrived, with three files
+      attached. `editors-to-do.txt` lists missing text and wrong bill numbers.
 - [ ] Switch on the three daily updates (6:00 AM, 11:30 AM, 7:00 PM): follow the instructions at the top of `ops/nmleg.plist`. Set the
-      Mac never to sleep while plugged in, or updates run late, when it wakes.
+      Mac never to sleep while plugged in, or updates and emails run late, when it wakes. Each update emails the editor.
 - [ ] Back up `var/nmleg.sqlite` (the tracker's memory between runs).
 
 After opening day (January 19-20):
@@ -68,20 +72,21 @@ After opening day (January 19-20):
 - [ ] Practise once with `sample/2026-replay/bulletin-2026-02-06.html`. Open it in a text editor, copy everything between `<body>`
       and `</body>`, paste it into a Ghost HTML card, and preview at desktop and phone width. Do not publish the sample: its positions
       are invented.
-- [ ] Agree with the Claude operator how the files reach you (shared folder, email) and when.
+- [ ] Agree with the editor how approved bulletins reach you: the editor forwards the tracker's email.
 
 ## During the session
 
 ### Claude operator, each update
 
-- [ ] Read the update's summary (the end of `var/update.log`): bills, hearings, changes, and any `failed` source.
+- [ ] Read the update's summary (the end of `var/update.log`): bills, hearings, changes, any `failed` source, and the `mail` line.
+- [ ] `mail  sent to ...` means the editor has the draft. Anything else means the editor got nothing: fix the cause (it is named), then
+      run `python3 -m nmleg mail`.
 - [ ] A `failed` source means the tracker could not read it, not that there is no hearing or no news. Run
       `python3 -m nmleg update` again a little later. If it keeps failing, check the Legislature's site by hand and tell the editors.
 - [ ] Lines starting `!` mean a schedule had a layout the reader was unsure of. Open that schedule PDF and check the bills it lists.
       If one was missed, ask Claude to fix the schedule reader and add a test.
-- [ ] When a bulletin is written, send the bulletin, `master-list.html` and `editors-to-do.txt` to the editor.
 - [ ] After the editors change the master list, export it again and run `python3 -m nmleg bulletin` to rewrite the output without
-      downloading anything.
+      downloading anything, then `python3 -m nmleg mail` to send it to the editor.
 
 ### Claude operator, each week
 
@@ -92,7 +97,8 @@ After opening day (January 19-20):
 
 ### Website operator, each bulletin
 
-- [ ] Wait for the editor's approval.
+- [ ] Wait for the editor to forward the bulletin and master list page. The forward is the approval. Never post from a draft the
+      editor has not forwarded.
 - [ ] Check the heading's date and count, for example `February 6, 2027. Two Bills Need Action`.
 - [ ] Spot-check one hearing against the Legislature's schedule: date, time and room.
 - [ ] Paste the part between `<body>` and `</body>` into Ghost, preview at desktop and phone width, then publish.
@@ -104,5 +110,5 @@ After opening day (January 19-20):
 
 - [ ] Claude operator: keep the updates running until April 9. Bills on the governor's desk still need calls.
 - [ ] Website operator: keep posting bulletins while bills await the governor.
-- [ ] After April 9 (both): switch off the schedule (`launchctl unload ~/Library/LaunchAgents/nmleg.plist`), post a final master list
+- [ ] After April 9 (both): switch off the schedule, which also stops the emails (`launchctl unload ~/Library/LaunchAgents/nmleg.plist`), post a final master list
       page, back up `var/nmleg.sqlite`, and note in `docs/HANDOFF.md` what to change before 2028.
