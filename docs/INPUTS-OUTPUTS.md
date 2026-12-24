@@ -16,15 +16,15 @@ Written December 24, 2026, as the starting point for reviewing the architecture.
 | `data/legislators.json` | Open States, via `tools/build_reference.py` | JSON | After elections and vacancies |
 | `data/site.json` | Edited by hand, from Land of Action's decisions | JSON: page address, phone numbers, stalled limits, sign-up cutoffs, leaders | A few times a year |
 | The clock | `ops/nmleg.plist`, or a person running a command | Updates at 6:00 AM, 11:30 AM and 7:00 PM Mountain, each followed by the email | Three times a day |
-| `mail.json` and the Keychain entry `nmleg-mail` | Claude operator, once | JSON: the editor's address and the sending account; the app password in the Keychain | When the editor changes |
+| `mail.json` and the Keychain entry `new-mexico-legislative-tracker-mail` | Claude operator, once | JSON: the editor's address and the sending account; the app password in the Keychain | When the editor changes |
 
 ### Outputs
 
 | Output | Goes to | Form |
 |---|---|---|
-| `var/out/bulletin-YYYY-MM-DD-HHMM.html` | Editor, by email; the editor forwards it to the website operator | HTML. Only bills needing action; the part inside `<body>` goes into Ghost |
-| `var/out/master-list.html` | Editor, by email; the editor forwards it to the website operator | HTML, every bill on the list |
-| `var/out/editors-to-do.txt` | Editors, by email | Text: missing descriptions, reasons and talking points; wrong bill numbers; changed bill text; possible news stories |
+| `var/out/bulletin-YYYY-MM-DD-HHMM.md` | Editor, by email; the editor forwards it to the website operator | Markdown. Only bills needing action. The first line is the post title; the rest goes into a Ghost Markdown card |
+| `var/out/master-list.md` | Editor, by email; the editor forwards it to the website operator | Markdown, every bill on the list |
+| `var/out/editors-to-do.md` | Editors, by email | Markdown list: missing descriptions, reasons and talking points; wrong bill numbers; changed bill text; possible news stories |
 | Email `Draft for review: <heading>` | Editor only, after each scheduled update | The three files above attached; the text names any source that could not be read |
 | Update summary in `var/update.log` | Claude operator | Text: bills, hearings, changes, failed sources, `!` schedule warnings |
 | `doctor` report | Claude operator | Text: the state of each source and committee, and empty districts |
@@ -35,7 +35,7 @@ Written December 24, 2026, as the starting point for reviewing the architecture.
 
 | Inputs | Outputs |
 |---|---|
-| The draft email: `editors-to-do.txt`, the bulletin, the master list page | An updated `master-list.csv` |
+| The draft email: `editors-to-do.md`, the bulletin, the master list page | An updated `master-list.csv` |
 | | Approval, by forwarding the bulletin and master list page to the website operator; or corrections, by replying |
 
 ## Website operator (Ghost, landofaction.org)
@@ -44,8 +44,8 @@ Written December 24, 2026, as the starting point for reviewing the architecture.
 
 | Input | From | Form |
 |---|---|---|
-| Bulletin HTML | Editor, forwarded once approved | HTML file attached to the email; the part inside `<body>` |
-| `master-list.html` | Editor, forwarded with the bulletin | HTML file attached to the email |
+| Bulletin | Editor, forwarded once approved | Markdown file attached to the email; title from the first line, the rest into a Markdown card |
+| `master-list.md` | Editor, forwarded with the bulletin | Markdown file attached to the email |
 | The editor's approval | Editor | The forward is the approval |
 
 ### Outputs

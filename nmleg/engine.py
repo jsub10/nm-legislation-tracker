@@ -159,10 +159,11 @@ def publish(db, ref, now, folder, entries, problems=()):
     todo = [*problems, *masterlist.to_do(entries, set(bills), events), *news.to_check(entries, maybe),
             *(f"{o}: could not be read fully ({s})" for o, s in outlets.items() if s != "read")]
     folder.mkdir(parents=True, exist_ok=True)
-    paths = folder / f"bulletin-{now:%Y-%m-%d-%H%M}.html", folder / "master-list.html"
-    paths[0].write_text(bulletin.preview(heading, body), encoding="utf8")
-    paths[1].write_text(bulletin.preview("Land of Action master list", page), encoding="utf8")
-    (folder / "editors-to-do.txt").write_text("\n".join(todo) or "Nothing outstanding.", encoding="utf8")
+    paths = folder / f"bulletin-{now:%Y-%m-%d-%H%M}.md", folder / "master-list.md"
+    paths[0].write_text(bulletin.page(heading, body), encoding="utf8")
+    paths[1].write_text(bulletin.page("Land of Action master list", page), encoding="utf8")
+    (folder / "editors-to-do.md").write_text(bulletin.page("For the editors", "\n".join(f"- {t}" for t in todo) or "Nothing outstanding."),
+                                             encoding="utf8")
     return heading, paths, todo
 
 

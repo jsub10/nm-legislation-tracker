@@ -1,7 +1,7 @@
 # New Mexico legislation tracker for Land of Action
 
 Follows the bills on Land of Action's master list through the New Mexico Legislature. Writes a bulletin of bills that need action
-and a master list page, up to three times a day, as HTML for landofaction.org (a Ghost site). Editors review everything.
+and a master list page, up to three times a day, as Markdown for landofaction.org (a Ghost site). Editors review everything.
 
 Read before changing behavior:
 - `docs/HANDOFF.md`: current status, decisions already made and why, what is next, known gaps
@@ -56,5 +56,7 @@ Needs `mdbtools` and `poppler` (Homebrew) and, for tests, `pytest`.
 - Keep network access in `fetch.py`, email included, and pass fetchers and senders in as arguments so tests stay offline.
 - Decisions go in `status.py` (pure), wording in `bulletin.py`, wiring in `engine.py`. `__main__.py` only parses and prints.
 - Reader-facing text: plain English, short sentences, no jargon.
-- Add a test with each behavior change. After changing output, rebuild `sample/2026-replay` and look at the February 6 bulletin at
-  desktop and phone width.
+- Output is Markdown (decided December 24, 2026). Text from the Legislature or the master list goes through `bulletin.E`, and link
+  addresses through `bulletin.U`, so it can never become a link, heading, list or emphasis.
+- Add a test with each behavior change. After changing output, rebuild `sample/2026-replay` and read the February 6 bulletin, raw and
+  rendered (in a Ghost Markdown card, or GitHub's preview), including at phone width.

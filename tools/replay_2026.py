@@ -76,14 +76,14 @@ def main(accdb, folder, out):
         events = [(b, "listed", None, None) for b in mine if ADDED[b] == n] + [
             (b, "note", None, s[3]) for b in mine for s in STEPS[b] if last < s[0] <= day and s[3]]
         events += [(i["bill"]["id"], "hearing_added", None, None) for i in items if i["hearing"]]
-        ref["site"] = {**ref["site"], "master_list_url": f"master-list-{day}.html"}
+        ref["site"] = {**ref["site"], "master_list_url": f"master-list-{day}.md"}
         subject, body = bulletin.bulletin(mine, items, events, ref, now)
-        note = ('<p style="background:#fff3cd;padding:.7rem 1rem;border-radius:6px"><strong>EXAMPLE.</strong> A replay of a real day in the 2026 session. '
-                "Bills were picked at random. The support and oppose labels, reasons and talking points are assumptions, not positions of Land of Action.</p>")
-        (out / f"bulletin-{day}.html").write_text(bulletin.preview(subject, note + body), encoding="utf8")
+        note = ("> **EXAMPLE.** A replay of a real day in the 2026 session. Bills were picked at random. "
+                "The support and oppose labels, reasons and talking points are assumptions, not positions of Land of Action.\n\n")
+        (out / f"bulletin-{day}.md").write_text(bulletin.page(subject, note + body), encoding="utf8")
         print(subject)
         page = bulletin.master_page(mine, items, ref, now, events=events)
-        (out / f"master-list-{day}.html").write_text(bulletin.preview("Land of Action master list", note + page), encoding="utf8")
+        (out / f"master-list-{day}.md").write_text(bulletin.page("Land of Action master list", note + page), encoding="utf8")
 
 
 if __name__ == "__main__":

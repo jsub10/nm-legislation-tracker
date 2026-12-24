@@ -42,7 +42,7 @@ def test_the_draft_goes_to_the_editor_with_three_files_and_every_problem(tmp_pat
     assert (host, port, user, word) == ("smtp.gmail.com", 465, "tracker@example.com", "secret")
     assert msg["To"] == "editor@example.org"
     assert msg["Subject"].startswith("Draft for review: February 10, 2027.")
-    assert [p.get_filename() for p in msg.iter_attachments()] == [bulletin.name, "master-list.html", "editors-to-do.txt"]
+    assert [p.get_filename() for p in msg.iter_attachments()] == [bulletin.name, "master-list.md", "editors-to-do.md"]
     text = msg.get_body(("plain",)).get_content()
     assert "Nothing has been posted" in text and "forward" in text
     assert "Written February 10, 2027 at 7:05 PM" in text
@@ -82,15 +82,15 @@ def test_settings_accept_one_address_and_fill_in_gmail():
 
 def test_the_newest_bulletin_is_the_one_sent_by_hand(tmp_path):
     assert mail.latest(tmp_path) is None
-    for name in ("bulletin-2027-02-09-1900.html", "bulletin-2027-02-10-0600.html", "master-list.html"):
-        (tmp_path / name).write_text("<title>x</title>")
-    assert mail.latest(tmp_path).name == "bulletin-2027-02-10-0600.html"
+    for name in ("bulletin-2027-02-09-1900.md", "bulletin-2027-02-10-0600.md", "master-list.md"):
+        (tmp_path / name).write_text("# x\n")
+    assert mail.latest(tmp_path).name == "bulletin-2027-02-10-0600.md"
 
 
 def test_the_password_comes_from_the_keychain_entry():
     calls = []
     run = lambda cmd, **k: (calls.append(cmd), types.SimpleNamespace(returncode=0, stdout="pw\n"))[1]
     assert mail.password("t@gmail.com", run) == ("pw", "read")
-    assert calls[0] == ["security", "find-generic-password", "-s", "nmleg-mail", "-a", "t@gmail.com", "-w"]
+    assert calls[0] == ["security", "find-generic-password", "-s", "new-mexico-legislative-tracker-mail", "-a", "t@gmail.com", "-w"]
     missing = lambda cmd, **k: types.SimpleNamespace(returncode=44, stdout="")
     assert mail.password("t@gmail.com", missing)[0] is None

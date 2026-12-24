@@ -31,7 +31,8 @@ Not done yet:
    Compare with the 2026 "database only" table below, not the one with schedules. Pick the number of days by which most hearings that
    will come have come, while a waiting bill still has a fair chance. Settle it with the user, then edit `data/site.json`.
 2. **Ghost draft posts: wait for the user's go-ahead.** The idea is to save each bulletin as a draft for an editor to approve, through
-   Ghost's Admin API (posts created from HTML with `?source=html`). The key must stay out of the repository.
+   Ghost's Admin API. The output is now Markdown, which the API does not take directly: send it as a Markdown card inside the post's
+   content, or convert it to HTML first. The key must stay out of the repository.
 3. **Before January 19, 2027** (prefiling January 4-15, session January 19 to March 20):
    - committee members come from the Legislature's pages: run `doctor` once 2027 assignments are posted
    - new House members and phone numbers, `data/legislators.json` (README lists the districts missing on December 22)
@@ -64,6 +65,7 @@ Not done yet:
 | Committee members come from the Legislature's committee pages, not a file (December 24, 2026) | A hand-typed roster went stale every session. The pages are read once a day; the last good copy covers a failure |
 | Each entry links to the hearing's schedule for the committee's speaking rules; only sign-up cutoffs are kept, in `site.json` | Copied rules dated from 2024 and 2025 and could not be checked. The schedule is the committee's own current word. The cutoffs set the "act by" time |
 | Each scheduled update emails the bulletin, master list page and to-do list to the editor only (December 24, 2026) | The editor approves before anything reaches the website operator. The tracker sends it itself, with Python's own mail library, so no Claude session or extra service is needed. The password stays in the Keychain and the addresses in an untracked `mail.json`. This replaced the rule that nothing is sent |
+| The bulletin, master list page and editors' list are Markdown files, not HTML (December 24, 2026) | The user asked for it. Markdown reads plainly in a text editor and pastes into a Ghost Markdown card. Lost from the HTML: colours on the bill's path (now ✓, bold ▶ for the current step, ✗ for a stop) and links from the summary table to each entry |
 | The session calendar is computed, not kept in a file | The constitution fixes it: third Tuesday of January, 60 or 30 days, then 20 for the governor |
 
 ## Evidence for the stalled threshold

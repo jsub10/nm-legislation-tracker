@@ -4,12 +4,11 @@ The editor approves the draft and forwards it to the website operator. Nothing g
 import datetime as dt
 import email.message
 import email.utils
-import html
 import json
 import re
 import subprocess
 
-SERVICE = "nmleg-mail"      # the Keychain entry that holds the sending account's app password
+SERVICE = "new-mexico-legislative-tracker-mail"      # the Keychain entry that holds the sending account's app password
 
 
 def settings(path):
@@ -40,18 +39,18 @@ def password(account, run=subprocess.run):
 
 def latest(folder):
     """The newest bulletin in the output folder, or None. Names carry the time, so they sort in order."""
-    found = sorted(folder.glob("bulletin-*.html"))
+    found = sorted(folder.glob("bulletin-*.md"))
     return found[-1] if found else None
 
 
 def heading(bulletin):
-    """The bulletin's heading, read back from its page title."""
-    m = re.search(r"<title>(.*?)</title>", bulletin.read_text("utf8"), re.S)
-    return html.unescape(m.group(1)).strip() if m else bulletin.stem
+    """The bulletin's heading, read back from its first line."""
+    m = re.match(r"# (.+)", bulletin.read_text("utf8"))
+    return m.group(1).strip() if m else bulletin.stem
 
 
 def written(bulletin):
-    """When a bulletin was written, from its file name: bulletin-2027-02-10-1900.html -> February 10, 2027 at 7:00 PM"""
+    """When a bulletin was written, from its file name: bulletin-2027-02-10-1900.md -> February 10, 2027 at 7:00 PM"""
     try:
         return f"{dt.datetime.strptime(bulletin.stem, 'bulletin-%Y-%m-%d-%H%M'):%B %-d, %Y at %-I:%M %p}"
     except ValueError:
@@ -62,11 +61,11 @@ def message(conf, bulletin, sources, outlets, now):
     """The draft for the editor: the bulletin, the master list page and the to-do list attached, and in the text
     anything that went wrong, so a failed download never passes for a quiet day."""
     folder = bulletin.parent
-    files = [bulletin, folder / "master-list.html", folder / "editors-to-do.txt"]
+    files = [bulletin, folder / "master-list.md", folder / "editors-to-do.md"]
     failed = [f"- {s['name']}: {s['status']}" for s in sources if s["status"].startswith("failed")]
     unread = [f"- {o}: {s}" for o, s in outlets.items() if s != "read"]
     warnings = [f"- {s['name']}: {w}" for s in sources for w in s.get("warnings", [])]
-    todo = (folder / "editors-to-do.txt").read_text("utf8").strip() if files[2].exists() else ""
+    todo = re.sub(r"\A# .*\n+", "", files[2].read_text("utf8")).strip() if files[2].exists() else ""
     parts = ["This draft is for you to review. Nothing has been posted.",
              "If it is right, forward the bulletin and the master list page to the website operator. If not, reply with corrections.",
              f"Written {written(bulletin)}; sent {now:%B %-d, %Y at %-I:%M %p}. Times are Mountain."]
@@ -82,5 +81,5 @@ def message(conf, bulletin, sources, outlets, now):
     m.set_content("\n\n".join(parts) + "\n")
     for f in files:
         if f.exists():
-            m.add_attachment(f.read_text("utf8"), subtype="html" if f.suffix == ".html" else "plain", filename=f.name)
+            m.add_attachment(f.read_text("utf8"), subtype="markdown", filename=f.name)
     return m

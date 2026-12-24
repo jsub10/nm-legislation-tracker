@@ -5,7 +5,7 @@ Follows the bills on the Land of Action master list through the New Mexico Legis
 - **the bulletin**: only the bills that need action, each with where it is, whom to call, how to attend, and talking points
 - **the master list page**: every bill on the list, with whether it needs action, sponsors, description, recommendation,
   reasons and news coverage
-- **editors-to-do.txt**: text still to be written, wrong bill numbers, bills whose text changed, and possible news stories
+- **editors-to-do.md**: text still to be written, wrong bill numbers, bills whose text changed, and possible news stories
 
 After each scheduled update it emails all three to the editor as a draft. The editor approves it and forwards it to the website
 operator, who puts it on landofaction.org.
@@ -42,7 +42,7 @@ It is not in git. On a new computer, start it from the header row of `sample/exa
 | links | one per line: `Headline (2027-01-29) https://...`. To keep a story out: `skip https://...` |
 | news_words | words that mark a headline as possibly about this bill, one set per line: `road bond`, then `road funding` |
 
-A row with a bad bill number or recommendation is reported in `editors-to-do.txt` and left out, never guessed at.
+A row with a bad bill number or recommendation is reported in `editors-to-do.md` and left out, never guessed at.
 `sample/example-master-list.csv` is a filled-in example.
 
 ### What is kept in files: `data/`
@@ -84,9 +84,9 @@ Everything generated goes in `var/` (or the folder given with `--home`). `var/` 
 
 | Path | What it is | Kept? |
 |---|---|---|
-| `var/out/bulletin-YYYY-MM-DD-HHMM.html` | the bulletin for that update; Ghost needs only the part inside `<body>` | one per update |
-| `var/out/master-list.html` | the master list page | replaced each update |
-| `var/out/editors-to-do.txt` | what the editors still need to write or check | replaced each update |
+| `var/out/bulletin-YYYY-MM-DD-HHMM.md` | the bulletin for that update, in Markdown. The first line is the post's title; the rest goes into a Ghost Markdown card | one per update |
+| `var/out/master-list.md` | the master list page, in Markdown, used the same way | replaced each update |
+| `var/out/editors-to-do.md` | what the editors still need to write or check | replaced each update |
 | `var/nmleg.sqlite` | the tracker's memory between runs: last bills and hearings, a log of changes, news stories seen, which sources failed | yes: back it up, and copy it if the tracker moves to another computer |
 | `var/cache/` | downloaded database, schedule PDFs and committee pages; each `.modified` file lets the next download skip unchanged files | can be deleted; it is downloaded again |
 | `var/update.log` | output of scheduled runs (see `ops/nmleg.plist`) | grows; trim when you like |
@@ -95,7 +95,7 @@ The bulletin and master list page are written only when the master list has at l
 
 ## Email to the editor
 
-`python3 -m nmleg update --mail`, which the schedule runs, emails the new bulletin, `master-list.html` and `editors-to-do.txt` to the
+`python3 -m nmleg update --mail`, which the schedule runs, emails the new bulletin, `master-list.md` and `editors-to-do.md` to the
 editor. The subject is `Draft for review:` and the bulletin's heading. The text says nothing has been posted, names any source or
 news outlet that could not be read, and repeats the editors' to-do list. It goes to the editor only. The editor approves the draft
 and forwards it to the website operator, or replies with corrections.
@@ -106,7 +106,7 @@ Set it up once on the tracker's Mac:
    passwords).
 2. Put the app password in the Keychain, never in a file:
 
-       security add-generic-password -s nmleg-mail -a SENDING-ACCOUNT@gmail.com -w
+       security add-generic-password -s new-mexico-legislative-tracker-mail -a SENDING-ACCOUNT@gmail.com -w
 
    It asks for the password. To change it later, add `-U`.
 3. Copy `ops/mail.example.json` to `mail.json` in the project folder, and fill in the editor's address (`to`) and the sending
@@ -168,7 +168,7 @@ A failed download is reported at the top of the bulletin. It is never treated as
 ## The news search
 
 A story that names a bill's number is added to that bill's "In the news" automatically. A headline that only matches the bill's
-`news_words` goes to `editors-to-do.txt` as a possible story, ready to paste into the links column. An outlet that could not be read
+`news_words` goes to `editors-to-do.md` as a possible story, ready to paste into the links column. An outlet that could not be read
 shows as "could not be fully checked today", never as "nothing found".
 
 | Outlet | What is read | What can be missed |
@@ -227,7 +227,7 @@ Each module uses only those above it in this list:
 | `masterlist.py` | reads `master-list.csv` and lists what the editors still owe |
 | `news.py` | the three news outlets |
 | `status.py` | each bill's next hearing, deadlines, stalled days and changes since the last run; pure functions |
-| `bulletin.py` | the bulletin and master list page, as plain HTML for Ghost |
+| `bulletin.py` | the bulletin and master list page, as Markdown for a Ghost Markdown card |
 | `store.py` | saves and loads `var/nmleg.sqlite` |
 | `mail.py` | the draft email to the editor: settings, the Keychain password, the message and its attachments |
 | `engine.py` | one update, start to finish: connects the modules above to the network and the store |
@@ -265,7 +265,7 @@ One test reads a real bill database and is skipped unless you name one:
 
     NMLEG_ACCDB=var/cache/LegInfo26.accdb python3 -m pytest -q
 
-After changing what the bulletin says, rebuild `sample/2026-replay/` and look at the February 6 bulletin at desktop and phone width.
+After changing what the bulletin says, rebuild `sample/2026-replay/` and read the February 6 bulletin, raw and rendered, including at phone width.
 
 ## Update before the session
 

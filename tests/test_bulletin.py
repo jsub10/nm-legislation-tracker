@@ -25,7 +25,7 @@ def entry(side="support", b="HB1", **k):
 def full(side="support", e=None, **k):
     """HB1's bulletin entry at any stage, whether or not the bulletin would list it today."""
     item = update({"HB1": bill(**k)}, [], REF, NOW)[0][0]
-    return B.entry_html(item, entry(side, **(e or {})), (), REF, NOW)
+    return B.entry_md(item, entry(side, **(e or {})), (), REF, NOW)
 
 
 def make(side="support", events=(), sources=OK, e=None, **k):
@@ -76,7 +76,7 @@ def test_reading_the_list(tmp_path):
     ({"location": "HPREF"}, "Filed", "waiting to be assigned to House committees")])
 def test_where_it_is(change, step, says):
     text = full(**change)
-    assert says in text and f"&#9654; {step}</span>" in text and "Step" not in text
+    assert says in text and f"**▶ {step}**" in text and text.count("▶") == 1 and "Step" not in text
 
 
 @pytest.mark.parametrize("change,stopped", [
@@ -94,17 +94,17 @@ def test_every_bill_has_the_same_fields_in_the_same_order():
     for change in ({}, {"location": "HCAL"}, {"location": "SFC"}, {"location": "PASS"}, {"location": "HPREF"}, {"location": "HTBL"},
                    {"location": "PCH"}, {"location": "API"}, SCHEDULED):
         for extra in ({}, bare):
-            found = re.findall(r"<p><strong>([^<]+)</strong>(?:<br>|</p><ul><li>)[^<]*(?:<|\w)", full(e=extra, **change))
+            found = re.findall(r"^\*\*([^*\n]+)\*\*\n\n(?:- )?\S", full(e=extra, **change), re.M)
             fields = fields or found
             assert found == fields and len(found) == 9
 
 
 @pytest.mark.parametrize("side,change,says", [
-    ("support", SCHEDULED, "vote <strong>yes</strong> on HB 1"), ("oppose", SCHEDULED, "vote <strong>no</strong> on HB 1"),
+    ("support", SCHEDULED, "vote **yes** on HB 1"), ("oppose", SCHEDULED, "vote **no** on HB 1"),
     ("support", {}, "ask for a hearing on HB 1"), ("oppose", {}, "do not want it to advance"),
     ("support", {"location": "SCAL"}, "Majority floor leader: Sen. Linda Trujillo"),
     ("oppose", {"location": "HCAL"}, "ask them to not bring it to a vote"),
-    ("support", {"location": "PASS"}, "to be <strong>signed</strong>"), ("oppose", {"location": "PASS"}, "to be <strong>vetoed</strong>"),
+    ("support", {"location": "PASS"}, "to be **signed**"), ("oppose", {"location": "PASS"}, "to be **vetoed**"),
     ("support", {"location": "HTBL"}, "taken up again")])
 def test_calls_match_the_stage_and_the_recommendation(side, change, says):
     assert says in full(side, **change)
@@ -119,18 +119,18 @@ def test_a_committee_whose_page_could_not_be_read():
     """HTRC has no saved page in the fixtures: callers get the switchboard, and no field is left empty."""
     text = full(location="HTRC", referrals_h="HTRC")
     assert "Call the House switchboard, 505-986-4751, and ask for the committee." in text
-    text = B.entry_html(update({"HB1": bill(location="HTRC")}, [hearing(["HB1"], committee="HTRC")], REF, NOW)[0][0], entry(), (), REF, NOW)
+    text = B.entry_md(update({"HB1": bill(location="HTRC")}, [hearing(["HB1"], committee="HTRC")], REF, NOW)[0][0], entry(), (), REF, NOW)
     assert "The member list could not be read today." in text
 
 
 def test_no_call_for_a_hearing_the_day_it_was_heard():
     item = update({"HB1": bill()}, [hearing(["HB1"], "2027-02-10")], REF, NOW)[0][0]
-    text = B.entry_html(item, entry(), (), REF, NOW)
+    text = B.entry_md(item, entry(), (), REF, NOW)
     assert "until the result is posted" in text and "ask for a hearing" not in text
 
 
 def test_the_bulletin_names_the_sponsors_itself():
-    part = full(location="HCAL", people=PEOPLE).split("<strong>Sponsors</strong>")[1].split("In the news")[0]
+    part = full(location="HCAL", people=PEOPLE).split("**Sponsors**")[1].split("In the news")[0]
     assert part.index("Lead:") < part.index("Chandler, Christine") < part.index("Nava, Cindy") and "mailto:" in part
 
 
@@ -147,7 +147,12 @@ def test_links_and_changes():
 
 
 def test_editors_text_is_escaped():
-    assert "<script>" not in make(e={"talking_points": ["<script>x</script>"]}, location="HCAL")[1]
+    """Text from the list or the Legislature cannot become a link, a heading, a list, emphasis or HTML."""
+    text = make(e={"talking_points": ["<script>x</script>", "[click](https://evil.example)", "*loud* _x_ | y"],
+                   "what_it_does": "# Not a heading"}, location="HCAL")[1]
+    assert "<script>" not in text and "- [click](" not in text and "\\[click\\](" in text and "\\*loud\\*" in text and "\\| y" in text
+    assert "\n# Not" not in text and "\\# Not a heading" in text
+    assert B.E("1. first") == "1\\. first" and B.E("- dash") == "\\- dash" and B.U("https://x.org/a (b)") == "https://x.org/a%20%28b%29"
 
 
 # ---- the whole bulletin and master list page
@@ -161,14 +166,15 @@ def test_bulletin_lists_only_bills_that_need_action():
     head, text, page = several(HB1="HJC", HB2="HJC", HB3="SFC", HB4="PCH")
     assert head == "February 10, 2027. Two Bills Need Action"
     assert "HB 1" in text and "HB 2" in text and "HB 3" not in text and "HB 4" not in text and "Watching" not in text
-    said = [page.split(f'id="hb{n}"')[1].split("<strong>")[1].split("</strong>")[0] for n in (1, 2, 3, 4)]
+    said = [page.split(f"## [HB {n}]")[1].split("**")[1] for n in (1, 2, 3, 4)]
     assert said[0].startswith("Action Needed by") and said[2:] == ["No Action Needed as of February 10, 2027", "Finished. No Action Needed."]
 
 
 def test_each_bill_carries_its_own_phone_list():
     text = several(HB1="HJC", HB2="HJC")[1]
     assert "Who to call" not in text and "below" not in text
-    for part in text.split("<h3")[1:]:
+    assert text.count("\n### ") == 2 and text.count("| HB ") == 2      # one entry and one summary row per bill
+    for part in text.split("\n### ")[1:]:
         calls = part.split("Calls to make")[1].split("Attend or comment")[0]
         assert calls.count("Chair: ") == 1 and calls.count("mailto:") >= len(REF["committees"]["HJC"]["seats"]) - 2
 
@@ -181,7 +187,7 @@ def test_master_page_keeps_finished_bills_and_names_the_lead():
     b = {"HB1": bill(location="PCH", people=PEOPLE, votes="HJC (10-0) SJC (8-1)", action_text="[9] PASSED/H (66-3) PASSED/S (40-2) SGND")}
     items = status.evaluate(b, [], REF, NOW)
     page = B.master_page({"HB1": entry()}, items, REF, NOW)
-    assert "It is now law." in page and "full House 66-3; full Senate 40-2" in page and 'id="hb1"' in page
+    assert "It is now law." in page and "full House 66-3; full Senate 40-2" in page and "## [HB 1](https://legiscan.com/NM/bill/HB1/2027)" in page
     assert page.index("Lead:") < page.index("Chandler") < page.index("Nava")
     page = B.master_page({"HB1": entry(bill_manager="Nava, Cindy")}, items, REF, NOW)
     assert page.index("Lead:") < page.index("Nava") < page.index("Chandler")
@@ -192,7 +198,7 @@ def test_publish_writes_the_three_files_and_nothing_else(tmp_path):
     update({"HB1": bill(location="HCAL")}, [], REF, NOW, db)
     heading, paths, todo = engine.publish(db, REF, NOW, tmp_path, {"HB1": entry()})
     assert heading.endswith("One Bill Needs Action") and "HB 1" in paths[0].read_text()
-    assert sorted(p.name for p in tmp_path.iterdir()) == ["bulletin-2027-02-10-1900.html", "editors-to-do.txt", "master-list.html"]
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["bulletin-2027-02-10-1900.md", "editors-to-do.md", "master-list.md"]
     assert todo == ["HB1: add news_words, or most Albuquerque Journal stories will be missed"]
 
 

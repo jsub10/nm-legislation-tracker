@@ -1,9 +1,8 @@
-"""The Land of Action bulletin and master list page, as simple HTML for Ghost.
+"""The Land of Action bulletin and master list page, as Markdown for a Ghost Markdown card.
 
 Facts come from the tracker. Recommendations, reasons and talking points come only from the master list.
 """
 import datetime as dt
-import html
 import re
 
 from .news import OUTLETS
@@ -11,7 +10,20 @@ from .position import FLOOR
 from .status import imminent
 from .times import session, show
 
-E = lambda s: html.escape(str(s or ""), quote=True)
+
+def E(s):
+    """Text from the Legislature or the master list, made safe for Markdown: it can never become a link, a heading,
+    a list or emphasis, and stays on one line."""
+    s = re.sub(r"\s+", " ", str(s or "")).strip()
+    s = re.sub(r"([\\`*_\[\]<>|#~])", r"\\\1", s)
+    return re.sub(r"^(\d+)\.(?=\s)|^([-+])(?=\s)", lambda m: f"{m[1]}\\." if m[1] else f"\\{m[2]}", s)
+
+
+def U(url):
+    """A link address that cannot break out of Markdown's parentheses."""
+    return str(url or "").strip().replace(" ", "%20").replace("(", "%28").replace(")", "%29")
+
+
 CHAMBER = {"H": "House", "S": "Senate"}
 PARTY = {"D": "D", "R": "R", "Democratic": "D", "Republican": "R"}
 NOTHING = "Nothing since the last bulletin."
@@ -19,11 +31,12 @@ SIDE = {"support": "Support", "oppose": "Oppose"}
 
 
 def a(url, text):
-    return f'<a href="{E(url)}">{E(text)}</a>'
+    return f"[{E(text)}]({U(url)})"
 
 
 def ul(rows):
-    return "<ul>" + "".join(f"<li>{r}</li>" for r in rows) + "</ul>" if rows else ""
+    """A bulleted list. A row may hold its own list on following lines; they are indented under it."""
+    return "\n".join("- " + r.replace("\n", "\n  ") for r in rows)
 
 
 def number(b):
@@ -79,12 +92,12 @@ def journey(item):
     return [(s, "done" if i < end else "stopped" if i == end else "next") for i, s in enumerate(steps)]
 
 
-STYLE = {"done": ("&#10003; ", "color:#2e6b3a"), "now": ("&#9654; ", "background:#0b5c8a;color:#fff;padding:2px 8px;border-radius:4px;font-weight:bold"),
-         "next": ("", "color:#666"), "stopped": ("&#10007; ", "color:#a33;font-weight:bold")}
+MARK = {"done": "✓ {}", "now": "**▶ {}**", "next": "{}", "stopped": "**✗ {}**"}
 
 
-def journey_html(item):
-    return " &rarr; ".join(f'<span style="{STYLE[s][1]}">{STYLE[s][0]}{E(label)}</span>' for label, s in journey(item))
+def journey_md(item):
+    """The named path, the current step in bold with ▶, finished steps ticked, a stop crossed."""
+    return " → ".join(MARK[s].format(label) for label, s in journey(item))
 
 
 def standing(item, ref):
@@ -147,7 +160,7 @@ def coverage(entry, now, unread=()):
     links = [l for l in entry["links"] if (l["date"] or "") <= day]
     for name, domain in OUTLETS:
         mine = sorted((l for l in links if domain in l["url"]), key=lambda l: l["date"] or "", reverse=True)[:2]
-        out.append(f"<strong>{name}:</strong> " + ("; ".join(a(l["url"], l["title"]) + (f" ({_date(l['date'])})" if l["date"] else "") for l in mine) or ("could not be fully checked today" if name in unread else "nothing found on this bill")))
+        out.append(f"**{name}:** " + ("; ".join(a(l["url"], l["title"]) + (f" ({_date(l['date'])})" if l["date"] else "") for l in mine) or ("could not be fully checked today" if name in unread else "nothing found on this bill")))
     rest = [l for l in links if not any(d in l["url"] for _, d in OUTLETS)]
     return out + [a(l["url"], l["title"]) for l in rest]
 
@@ -198,22 +211,22 @@ def calls(item, entry, ref, now):
     leaders = [f"{role}: {contact(d, ref)}" for role, d in ref["leaders"].get(seat, [])]
     com = committee_name(p["body"], ref)
     if stage == "committee" and item["hearing"]:
-        return [f"<strong>{E(com)} members</strong>, before the hearing: ask them to vote <strong>{vote}</strong> on {b}. If {own} is on this list, start there.{ul(members(p['body'], ref))}"]
+        return [f"**{E(com)} members**, before the hearing: ask them to vote **{vote}** on {b}. If {own} is on this list, start there.\n{ul(members(p['body'], ref))}"]
     if stage == "committee" and item.get("heard"):
         return [f"No calls needed until the result is posted. The committee took up {b} today."]
     if stage == "committee":
         chair = ref["committees"].get(p["body"], {}).get("chair")
         ask = f"ask for a hearing on {b}" if yes else f"say you oppose {b} and do not want it to advance"
-        out = [f"<strong>Committee chair</strong>, who decides what is heard: {ask}. {contact(chair, ref) if chair else switchboard(p['body'], ref)}"]
-        return out + ([f"<strong>{own.replace('>your own', '>Your own')}</strong>: if they sit on this committee, ask them to press for a hearing too."] if stuck(item, entry) else [])
+        out = [f"**Committee chair**, who decides what is heard: {ask}. {contact(chair, ref) if chair else switchboard(p['body'], ref)}"]
+        return out + ([f"**{own.replace('[your own', '[Your own')}**: if they sit on this committee, ask them to press for a hearing too."] if stuck(item, entry) else [])
     if stage in ("floor", "concurrence"):
         ask = "bring it to a vote" if yes else "not bring it to a vote"
-        out = [f"<strong>{own}</strong>: ask for a <strong>{vote}</strong> vote on {b}."]
-        return out + ([f"<strong>Chamber leaders</strong>: ask them to {ask}. " + "; ".join(leaders)] if leaders and stage == "floor" else [])
+        out = [f"**{own}**: ask for a **{vote}** vote on {b}."]
+        return out + ([f"**Chamber leaders**: ask them to {ask}. " + "; ".join(leaders)] if leaders and stage == "floor" else [])
     if stage == "governor":
-        return [f"<strong>The governor</strong>: ask for {b} to be <strong>{'signed' if yes else 'vetoed'}</strong>. {site['governor_phone']} or {a(site['governor_url'], 'online')}. {governor_note(now)}"]
+        return [f"**The governor**: ask for {b} to be **{'signed' if yes else 'vetoed'}**. {site['governor_phone']} or {a(site['governor_url'], 'online')}. {governor_note(now)}"]
     if stage == "tabled" and yes:
-        return [f"<strong>{own}</strong>: ask for {b} to be taken up again."]
+        return [f"**{own}**: ask for {b} to be taken up again."]
     if stage == "done":
         return ["No calls needed."]
     if stage in ("filed", "screening"):
@@ -259,8 +272,8 @@ def attend(item, ref):
 def instructions(h):
     """Where the committee's own rules for speaking and written comments are: on its posted schedule."""
     if h["source"].startswith("http"):
-        return f"The committee&rsquo;s rules for speaking and written comments are on {a(h['source'], 'its posted schedule')}."
-    return "The committee&rsquo;s rules for speaking and written comments will be on its schedule, usually posted the day before."
+        return f"The committee’s rules for speaking and written comments are on {a(h['source'], 'its posted schedule')}."
+    return "The committee’s rules for speaking and written comments will be on its schedule, usually posted the day before."
 
 
 def script(entry, item):
@@ -269,33 +282,33 @@ def script(entry, item):
     if p["stage"] == "done":
         return "No calls needed."
     if stuck(item, entry):
-        return f"&ldquo;Hello, my name is ___ and I live in ___. I&rsquo;m calling to ask you to give {b}, {E(title(item['bill'], entry))}, a hearing before the session ends.&rdquo;"
+        return f"“Hello, my name is \\_\\_\\_ and I live in \\_\\_\\_. I’m calling to ask you to give {b}, {E(title(item['bill'], entry))}, a hearing before the session ends.”"
     ask = {"governor": f"{'sign' if entry['recommendation'] == 'support' else 'veto'} {b}"}.get(p["stage"], f"vote {'yes' if entry['recommendation'] == 'support' else 'no'} on {b}")
-    return f"&ldquo;Hello, my name is ___ and I live in ___. I&rsquo;m calling to ask you to {ask}, {E(title(item['bill'], entry))}.&rdquo;"
+    return f"“Hello, my name is \\_\\_\\_ and I live in \\_\\_\\_. I’m calling to ask you to {ask}, {E(title(item['bill'], entry))}.”"
 
 
-def entry_html(item, entry, events, ref, now, unread=()):
+def entry_md(item, entry, events, ref, now, unread=()):
     """The same nine fields for every bill, in the same order. An empty one says so."""
     b = item["bill"]["id"]
-    todo = lambda what: f"<em>[Editors: {what} needed]</em>"
+    todo = lambda what: f"*\\[Editors: {what} needed\\]*"
     over = item["position"]["stage"] == "done"
     votes = tallies(item["bill"], ref)
     points = [script(entry, item)] + ([] if over else [E(x) for x in entry["talking_points"]] or [todo("talking points")])
     fields = [
         ("What it does", [E(entry["what_it_does"]) if entry["what_it_does"] else todo("plain-English description")]),
-        ("Where it is", [journey_html(item), (f"<strong>Stalled: {stuck(item, entry)} days without a hearing.</strong> " if stuck(item, entry) else "") + E(standing(item, ref)) + (f" Votes so far: {E('; '.join(votes))}." if votes else "")]),
-        ("What&rsquo;s new", [E(" ".join(whats_new(b, events, item)))]),
+        ("Where it is", [journey_md(item), (f"**Stalled: {stuck(item, entry)} days without a hearing.** " if stuck(item, entry) else "") + E(standing(item, ref)) + (f" Votes so far: {E('; '.join(votes))}." if votes else "")]),
+        ("What’s new", [E(" ".join(whats_new(b, events, item)))]),
         ("Calls to make", calls(item, entry, ref, now)),
         ("Attend or comment", attend(item, ref)),
         ("Talking points", points),
         ("Why we " + entry["recommendation"] + " it", [E(w) for w in entry["why"]] or [todo("reasons")]),
         ("Sponsors", sponsors(item["bill"], entry, ref) or ["Not listed yet."]),
         ("In the news", coverage(entry, now, unread))]
-    out = [f"<h3 id=\"{b.lower()}\">{a(legiscan(b, now.year), number(b))}: {E(title(item['bill'], entry))} &mdash; {SIDE[entry['recommendation']]}</h3>"]
+    out = [f"### {a(legiscan(b, now.year), number(b))}: {E(title(item['bill'], entry))} — {SIDE[entry['recommendation']]}"]
     for label, rows in fields:
-        single = label in ("What it does", "Where it is", "What&rsquo;s new")
-        out.append(f"<p><strong>{label}</strong><br>{'<br>'.join(rows)}</p>" if single else f"<p><strong>{label}</strong></p>{ul(rows)}")
-    return "\n".join(out)
+        single = label in ("What it does", "Where it is", "What’s new")
+        out.append(f"**{label}**\n\n" + ("\n\n".join(rows) if single else ul(rows)))
+    return "\n\n".join(out)
 
 
 def act_by(item):
@@ -306,11 +319,10 @@ def act_by(item):
 
 def glance(rows):
     """A small table at the top: each bill that needs action on one line."""
-    cell = 'style="text-align:left;padding:6px 8px;border-bottom:1px solid #ddd;vertical-align:top"'
     now_at = lambda i: next((label for label, s in journey(i) if s == "now"), "Ended")
-    body = "".join(f"<tr><td {cell}><a href=\"#{i['bill']['id'].lower()}\">{number(i['bill']['id'])}</a> {E(title(i['bill'], e))}</td><td {cell}>{SIDE[e['recommendation']]}</td>"
-                   f"<td {cell}>{now_at(i)}{' (stalled)' if stuck(i, e) else ''}</td><td {cell}>{act_by(i)}</td></tr>" for i, e in rows)
-    return (f"<table style=\"border-collapse:collapse;width:100%;font-size:15px\"><tr><th {cell}>Bill</th><th {cell}>Position</th><th {cell}>Now at</th><th {cell}>Act by</th></tr>{body}</table>")
+    body = [f"| {number(i['bill']['id'])} {E(title(i['bill'], e))} | {SIDE[e['recommendation']]} | {now_at(i)}{' (stalled)' if stuck(i, e) else ''} | {act_by(i)} |"
+            for i, e in rows]
+    return "\n".join(["| Bill | Position | Now at | Act by |", "|---|---|---|---|", *body])
 
 
 ONES = "No One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen".split()
@@ -331,20 +343,20 @@ def heading(now, n):
 
 
 def bulletin(entries, items, events, ref, now, sources=(), unread=()):
-    """-> (heading, html). Only bills that need action: soonest first, then stalled ones. The rest are on the master list page."""
+    """-> (heading, markdown). Only bills that need action: soonest first, then stalled ones. The rest are on the master list page."""
     live = {i["bill"]["id"]: i for i in items}
     active = [(live[b], e) for b, e in entries.items() if b in live and live[b]["position"]["stage"] != "done"]
     hot = sorted((x for x in active if needs_action(*x)), key=lambda x: (bool(stuck(*x)), (x[0]["hearing"] or {}).get("starts") or "9999"))
     rest = len(active) - len(hot)
     others = f" {spelled(rest)} other active bill{' needs' if rest == 1 else 's need'} no action today; see the {a(ref['site']['master_list_url'], 'master list')}." if rest else ""
-    out = [f"<p>As of {show(now)}.{others}</p>"]
+    out = [f"As of {show(now)}.{others}"]
     bad = [s["name"] for s in sources if s["status"].startswith("failed")]
     if bad:
-        out.append(f"<p><strong>Some official sources could not be read ({E(', '.join(bad))}). Check times before you go.</strong></p>")
+        out.append(f"**Some official sources could not be read ({E(', '.join(bad))}). Check times before you go.**")
     if hot:
         out.append(glance(hot))
-    out += [entry_html(i, e, events, ref, now, unread) for i, e in hot]
-    return heading(now, len(hot)), "\n".join(out)
+    out += [entry_md(i, e, events, ref, now, unread) for i, e in hot]
+    return heading(now, len(hot)), "\n\n".join(out)
 
 
 def action_status(item, entry, now):
@@ -363,20 +375,20 @@ def sponsors(bill, entry, ref):
     """Lead sponsor first, with party, email and official page."""
     people = bill.get("people", [])
     lead = entry["bill_manager"] or (people[0]["name"] if people else "")
-    rows = [f"<strong>Lead: {E(lead)}</strong>"] if entry["bill_manager"] and not any(lead == p["name"] for p in people) else []
+    rows = [f"**Lead: {E(lead)}**"] if entry["bill_manager"] and not any(lead == p["name"] for p in people) else []
     for p in sorted(people, key=lambda p: p["name"] != lead):
         l = ref["legislators"].get(p["seat"])
         mail = f", {a('mailto:' + l['email'], l['email'])}" if l and l["email"] else ""
         phone = f", {l['phone']}" if l and l["phone"] else ""
         text = f"{a('https://www.nmlegis.gov/Members/Legislator?SponCode=' + p['code'], p['name'])} ({p['party']}){phone}{mail}"
-        rows.append(f"<strong>Lead:</strong> {text}" if p["name"] == lead else text)
+        rows.append(f"**Lead:** {text}" if p["name"] == lead else text)
     return rows
 
 
 def master_page(entries, items, ref, now, unread=(), events=()):
-    """The full reference page, one section per bill, with an anchor the bulletins link to."""
+    """The full reference page, one section per bill."""
     live, year = {i["bill"]["id"]: i for i in items}, now.year
-    out = [f"<p>Updated {show(now)}.</p>"]
+    out = [f"Updated {show(now)}."]
     order = lambda b: (b[0], re.sub(r"\d", "", b), int(re.sub(r"\D", "", b)))
     for b in sorted(entries, key=order):
         e, item = entries[b], live.get(b)
@@ -386,24 +398,21 @@ def master_page(entries, items, ref, now, unread=(), events=()):
         fresh = whats_new(b, events, item)
         status = standing(item, ref)
         votes = tallies(bill, ref)
-        out += [f'<h2 id="{b.lower()}">{a(legiscan(b, year), number(b))}: {E(title(bill, e))}</h2>',
-                f"<p><strong>{action_status(item, e, now)}</strong></p>",
-                f"<p><strong>Recommendation: {SIDE[e['recommendation']]}</strong></p>",
-                f"<p><strong>Where it is</strong><br>{journey_html(item)}<br>{E(status)}{' Votes so far: ' + E('; '.join(votes)) + '.' if votes else ''}</p>"]
+        out += [f"## {a(legiscan(b, year), number(b))}: {E(title(bill, e))}",
+                f"**{action_status(item, e, now)}**",
+                f"**Recommendation: {SIDE[e['recommendation']]}**",
+                f"**Where it is**\n\n{journey_md(item)}\n\n{E(status)}{' Votes so far: ' + E('; '.join(votes)) + '.' if votes else ''}"]
         if fresh != [NOTHING]:
-            out.append(f"<p><strong>What&rsquo;s new:</strong> {E(' '.join(fresh))}</p>")
+            out.append(f"**What’s new:** {E(' '.join(fresh))}")
         if e["what_it_does"]:
-            out.append(f"<p><strong>What it does:</strong> {E(e['what_it_does'])}</p>")
+            out.append(f"**What it does:** {E(e['what_it_does'])}")
         if e["why"]:
-            out.append(f"<p><strong>Why we {e['recommendation']} it</strong></p>{ul([E(w) for w in e['why']])}")
-        out.append(f"<p><strong>Sponsors</strong></p>{ul(sponsors(bill, e, ref) or ['Not listed yet.'])}")
-        out.append(f"<p><strong>News and analysis</strong></p>{ul(coverage(e, now, unread))}")
-    return "\n".join(out)
+            out.append(f"**Why we {e['recommendation']} it**\n\n{ul([E(w) for w in e['why']])}")
+        out.append(f"**Sponsors**\n\n{ul(sponsors(bill, e, ref) or ['Not listed yet.'])}")
+        out.append(f"**News and analysis**\n\n{ul(coverage(e, now, unread))}")
+    return "\n\n".join(out)
 
 
-def preview(title_, body):
-    """A plain page for checking the output in a browser. Ghost gets only the body."""
-    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-            f"<title>{E(title_)}</title><style>body{{font:17px/1.55 system-ui,sans-serif;max-width:42rem;margin:2rem auto;padding:0 1rem;color:#222}}"
-            f"h1{{font-size:1.7rem}}h2{{margin-top:2.2rem;border-top:1px solid #ccc;padding-top:1rem}}h3{{margin-top:1.8rem}}li{{margin:.3rem 0}}a{{color:#0b5c8a}}</style></head>"
-            f"<body><h1>{E(title_)}</h1>\n{body}\n</body></html>")
+def page(title_, body):
+    """The whole file. The first line, the title, becomes the Ghost post's title; the rest goes into a Markdown card."""
+    return f"# {title_}\n\n{body}\n"

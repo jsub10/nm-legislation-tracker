@@ -53,7 +53,7 @@ During prefiling (January 4-15):
 - [ ] Set up the email to the editor: a sending Gmail account with an app password in the Keychain, and `mail.json`. Follow "Email
       to the editor" in `README.md`.
 - [ ] Run `python3 -m nmleg update`, then `python3 -m nmleg mail`. Check with the editor that the email arrived, with three files
-      attached. `editors-to-do.txt` lists missing text and wrong bill numbers.
+      attached. `editors-to-do.md` lists missing text and wrong bill numbers.
 - [ ] Switch on the three daily updates (6:00 AM, 11:30 AM, 7:00 PM): follow the instructions at the top of `ops/nmleg.plist`. Set the
       Mac never to sleep while plugged in, or updates and emails run late, when it wakes. Each update emails the editor.
 - [ ] Back up `var/nmleg.sqlite` (the tracker's memory between runs).
@@ -69,8 +69,9 @@ After opening day (January 19-20):
 
 - [ ] Create the master list page on landofaction.org at the agreed address.
 - [ ] Decide how a bulletin goes up: a new post per bulletin, or one post kept updated.
-- [ ] Practise once with `sample/2026-replay/bulletin-2026-02-06.html`. Open it in a text editor, copy everything between `<body>`
-      and `</body>`, paste it into a Ghost HTML card, and preview at desktop and phone width. Do not publish the sample: its positions
+- [ ] Practise once with `sample/2026-replay/bulletin-2026-02-06.md`. Open it in a text editor. Use the first line, without the `#`,
+      as the post's title. Copy everything below it into a Ghost Markdown card, and preview at desktop and phone width. Check that the
+      table near the top shows as a table. Do not publish the sample: its positions
       are invented.
 - [ ] Agree with the editor how approved bulletins reach you: the editor forwards the tracker's email.
 
@@ -101,8 +102,9 @@ After opening day (January 19-20):
       editor has not forwarded.
 - [ ] Check the heading's date and count, for example `February 6, 2027. Two Bills Need Action`.
 - [ ] Spot-check one hearing against the Legislature's schedule: date, time and room.
-- [ ] Paste the part between `<body>` and `</body>` into Ghost, preview at desktop and phone width, then publish.
-- [ ] Replace the master list page with the new `master-list.html` the same way.
+- [ ] Use the bulletin's first line, without the `#`, as the title. Paste everything below it into a Ghost Markdown card, preview at
+      desktop and phone width, then publish.
+- [ ] Replace the master list page with the new `master-list.md` the same way.
 - [ ] Morning and midday bulletins catch sign-up cutoffs (8:00 AM and 12:30 PM for 1-hour committees). Post them promptly, or they
       are out of date.
 
