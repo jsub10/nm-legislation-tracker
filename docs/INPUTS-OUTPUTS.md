@@ -15,7 +15,7 @@ Written December 24, 2026, as the starting point for reviewing the architecture.
 | News | Source New Mexico, Santa Fe New Mexican, Albuquerque Journal, read by the tracker | Feeds and sitemaps; some story pages, never the Journal's | Each update |
 | `data/legislators.json` | Open States, via `tools/build_reference.py` | JSON | After elections and vacancies |
 | `data/site.json` | Edited by hand, from Land of Action's decisions | JSON: page address, phone numbers, stalled limits, sign-up cutoffs, leaders | A few times a year |
-| The clock | `ops/nmleg.plist`, or a person running a command | Updates at 6:00 AM, 11:30 AM and 7:00 PM Mountain, each followed by the email | Three times a day |
+| The clock | `ops/nmleg.plist`, or a person running a command | Updates at 6:00 AM, 11:30 AM and 7:00 PM Mountain, each followed by the Ghost newsletter and the email | Three times a day |
 | `mail.json` and the Keychain entry `new-mexico-legislative-tracker-mail` | Claude operator, once | JSON: the editor's address and the sending account; the app password in the Keychain | When the editor changes |
 
 ### Outputs

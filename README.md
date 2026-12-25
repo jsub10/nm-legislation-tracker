@@ -95,7 +95,7 @@ The bulletin and master list page are written only when the master list has at l
 
 ## Email to the editor
 
-`python3 -m nmleg update --mail`, which the schedule runs, emails the new bulletin, `master-list.md` and `editors-to-do.md` to the
+`python3 -m nmleg update --mail`, which the schedule runs (with `--ghost`), emails the new bulletin, `master-list.md` and `editors-to-do.md` to the
 editor. The subject is `Draft for review:` and the bulletin's heading. The text says nothing has been posted, names any source or
 news outlet that could not be read, and repeats the editors' to-do list. It goes to the editor only. The editor approves the draft
 and forwards it to the website operator, or replies with corrections.
@@ -177,7 +177,8 @@ Not yet confirmed on a real Ghost site: that Ghost accepts the Markdown card in 
 ## Commands
 
     python3 -m nmleg update                          # download, compare with the last run, check the news, write the output
-    python3 -m nmleg update --mail                   # the same, then email the new bulletin to the editor (what the schedule runs)
+    python3 -m nmleg update --mail                   # the same, then email the new bulletin to the editor
+    python3 -m nmleg update --ghost --mail           # the same, with the Ghost newsletter first (what the schedule runs)
     python3 -m nmleg bulletin                        # rewrite the output from the last update, e.g. after editing the list
     python3 -m nmleg mail                            # email the newest bulletin to the editor now
     python3 -m nmleg ghost                           # put the newest bulletin into Ghost as a newsletter (see "Ghost newsletter")
@@ -246,7 +247,19 @@ date to each story in the links column so older bulletins stay true.
 | 11:30 AM | Before the 12:30 PM cutoff for 1:30 PM hearings with a 1-hour rule; catches morning changes |
 | 7:00 PM | Tomorrow's hearings, in time to write that evening |
 
-`ops/nmleg.plist` schedules these on a Mac, each followed by the email to the editor; the instructions are inside it. Set up the
+Every update writes the bulletin and emails the editor. With `--ghost`, which the schedule uses, the newsletter follows one rule
+(decided December 25, 2026):
+
+- The day's first update sends the day's newsletter: normally 6:00 AM, or 11:30 AM if the morning run failed or the Mac slept.
+- The 11:30 AM update sends a second only if something readers must act on changed since the morning's: a bill newly facing a
+  hearing, a floor vote or the governor; a hearing with a new committee, time or room; a bill at a new stage; or a hearing still to
+  come that left the schedule. News, a bill turning stalled and hearings already held do not count. Never more than two a day.
+- The 7:00 PM update sends none: tomorrow's hearings go in the next morning's newsletter.
+
+A draft made in `draft` mode counts as the day's newsletter; a failed send does not, so the next update tries again. The log and
+the editor's email give the reason each time. `nmleg ghost` run by hand ignores the rule.
+
+`ops/nmleg.plist` schedules these on a Mac, each followed by the Ghost newsletter and the email to the editor; the instructions are inside it. Set up the
 email first. It is not switched on yet.
 
 ## File structure
@@ -260,7 +273,7 @@ email first. It is not switched on yet.
     tools/                   one-off scripts for maintainers
     pdftest/                 all 51 official schedule PDFs of the 2026 session, for replays and tests of the PDF reader
     sample/                  an example master list, and five example bulletins with master list pages from 2026
-    ops/nmleg.plist          the Mac schedule for three updates a day, each emailed to the editor
+    ops/nmleg.plist          the Mac schedule for three updates a day, each put into Ghost and emailed to the editor
     ops/mail.example.json    a template for mail.json
     ops/ghost.example.json   a template for ghost.json
     checklist.md             what to do before and during the 2027 session, for each operator

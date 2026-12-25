@@ -79,7 +79,7 @@ def update(db, now, args, path):
     print(f"{live} live bills, {len(hearings)} hearings, {len(events)} changes. Next update {show(next_run(now))}.")
     failed, notes = check(db)                   # earlier newsletters first: a missed scheduled send must not go unnoticed
     if args.ghost:
-        bad, state = newsletter(db, now, written, None, None, report=True)
+        bad, state = daily(db, now, written)
         failed |= bad
         notes.append(f"this bulletin: {state}")
     if args.mail:
@@ -93,6 +93,18 @@ def check(db):
     for name, state in found:
         print(f"{'ghost check':<12} {name}: {state}")
     return int(any(not s.startswith(("sent", "scheduled")) for _, s in found)), [f"{n}: {s}" for n, s in found]
+
+
+def daily(db, now, bulletin):
+    """The scheduled update's newsletter: one each morning, a second at midday only if something changed, none at night.
+    -> (exit status, status line)"""
+    if not bulletin:
+        state = "not sent: there is no bulletin to send"
+    else:
+        why, sent = engine.daily_newsletter(db, now, bulletin, engine.ghost_settings())
+        state = f"{sent} ({why})" if sent else f"no newsletter this time: {why}"
+    print(f"{'ghost':<12} {state}")
+    return int(not state.startswith(("sent", "scheduled", "draft", "no newsletter"))), state
 
 
 def newsletter(db, now, bulletin, mode, clock, report=False, resend=False):

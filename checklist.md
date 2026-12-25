@@ -56,6 +56,8 @@ During prefiling (January 4-15):
       attached. `editors-to-do.md` lists missing text and wrong bill numbers.
 - [ ] Test the Ghost newsletter on a test Ghost site first, then Land of Action's: Admin API key in the Keychain and `ghost.json`,
       `mode` at `draft`. Follow "Ghost newsletter" in `README.md`. Check a draft in Ghost's editor, then a test send to yourself.
+- [ ] Before switching on the schedule, check `ghost.json`: it must point at Land of Action's site, and `mode` decides whether each
+      update only makes a draft or sends to every subscriber. At most two a day: each morning, and at midday only if something changed.
 - [ ] Switch on the three daily updates (6:00 AM, 11:30 AM, 7:00 PM): follow the instructions at the top of `ops/nmleg.plist`. Set the
       Mac never to sleep while plugged in, or updates and emails run late, when it wakes. Each update emails the editor.
 - [ ] Back up `var/nmleg.sqlite` (the tracker's memory between runs).

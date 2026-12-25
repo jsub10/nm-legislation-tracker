@@ -416,3 +416,94 @@ def test_a_day_with_no_bills_needing_action_is_still_sent(tmp_path):
     request, log, posts = fake_ghost()
     assert run(db, bulletin, settings, request) == "sent"
     assert posts["p1"]["title"] == "January 19, 2027. No Bills Need Action"
+
+
+# One morning newsletter, a second at midday only if something changed, none in the evening (decided December 25, 2026).
+
+from nmleg import bulletin as B, status
+
+DAY = lambda h, m=0: dt.datetime(2027, 2, 10, h, m, tzinfo=MT)
+HJC = {"committee": "HJC", "starts": "2027-02-10T13:30:00-07:00", "room": "309"}
+
+
+def snap(hearing=HJC, stage="committee", body="HJC", imminent=True):
+    return {"stage": stage, "body": body, "imminent": imminent, "hearing": hearing}
+
+
+def test_the_snapshot_holds_only_bills_needing_action_without_stalled_days():
+    item = lambda b, h=None, stalled=None, stage="committee": {
+        "bill": {"id": b}, "position": {"stage": stage, "body": "HJC"}, "hearing": h, "stalled": stalled, "deadlines": {}}
+    entries = {b: {"recommendation": "support"} for b in ("HB1", "HB2", "HB3", "HB4")}
+    items = [item("HB1", {**HJC, "bills": ["HB1"]}), item("HB2", stalled=9), item("HB3"), item("HB4", stage="done")]
+    assert B.snapshot(entries, items) == {"HB1": snap(), "HB2": snap(hearing=None, imminent=False)}
+
+
+@pytest.mark.parametrize("before, after, said", [
+    ({}, {"HB1": snap()}, ["HB1 now needs action"]),
+    ({}, {"HB2": snap(hearing=None, imminent=False)}, []),                                        # newly stalled: not urgent
+    ({"HB1": snap()}, {"HB1": snap(hearing={**HJC, "room": "317"})}, ["HB1: its hearing changed"]),
+    ({"HB1": snap()}, {"HB1": snap(hearing={**HJC, "starts": "2027-02-10T15:00:00-07:00"})}, ["HB1: its hearing changed"]),
+    ({"HB1": snap()}, {"HB1": snap(hearing=None, stage="floor", body="H")}, ["HB1 has moved on"]),
+    ({"HB1": snap()}, {}, ["HB1: its hearing is no longer on the schedule"]),                     # cancelled before 1:30
+    ({"HB1": snap(hearing={**HJC, "starts": "2027-02-10T09:00:00-07:00"})}, {}, []),            # heard this morning
+    ({"HB1": snap()}, {"HB1": snap()}, []),
+])
+def test_what_counts_as_a_change_readers_must_act_on(before, after, said):
+    assert status.new_actions(before, after, DAY(11, 30)) == said
+
+
+@pytest.mark.parametrize("now, made, changed, due, why", [
+    (DAY(6), 0, [], True, "the day's newsletter"),
+    (DAY(11, 30), 0, [], True, "the day's newsletter"),                       # the morning run failed or the Mac slept
+    (DAY(8, 15), 1, ["x"], False, "today's newsletter has already been made"),
+    (DAY(11, 30), 1, [], False, "nothing readers must act on has changed"),
+    (DAY(11, 30), 1, ["HB1: its hearing changed"], True, "a second newsletter, because HB1: its hearing changed"),
+    (DAY(15), 2, ["x"], False, "two newsletters have already gone out today"),
+    (DAY(19), 0, ["x"], False, "the evening update sends no newsletter"),
+])
+def test_when_a_newsletter_is_due(now, made, changed, due, why):
+    got = status.newsletter_due(now, made, changed)
+    assert got[0] is due and got[1].startswith(why)
+
+
+def test_a_day_of_scheduled_updates(tmp_path):
+    db, _, settings = prepare(tmp_path)
+    request, log, posts = fake_ghost()
+    def update_at(now, snapshot):
+        f = tmp_path / f"bulletin-{now:%Y-%m-%d-%H%M}.md"
+        f.write_text(BULLETIN)
+        store.put(db, "snapshots", {**store.load(db, "snapshots", {}), f.name: snapshot})
+        return engine.daily_newsletter(db, now, f, settings, request=request, secret=keychain(), clock=CLOCK, wait=lambda s: None)
+    assert update_at(DAY(6), {"HB1": snap()}) == ("the day's newsletter", "sent")
+    assert update_at(DAY(11, 30), {"HB1": snap()}) == ("nothing readers must act on has changed since today's newsletter", None)
+    assert update_at(DAY(19), {"HB1": snap(hearing={**HJC, "room": "317"})})[1] is None
+    assert len(posts) == 1
+    # The next day: a morning newsletter, then a second at midday because a hearing moved.
+    tomorrow = lambda h, m=0: DAY(h, m) + dt.timedelta(days=1)
+    assert update_at(tomorrow(6), {"HB1": snap()})[1] == "sent"
+    why, sent = update_at(tomorrow(11, 30), {"HB1": snap(hearing={**HJC, "room": "317"})})
+    assert (why, sent) == ("a second newsletter, because HB1: its hearing changed", "sent") and len(posts) == 3
+
+
+def test_a_failed_morning_send_is_tried_again_at_midday(tmp_path):
+    db, _, settings = prepare(tmp_path)
+    request, log, posts = fake_ghost(fail={("POST", 1): "failed: HTTP 503"})
+    f6, f11 = tmp_path / "bulletin-2027-02-10-0600.md", tmp_path / "bulletin-2027-02-10-1130.md"
+    for f in (f6, f11):
+        f.write_text(BULLETIN)
+    store.put(db, "snapshots", {f6.name: {}, f11.name: {}})
+    go = lambda now, f: engine.daily_newsletter(db, now, f, settings, request=request, secret=keychain(), clock=CLOCK, wait=lambda s: None)
+    assert go(DAY(6), f6) == ("the day's newsletter", "failed: HTTP 503")
+    assert go(DAY(11, 30), f11) == ("the day's newsletter", "sent")
+
+
+def test_a_draft_counts_as_the_days_newsletter(tmp_path):
+    db, _, settings = prepare(tmp_path, mode="draft")
+    request, log, posts = fake_ghost()
+    f6, f11 = tmp_path / "bulletin-2027-02-10-0600.md", tmp_path / "bulletin-2027-02-10-1130.md"
+    for f in (f6, f11):
+        f.write_text(BULLETIN)
+    store.put(db, "snapshots", {f6.name: {"HB1": snap()}, f11.name: {"HB1": snap()}})
+    go = lambda now, f: engine.daily_newsletter(db, now, f, settings, request=request, secret=keychain(), clock=CLOCK, wait=lambda s: None)
+    assert go(DAY(6), f6)[1].startswith("draft ready")
+    assert go(DAY(11, 30), f11)[1] is None

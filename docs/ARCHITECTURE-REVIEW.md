@@ -36,8 +36,8 @@ Suggested order: 1 first, because it decides whether bulletins arrive in time to
 - **When the Legislature posts schedules.** From the creation times of the 51 schedule PDFs of 2026 (`pdftest/`): 24 by 6 PM the day
   before, 11 between 6 and 7 PM, 13 between 7 and 11 PM (latest 10:59 PM), and 3 revised on the morning of the hearing (8:37 to 9:32
   AM). Late posting grew in the last week. One copy per day was kept, so other revisions may have been missed; 2026 was a 30-day session.
-- **Leaning: one newsletter a day, early morning, with a second about 11:30 AM only if something a reader must act on changed.** The
-  morning is the first time the whole day is known, and it is before the 8:00 AM sign-up cutoffs. Not yet decided.
+- **Decided: one newsletter a day, early morning, with a second at 11:30 AM only if something a reader must act on changed.** Built the same day. The
+  morning is the first time the whole day is known, and it is before the 8:00 AM sign-up cutoffs.
 - **Ghost's Admin API can do it.** Email-only posts (`email_only` with `?newsletter=`), scheduled sends that Ghost carries out on its
   own server, a recipient filter (`email_segment`). Content only as Lexical or HTML, so the bulletin goes in one Markdown card.
 - **Built and tested offline:** `nmleg ghost`, with a `draft` mode (finish and send in Ghost) and a `send` mode, switchable for one

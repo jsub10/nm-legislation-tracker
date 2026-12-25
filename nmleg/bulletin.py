@@ -209,6 +209,20 @@ def needs_action(item, entry):
     return imminent(item) or bool(stuck(item, entry))
 
 
+def snapshot(entries, items):
+    """What a bulletin asks readers to act on, as plain data, to tell later whether anything changed:
+    {bill: {"stage", "body", "hearing": {"committee", "starts", "room"} or None, "imminent"}}. Stalled days are left out."""
+    live = {i["bill"]["id"]: i for i in items}
+    out = {}
+    for b, e in entries.items():
+        i = live.get(b)
+        if i and i["position"]["stage"] != "done" and needs_action(i, e):
+            h = i["hearing"]
+            out[b] = {"stage": i["position"]["stage"], "body": i["position"]["body"], "imminent": imminent(i),
+                      "hearing": {k: h.get(k) for k in ("committee", "starts", "room")} if h else None}
+    return out
+
+
 def calls(item, entry, ref, now):
     """The phone calls to make, given the bill's step and the recommendation."""
     p, yes, site = item["position"], entry["recommendation"] == "support", ref["site"]

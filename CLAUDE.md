@@ -44,8 +44,10 @@ Needs `mdbtools` and `poppler` (Homebrew) and, for tests, `pytest`.
 - Nothing is posted on the website automatically. The draft email goes to the editor after each scheduled update (`update --mail`,
   decided December 24, 2026), to the editor only. `mail.json` holds the addresses and stays out of git; the password stays in the Keychain.
 - Ghost newsletter (`nmleg ghost`, started December 25, 2026, being tested): email-only, never on the site. `mode` in `ghost.json`
-  is `draft` (someone finishes and sends it in Ghost) or `send`. A bulletin must never be sent twice: ask Ghost before any send. Who
-  approves, and when it is sent, are not yet decided. The Admin API key stays in the Keychain; `ghost.json` stays out of git.
+  is `draft` (someone finishes and sends it in Ghost) or `send`. A bulletin must never be sent twice: ask Ghost before any send. One
+  each morning, a second at midday only if something readers must act on changed, none in the evening (decided December 25, 2026;
+  the rule is `status.newsletter_due`). Who approves is not yet decided. The Admin API key stays in the Keychain; `ghost.json`
+  stays out of git.
 - A failed download is reported. It must never look like "no hearing", "cancelled" or "no news".
 - Respect the outlets' rules in `docs/DATA-SOURCES.md`. For the Albuquerque Journal, read only its sitemaps: no search, no story pages.
 - Do not copy code from akkana/billtracker or openstates-scrapers. Both are GPL and were consulted only for file formats.

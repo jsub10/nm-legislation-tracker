@@ -159,6 +159,8 @@ def publish(db, ref, now, folder, entries, problems=()):
     items = status.evaluate(bills, store.load(db, "hearings", []), ref, now)
     events = store.recent(db, now - dt.timedelta(hours=24))
     heading, body = bulletin.bulletin(entries, items, events, ref, now, store.last_sources(db), unread)
+    snaps = store.load(db, "snapshots", {})
+    store.put(db, "snapshots", dict(sorted({**snaps, f"bulletin-{now:%Y-%m-%d-%H%M}.md": bulletin.snapshot(entries, items)}.items())[-12:]))
     page = bulletin.master_page(entries, items, ref, now, unread, events)
     todo = [*problems, *masterlist.to_do(entries, set(bills), events), *news.to_check(entries, maybe),
             *(f"{o}: could not be read fully ({s})" for o, s in outlets.items() if s != "read")]
@@ -199,13 +201,15 @@ def ghost_session(settings_path, request, secret, clock):
     return conf, lambda method, path, body=None: request(method, api + path, ghost.token(admin, clock()), conf["version"], body)
 
 
-def remember(db, name, post_id, state, clock):
-    """Keep what was done with one bulletin in Ghost: its post and the latest known outcome."""
-    store.put(db, "ghost", {**store.load(db, "ghost", {}), name: {"id": post_id, "state": state, "at": clock().isoformat()}})
+def remember(db, name, post_id, state, clock, made=None):
+    """Keep what was done with one bulletin in Ghost: its post, the latest known outcome and when the newsletter was made."""
+    done = store.load(db, "ghost", {})
+    made = (done.get(name) or {}).get("made") or (made or clock()).isoformat()
+    store.put(db, "ghost", {**done, name: {"id": post_id, "state": state, "at": clock().isoformat(), "made": made}})
 
 
 def send_newsletter(db, bulletin, settings_path, mode=None, when=None, request=fetch.ghost, secret=ghost.key,
-                    clock=lambda: dt.datetime.now(dt.timezone.utc), wait=time.sleep, tries=10, resend=False):
+                    clock=lambda: dt.datetime.now(dt.timezone.utc), wait=time.sleep, tries=10, resend=False, now=None):
     """Put one bulletin into Ghost as an email-only newsletter. mode "draft" stops at a draft for someone to finish and send
     in Ghost; mode "send" sends it now, or schedules it for `when`. mode None uses ghost.json.
     A bulletin is sent at most once: the post made for it is remembered, and Ghost is asked about it before any send. If that
@@ -218,7 +222,7 @@ def send_newsletter(db, bulletin, settings_path, mode=None, when=None, request=f
         return call
     mode = mode or conf["mode"]
     done = store.load(db, "ghost", {})
-    record = lambda post, state: remember(db, bulletin.name, post["id"], state, clock)
+    record = lambda post, state: remember(db, bulletin.name, post["id"], state, clock, now)
     post, fresh = None, False
     if bulletin.name in done:
         got, state = call("GET", f"posts/{done[bulletin.name]['id']}/?include=email")
@@ -289,3 +293,18 @@ def check_newsletters(db, settings_path, request=fetch.ghost, secret=ghost.key, 
             state = f"cannot check: {state}"
         out.append((name, state if state.startswith(("sent", "scheduled")) else f"{state}; see {ghost.editor_link(conf, r['id'])}"))
     return out
+
+
+COUNTS = ("sent", "scheduled", "not confirmed", "draft")        # a newsletter made today, or on its way; a failed one is not
+
+
+def daily_newsletter(db, now, bulletin, settings_path, **ghost_args):
+    """What a scheduled update does about the newsletter: one each morning, a second at midday only if something readers must act
+    on changed, none in the evening. -> (reason, send_newsletter's status, or None when no newsletter is due)"""
+    today = [(n, r) for n, r in store.load(db, "ghost", {}).items()
+             if r.get("made", "")[:10] == now.date().isoformat() and r["state"].startswith(COUNTS)]
+    snaps = store.load(db, "snapshots", {})
+    first = min(today)[0] if today else None
+    changed = status.new_actions(snaps.get(first, {}), snaps.get(bulletin.name, {}), now) if first in snaps and bulletin.name in snaps else []
+    due, why = status.newsletter_due(now, len(today), changed)
+    return why, (send_newsletter(db, bulletin, settings_path, now=now, **ghost_args) if due else None)

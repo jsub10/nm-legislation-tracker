@@ -3,7 +3,7 @@ changed since the last update. Pure functions: no files, no network."""
 import datetime as dt
 
 from .position import committees_after, position
-from .times import next_run, session
+from .times import RUNS, next_run, session
 
 
 def by_bill(hearings):
@@ -125,3 +125,43 @@ def evaluate(bills, hearings, ref, now):
         item["stalled"] = stalled(item, ref, now)
         out.append(item)
     return out
+
+
+def new_actions(before, after, now):
+    """What a reader must act on that is new since an earlier bulletin, in plain words; [] when nothing is. Counts: a bill newly
+    facing a hearing, floor vote or the governor; a hearing with a new committee, time or room; a bill at a new stage; a hearing
+    still to come that was dropped. Does not count: news, a bill turning stalled, hearings that have already happened."""
+    out, iso = [], now.isoformat()
+    for b, a in after.items():
+        was = before.get(b)
+        if not was:
+            if a["imminent"]:
+                out.append(f"{b} now needs action")
+        elif (a["stage"], a["body"]) != (was["stage"], was["body"]):
+            out.append(f"{b} has moved on")
+        elif a["hearing"] != was["hearing"] and a["hearing"]:
+            out.append(f"{b}: its hearing changed")
+    for b, was in before.items():
+        h, now_at = was["hearing"], after.get(b)
+        if now_at and (now_at["stage"], now_at["body"]) != (was["stage"], was["body"]):
+            continue                                            # already said: it has moved on
+        if h and (h.get("starts") or "") > iso and not (now_at and now_at["hearing"]):
+            out.append(f"{b}: its hearing is no longer on the schedule")
+    return out
+
+
+def newsletter_due(now, made_today, changed):
+    """Whether this update sends a newsletter (decided December 25, 2026): the day's first update sends one; the midday update
+    sends a second only if something a reader must act on changed; the evening update sends none, as tomorrow's hearings go in
+    the next morning's. made_today: newsletters already made today. -> (bool, reason in plain words)"""
+    if now.time() >= RUNS[2]:
+        return False, "the evening update sends no newsletter; tomorrow's hearings go in the morning's"
+    if not made_today:
+        return True, "the day's newsletter"
+    if made_today > 1:
+        return False, "two newsletters have already gone out today"
+    if now.time() < RUNS[1]:
+        return False, "today's newsletter has already been made"
+    if not changed:
+        return False, "nothing readers must act on has changed since today's newsletter"
+    return True, "a second newsletter, because " + "; ".join(changed)
