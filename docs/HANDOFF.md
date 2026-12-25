@@ -45,7 +45,8 @@ Not done yet:
 
 ## Questions for Heidi
 
-- Who approves bulletins, and by what time? Their email address is needed for `mail.json`.
+- Draft or send mode: should the editor approve each newsletter in Ghost before it goes, or should the tracker send it? Who is the
+  editor? Her email address is needed for `mail.json`.
 - Where will the master list live? A shared Google Sheet was suggested. The tracker reads a CSV today.
 - What is the master list page's real address? `master_list_url` in `data/site.json` is a placeholder.
 - Are 7 days, and 4 late in the session, the right limits for a stalled bill?
@@ -71,6 +72,7 @@ Not done yet:
 | The session calendar is computed, not kept in a file | The constitution fixes it: third Tuesday of January, 60 or 30 days, then 20 for the governor |
 | The Ghost newsletter goes out even when no bill needs action (December 25, 2026) | Subscribers hear every day, so a quiet day is not mistaken for a missing newsletter. Skipping was built and dropped the same day |
 | One newsletter each morning; a second at midday only if something readers must act on changed; none in the evening (December 25, 2026) | The morning is the first time the whole day's schedule is known, before the 8:00 AM sign-up cutoffs; the midday check catches morning changes before the 12:30 PM cutoffs; more would wear out subscribers |
+| Approval follows `mode` in `ghost.json` (December 25, 2026): in `draft` mode the editor publishing the draft in Ghost is the approval; in `send` mode nothing is approved first, and the editor corrects in Ghost | The editor has to publish a draft anyway, so that step is the approval. A sent newsletter can be corrected in Ghost: editing the post updates its "View in browser" copy (checked on Ghost 6.85), though not emails already delivered; for anything that matters she sends a short correction as Email only. The editor's email says which applies |
 
 ## Evidence for the stalled threshold
 

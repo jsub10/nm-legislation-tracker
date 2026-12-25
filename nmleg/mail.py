@@ -1,6 +1,7 @@
-"""The email that takes each new draft to the editor, and only the editor. Building it is pure; sending is in fetch.py.
+"""The email that takes each new bulletin to the editor, and only the editor. Building it is pure; sending is in fetch.py.
 
-The editor approves the draft and forwards it to the website operator. Nothing goes to the website."""
+Approval (decided December 25, 2026): in Ghost's draft mode the editor approves by publishing the draft in Ghost; in send mode the
+tracker sends on its own and the editor corrects in Ghost if needed. The master list page goes to the website operator by hand."""
 import datetime as dt
 import email.message
 import email.utils
@@ -57,6 +58,27 @@ def written(bulletin):
         return bulletin.name
 
 
+def opening(newsletter):
+    """The email's first two paragraphs and its subject, from what happened to this bulletin in Ghost.
+    newsletter: the update's Ghost lines; the one for this bulletin starts "this bulletin: ". -> (lead, ask, subject)"""
+    lines = (newsletter or "").splitlines()
+    mine = next((l.removeprefix("this bulletin: ") for l in lines if l.startswith("this bulletin: ")),
+                lines[0] if len(lines) == 1 and not lines[0].startswith("bulletin-") else "")
+    master = "Forward the master list page to the website operator."
+    if mine.startswith(("sent", "scheduled")):
+        return ("This bulletin has gone to subscribers as a Ghost newsletter, or is scheduled to. The tracker is set to send on its "
+                "own, so it was not approved first.",
+                "If anything in it is wrong, correct the post in Ghost: that fixes the copy readers open with View in browser, but "
+                "not emails already delivered. For anything that matters, such as a wrong room or time, send a short correction "
+                f"from Ghost, as Email only, to the same newsletter. {master}", "Sent to subscribers")
+    if mine.startswith("draft"):
+        return ("This bulletin is waiting in Ghost as a draft newsletter. Nothing has gone to subscribers.",
+                "Publishing it is the approval: open the draft (the link is below), check it, then choose Publish, then Email only. "
+                f"{master}", "To approve in Ghost")
+    return ("This draft is for you to review. Nothing has been posted or sent.",
+            f"If it is right, {master[0].lower()}{master[1:]} If not, reply with corrections.", "Draft for review")
+
+
 def message(conf, bulletin, sources, outlets, now, newsletter=None):
     """The draft for the editor: the bulletin, the master list page and the to-do list attached, and in the text
     anything that went wrong, so a failed download never passes for a quiet day."""
@@ -66,12 +88,8 @@ def message(conf, bulletin, sources, outlets, now, newsletter=None):
     unread = [f"- {o}: {s}" for o, s in outlets.items() if s != "read"]
     warnings = [f"- {s['name']}: {w}" for s in sources for w in s.get("warnings", [])]
     todo = re.sub(r"\A# .*\n+", "", files[2].read_text("utf8")).strip() if files[2].exists() else ""
-    gone = any(line.removeprefix("this bulletin: ").startswith(("sent", "scheduled")) and not line.startswith("bulletin-")
-               for line in (newsletter or "").splitlines())
-    parts = ["This bulletin has gone to subscribers as a Ghost newsletter, or is scheduled to." if gone else
-             "This draft is for you to review. Nothing has been posted.",
-             "If anything in it is wrong, reply with corrections." if gone else
-             "If it is right, forward the bulletin and the master list page to the website operator. If not, reply with corrections.",
+    lead, ask, subject = opening(newsletter)
+    parts = [lead, ask,
              f"Written {written(bulletin)}; sent {now:%B %-d, %Y at %-I:%M %p}. Times are Mountain."]
     parts += ["Could not be read this time. Hearings and news from these may be missing or out of date:\n" + "\n".join(failed + unread)
               if failed or unread else "Every source was read."]
@@ -81,7 +99,7 @@ def message(conf, bulletin, sources, outlets, now, newsletter=None):
         parts.append("Schedules the tracker was unsure how to read; the operator will check them:\n" + "\n".join(warnings))
     parts.append("For the editors:\n" + (todo or "Nothing outstanding."))
     m = email.message.EmailMessage()
-    m["Subject"] = f"Draft for review: {heading(bulletin)}"
+    m["Subject"] = f"{subject}: {heading(bulletin)}"
     m["From"], m["To"] = conf["from"], ", ".join(conf["to"])
     m["Date"] = email.utils.format_datetime(now)
     m.set_content("\n\n".join(parts) + "\n")

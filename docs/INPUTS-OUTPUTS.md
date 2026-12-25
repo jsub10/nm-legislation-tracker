@@ -22,7 +22,7 @@ Written December 24, 2026, as the starting point for reviewing the architecture.
 
 | Output | Goes to | Form |
 |---|---|---|
-| `var/out/bulletin-YYYY-MM-DD-HHMM.md` | Editor, by email; the editor forwards it to the website operator | Markdown. Only bills needing action. The first line is the post title; the rest goes into a Ghost Markdown card |
+| `var/out/bulletin-YYYY-MM-DD-HHMM.md` | Subscribers, as an email-only Ghost newsletter (each morning; at midday if something changed); the editor, by email | Markdown. Only bills needing action. The first line is the newsletter's title and subject; the rest goes into a Ghost Markdown card |
 | `var/out/master-list.md` | Editor, by email; the editor forwards it to the website operator | Markdown, every bill on the list |
 | `var/out/editors-to-do.md` | Editors, by email | Markdown list: missing descriptions, reasons and talking points; wrong bill numbers; changed bill text; possible news stories |
 | Email `Draft for review: <heading>` | Editor only, after each scheduled update | The three files above attached; the text names any source that could not be read |
@@ -36,7 +36,8 @@ Written December 24, 2026, as the starting point for reviewing the architecture.
 | Inputs | Outputs |
 |---|---|
 | The draft email: `editors-to-do.md`, the bulletin, the master list page | An updated `master-list.csv` |
-| | Approval, by forwarding the bulletin and master list page to the website operator; or corrections, by replying |
+| | Approval, in draft mode, by publishing the newsletter draft in Ghost as Email only; in send mode, corrections in Ghost |
+| | The master list page, forwarded to the website operator |
 
 ## Website operator (Ghost, landofaction.org)
 
@@ -44,9 +45,9 @@ Written December 24, 2026, as the starting point for reviewing the architecture.
 
 | Input | From | Form |
 |---|---|---|
-| Bulletin | Editor, forwarded once approved | Markdown file attached to the email; title from the first line, the rest into a Markdown card |
-| `master-list.md` | Editor, forwarded with the bulletin | Markdown file attached to the email |
-| The editor's approval | Editor | The forward is the approval |
+| `master-list.md` | Editor, forwarded from the tracker's email | Markdown file attached to the email; everything below the first line into a Markdown card |
+
+Bulletins no longer pass through the website operator: they go out as Ghost newsletters (December 25, 2026).
 
 ### Outputs
 
@@ -59,8 +60,10 @@ Written December 24, 2026, as the starting point for reviewing the architecture.
 
 These are also the open questions in `docs/HANDOFF.md`:
 
-1. Settled December 24, 2026: each scheduled update emails the files to the editor only, and the editor forwards approved ones to
-   the website operator. Ghost drafts may replace the forward later, and wait for the project owner's go-ahead.
-2. Who approves each bulletin, and by what time of day. Their address goes in `mail.json`.
+1. Settled December 24, 2026: each scheduled update emails the files to the editor only. Settled December 25: bulletins go out as
+   Ghost newsletters, and the editor forwards only the master list page to the website operator.
+2. Settled December 25, 2026: approval depends on `mode` in `ghost.json`. In `draft` mode the editor publishing the draft in Ghost
+   is the approval; in `send` mode nothing is approved first and the editor corrects in Ghost. Still to settle with Land of Action:
+   which mode, and who the editor is (her address goes in `mail.json`).
 3. Where the master list lives. A Google Sheet was suggested; the tracker reads a CSV, so someone exports it.
 4. The master list page's real address. It is a placeholder in `site.json`.

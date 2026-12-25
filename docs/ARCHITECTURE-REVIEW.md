@@ -5,10 +5,12 @@ Record decisions here as they are made, and move settled ones to "Decisions and 
 
 ## How it fits together
 
-    Legislature (database, schedules, committee pages)  ─┐
-    News outlets (3)                                     ├─► tracker on the Mac ──► email ──► editor ──► forward ──► website operator ──► Ghost
-    Editors' list (master-list.csv)  ────────────────────┘      launchd, 3×/day        (approves)                  (pastes by hand)
-                                                                 state: var/nmleg.sqlite
+    Legislature (database, schedules, committee pages)  ─┐                            ┌─► Ghost newsletter (email only) ──► subscribers
+    News outlets (3)                                     ├─► tracker on the Mac ───────┤     draft mode: editor publishes = approval
+    Editors' list (master-list.csv)  ────────────────────┘   launchd, 3×/day           │     send mode: sent, editor corrects in Ghost
+                                                              state: var/nmleg.sqlite   └─► email ──► editor ──► master list page ──► website operator ──► Ghost page
+
+    As first drawn on December 24, before the newsletter: email ──► editor (approves) ──► forward ──► website operator (pastes) ──► Ghost
 
 Inside the tracker, an update goes from download to stored state, then the decisions about each bill, then the files, then the email.
 
@@ -67,7 +69,9 @@ Suggested order: 1 first, because it decides whether bulletins arrive in time to
   newsletter plus the label, so only the labelled member gets it; then delete the test newsletter.
 - **Not testable on a local Ghost:** a send that succeeds, since it has no email service. That needs Land of Action's Ghost(Pro), or a
   Mailgun test account on the local Ghost.
-- **Set aside for now:** who approves each newsletter and when. Assumed for now: the Mac always has the current `master-list.csv`.
+- **Approval decided:** `mode` in `ghost.json` sets it. In `draft` mode the editor publishing the draft in Ghost is the approval; in
+  `send` mode nothing is approved first, and the editor corrects in Ghost: editing a sent post updated its "View in browser" copy
+  (live test), though emails already delivered cannot change. Assumed: the Mac always has the current `master-list.csv`.
 
 Next: on a test Ghost site, read back a draft made in Ghost's editor with a Markdown card to confirm the Lexical form, then the live
 tests (draft, Ghost's test email, an email-only send to yourself, a scheduled send, failures, a second send refused).

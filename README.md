@@ -7,8 +7,16 @@ Follows the bills on the Land of Action master list through the New Mexico Legis
   reasons and news coverage
 - **editors-to-do.md**: text still to be written, wrong bill numbers, bills whose text changed, and possible news stories
 
-After each scheduled update it emails all three to the editor as a draft. The editor approves it and forwards it to the website
-operator, who puts it on landofaction.org.
+Each morning, and at midday when something changed, the bulletin goes into Ghost as an email-only newsletter to Land of Action's
+subscribers (see "Ghost newsletter"). After each scheduled update the tracker also emails all three files to the editor. The
+website operator puts the master list page on landofaction.org.
+
+Approval (decided December 25, 2026) depends on `mode` in `ghost.json`:
+
+- `draft`: the tracker only makes a draft. The editor publishing it in Ghost, as Email only, is the approval.
+- `send`: the tracker sends it with no approval first. If the editor finds a mistake, she corrects the post in Ghost, which fixes
+  the copy readers open with "View in browser" (checked on Ghost 6.85), though not emails already delivered. For anything that
+  matters, such as a wrong room or time, she sends a short correction from Ghost, as Email only, to the same newsletter.
 
 Facts come from the Legislature. Recommendations, reasons and talking points come only from the master list. Nothing is posted or
 published automatically, and the email goes only to the editor.
@@ -96,9 +104,10 @@ The bulletin and master list page are written only when the master list has at l
 ## Email to the editor
 
 `python3 -m nmleg update --mail`, which the schedule runs (with `--ghost`), emails the new bulletin, `master-list.md` and `editors-to-do.md` to the
-editor. The subject is `Draft for review:` and the bulletin's heading. The text says nothing has been posted, names any source or
-news outlet that could not be read, and repeats the editors' to-do list. It goes to the editor only. The editor approves the draft
-and forwards it to the website operator, or replies with corrections.
+editor, and to no one else. Its subject and first lines follow what happened in Ghost: `Sent to subscribers:` (how to correct it in
+Ghost), `To approve in Ghost:` (publishing the draft is the approval), or `Draft for review:` when no newsletter was made. It names
+any source or news outlet that could not be read, says what Ghost did, and repeats the editors' to-do list. The editor forwards the
+master list page to the website operator.
 
 Set it up once on the tracker's Mac:
 

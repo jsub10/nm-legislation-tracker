@@ -1,5 +1,5 @@
 {
- "_about": "Copy to mail.json in the project folder and fill in. to: the editor, who approves each draft and forwards it to the website operator. from: the Gmail account that sends; its app password goes in the Keychain, never here. mail.json stays out of git.",
+ "_about": "Copy to mail.json in the project folder and fill in. to: the editor, who approves newsletters in Ghost (draft mode) or corrects them there (send mode), and forwards the master list page to the website operator. from: the Gmail account that sends; its app password goes in the Keychain, never here. mail.json stays out of git.",
  "to": ["editor@example.org"],
  "from": "tracker-account@gmail.com",
  "host": "smtp.gmail.com",

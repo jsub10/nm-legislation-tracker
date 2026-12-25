@@ -46,8 +46,9 @@ Needs `mdbtools` and `poppler` (Homebrew) and, for tests, `pytest`.
 - Ghost newsletter (`nmleg ghost`, started December 25, 2026, being tested): email-only, never on the site. `mode` in `ghost.json`
   is `draft` (someone finishes and sends it in Ghost) or `send`. A bulletin must never be sent twice: ask Ghost before any send. One
   each morning, a second at midday only if something readers must act on changed, none in the evening (decided December 25, 2026;
-  the rule is `status.newsletter_due`). Who approves is not yet decided. The Admin API key stays in the Keychain; `ghost.json`
-  stays out of git.
+  the rule is `status.newsletter_due`). Approval follows `mode`: in `draft` the editor publishing in Ghost is the approval; in
+  `send` nothing is approved first and she corrects in Ghost. The Admin API key stays in the Keychain; `ghost.json` stays out of
+  git.
 - A failed download is reported. It must never look like "no hearing", "cancelled" or "no news".
 - Respect the outlets' rules in `docs/DATA-SOURCES.md`. For the Albuquerque Journal, read only its sitemaps: no search, no story pages.
 - Do not copy code from akkana/billtracker or openstates-scrapers. Both are GPL and were consulted only for file formats.

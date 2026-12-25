@@ -3,7 +3,7 @@
 Two people share the work:
 
 - **Claude operator**: runs the tracker on its Mac, with Claude Code, and keeps it healthy.
-- **Website operator**: puts the bulletin and master list page on landofaction.org (Ghost), after an editor approves them.
+- **Website operator**: puts the master list page on landofaction.org (Ghost). Bulletins go out as Ghost newsletters, not posts.
 
 Key dates for 2027:
 
@@ -15,15 +15,18 @@ Key dates for 2027:
 | March 20 | Session ends (noon) |
 | April 9 | Governor's last day to sign or veto |
 
-Nothing is posted automatically. After each scheduled update the tracker emails the bulletin, the master list page and the editors'
-to-do list to the editor, and to no one else. The editor approves and forwards them to the website operator, who posts them. Saving
-bulletins as Ghost drafts is planned but not started, and waits for the project owner's go-ahead.
+Nothing is posted on the website automatically. Each morning, and at midday when something changed, the bulletin goes into Ghost as
+an email-only newsletter. With `mode` `draft` in `ghost.json` the editor approves it by publishing the draft in Ghost; with `send`
+the tracker sends it and the editor corrects in Ghost if needed (README, "Ghost newsletter"). After each scheduled update the tracker
+also emails the bulletin, the master list page and the editors' to-do list to the editor, and to no one else. The editor forwards
+the master list page to the website operator.
 
 ## Before the session
 
 ### Decisions to get from Land of Action (both)
 
-- [ ] Who approves each bulletin, and by what time of day, and the editor's email address.
+- [ ] Draft or send mode: does the editor approve each newsletter in Ghost before it goes, or does the tracker send it? Who the
+      editor is, her email address, and an Admin account for the tracker's Ghost key.
 - [ ] Where the master list lives (a shared Google Sheet was suggested), and who exports it to `master-list.csv`.
 - [ ] The master list page's real address on landofaction.org.
 - [ ] Whether a supported bill counts as stalled after 7 days without a hearing (4 in the last two weeks).
@@ -77,7 +80,7 @@ After opening day (January 19-20):
       as the post's title. Copy everything below it into a Ghost Markdown card, and preview at desktop and phone width. Check that the
       table near the top shows as a table. Do not publish the sample: its positions
       are invented.
-- [ ] Agree with the editor how approved bulletins reach you: the editor forwards the tracker's email.
+- [ ] Agree with the editor how the master list page reaches you: she forwards the tracker's email.
 
 ## During the session
 
@@ -100,21 +103,24 @@ After opening day (January 19-20):
 - [ ] Trim `var/update.log` if it is large.
 - [ ] Note anything odd in `docs/HANDOFF.md` under "Known gaps".
 
-### Website operator, each bulletin
+### Editor, each newsletter
 
-- [ ] Wait for the editor to forward the bulletin and master list page. The forward is the approval. Never post from a draft the
-      editor has not forwarded.
-- [ ] Check the heading's date and count, for example `February 6, 2027. Two Bills Need Action`.
-- [ ] Spot-check one hearing against the Legislature's schedule: date, time and room.
-- [ ] Use the bulletin's first line, without the `#`, as the title. Paste everything below it into a Ghost Markdown card, preview at
-      desktop and phone width, then publish.
-- [ ] Replace the master list page with the new `master-list.md` the same way.
-- [ ] Morning and midday bulletins catch sign-up cutoffs (8:00 AM and 12:30 PM for 1-hour committees). Post them promptly, or they
-      are out of date.
+- [ ] Read the tracker's email. Its subject says what happened: `To approve in Ghost`, `Sent to subscribers` or `Draft for review`.
+- [ ] Draft mode: open the draft from the link, check the heading's date and count and one hearing against the Legislature's
+      schedule, then choose Publish, then **Email only**. "Publish and email" would also put it on the website. Morning and midday
+      newsletters catch sign-up cutoffs (8:00 AM and 12:30 PM for 1-hour committees): approve them promptly.
+- [ ] Send mode: if something is wrong, correct the post in Ghost (that fixes the "View in browser" copy), and for anything that
+      matters send a short correction from Ghost, as Email only, to the same newsletter.
+- [ ] Forward the master list page to the website operator.
+
+### Website operator, each master list page
+
+- [ ] Replace the master list page with the new `master-list.md`: everything below its first line into a Ghost Markdown card,
+      preview at desktop and phone width, then publish.
 
 ## Late session and after (March 17 to April 9)
 
 - [ ] Claude operator: keep the updates running until April 9. Bills on the governor's desk still need calls.
-- [ ] Website operator: keep posting bulletins while bills await the governor.
+- [ ] Website operator: keep updating the master list page while bills await the governor.
 - [ ] After April 9 (both): switch off the schedule, which also stops the emails (`launchctl unload ~/Library/LaunchAgents/nmleg.plist`), post a final master list
       page, back up `var/nmleg.sqlite`, and note in `docs/HANDOFF.md` what to change before 2028.

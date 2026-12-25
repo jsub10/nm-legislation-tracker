@@ -261,7 +261,7 @@ def test_the_editors_email_says_when_the_newsletter_has_gone(tmp_path):
     text = lambda s: mail.message(conf, bulletin, [], {}, now, s).get_body(("plain",)).get_content()
     assert "has gone to subscribers" in text("sent to 212 subscribers") and "Ghost newsletter: sent to 212" in text("sent to 212 subscribers")
     drafted = text("draft ready in Ghost: https://x/ghost/#/editor/post/p1 . To send it, choose Publish, then Email only")
-    assert "Nothing has been posted" in drafted and "editor/post/p1" in drafted
+    assert "Nothing has gone to subscribers" in drafted and "Publishing it is the approval" in drafted and "editor/post/p1" in drafted
     assert "Ghost newsletter" not in text(None)
 
 
@@ -390,7 +390,7 @@ def test_the_editors_email_lists_the_check_and_this_bulletin(tmp_path):
     notes = "bulletin-2027-02-10-0600.md: failed: Ghost did not send the newsletter at its scheduled time; see x\nthis bulletin: draft ready in Ghost: y"
     text = mail.message(conf, bulletin, [], {}, dt.datetime(2027, 2, 10, 11, 35, tzinfo=MT), notes).get_body(("plain",)).get_content()
     assert "Ghost newsletter:\nbulletin-2027-02-10-0600.md: failed" in text and "this bulletin: draft ready" in text
-    assert "Nothing has been posted" in text                  # this bulletin is only a draft
+    assert "Publishing it is the approval" in text            # this bulletin is only a draft, despite the failed one above
 
 
 def test_a_send_that_reaches_nobody_has_failed(tmp_path):
@@ -507,3 +507,24 @@ def test_a_draft_counts_as_the_days_newsletter(tmp_path):
     go = lambda now, f: engine.daily_newsletter(db, now, f, settings, request=request, secret=keychain(), clock=CLOCK, wait=lambda s: None)
     assert go(DAY(6), f6)[1].startswith("draft ready")
     assert go(DAY(11, 30), f11)[1] is None
+
+
+@pytest.mark.parametrize("ghost_line, subject, says", [
+    ("this bulletin: sent to 212 subscribers (the day's newsletter)", "Sent to subscribers",
+     ["was not approved first", "correct the post in Ghost", "View in browser", "send a short correction", "Email only"]),
+    ("this bulletin: draft ready in Ghost: https://x . To send it, ...", "To approve in Ghost",
+     ["Nothing has gone to subscribers", "Publishing it is the approval", "Publish, then Email only"]),
+    ("this bulletin: no newsletter this time: nothing readers must act on has changed", "Draft for review",
+     ["Nothing has been posted or sent", "reply with corrections"]),
+    (None, "Draft for review", ["Nothing has been posted or sent"]),
+])
+def test_the_editors_email_follows_the_approval_model(tmp_path, ghost_line, subject, says):
+    """Decided December 25: in draft mode publishing in Ghost is the approval; in send mode nothing is approved first and the
+    editor corrects in Ghost. The master list page still goes to the website operator."""
+    bulletin = tmp_path / "bulletin-2027-02-10-0600.md"
+    bulletin.write_text(BULLETIN)
+    m = mail.message({"to": ["e@x.org"], "from": "t@x.org"}, bulletin, [], {}, dt.datetime(2027, 2, 10, 6, 5, tzinfo=MT), ghost_line)
+    text = m.get_body(("plain",)).get_content()
+    assert m["Subject"] == f"{subject}: February 10, 2027. Two Bills Need Action"
+    assert all(s in text for s in says) and "master list page to the website operator" in text
+    assert "forward the bulletin" not in text.lower()
