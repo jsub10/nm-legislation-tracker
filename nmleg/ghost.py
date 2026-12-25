@@ -29,8 +29,10 @@ def settings(path):
     except json.JSONDecodeError as e:
         raise ValueError(f"{path.name} is not valid JSON: {e}")
     site = str(s.get("site") or "").strip().rstrip("/")
-    if not site.startswith("https://") or not s.get("newsletter"):
-        raise ValueError(f"{path.name} needs \"site\" (the Ghost address, starting https://) and \"newsletter\" (its slug)")
+    local = re.fullmatch(r"http://(localhost|127\.0\.0\.1)(:\d+)?", site)      # a Ghost on this Mac, for testing
+    if not (site.startswith("https://") or local) or not s.get("newsletter"):
+        raise ValueError(f"{path.name} needs \"site\" (the Ghost address, starting https://, or http://localhost:2368 for a "
+                         "Ghost on this Mac) and \"newsletter\" (its slug)")
     mode = s.get("mode", "draft")
     if mode not in MODES:
         raise ValueError(f"{path.name}: \"mode\" must be \"send\" or \"draft\", not {mode!r}")
@@ -73,9 +75,10 @@ def lexical(body):
 
 
 def draft(markdown):
-    """The request body that creates the newsletter as a draft."""
+    """The request body that creates the newsletter as a draft, already marked email-only, so someone finishing it by hand in
+    Ghost is not offered to put it on the site."""
     title, body = split(markdown)
-    return {"posts": [{"title": title or "Bills that need action", "lexical": lexical(body), "status": "draft"}]}
+    return {"posts": [{"title": title or "Bills that need action", "lexical": lexical(body), "status": "draft", "email_only": True}]}
 
 
 def release(conf, post, when=None):

@@ -124,8 +124,10 @@ Being built and tested; not yet used for real. `python3 -m nmleg ghost` puts a b
 to the newsletter's subscribers and never appears on the site. The heading becomes the subject; the rest goes in one Markdown card,
 the same card the bulletin is checked in. Two modes, set by `mode` in `ghost.json`:
 
-- `draft`: the tracker makes a draft and prints the link to it in Ghost's editor. Someone finishes it there and sends it from Ghost
-  (Publish, Email only). Use this whenever a bulletin needs more work than the tracker can do.
+- `draft`: the tracker makes a draft and prints the link to it in Ghost's editor. Someone finishes it there and sends it from Ghost.
+  Use this whenever a bulletin needs more work than the tracker can do. To send it, choose Publish, then **Email only**. Ghost's
+  Publish screen does not start there, even though the tracker marks the draft email-only (checked on Ghost 6.85): "Publish and
+  email" would also put the bulletin on the website. The tracker's status line, and so the editor's email, says this each time.
 - `send`: the tracker sends it, now or at a set time (`--schedule 06:00`). Ghost keeps a scheduled newsletter and sends it on time,
   whether or not the Mac is awake.
 
@@ -138,6 +140,10 @@ including when someone sent the draft by hand. A failed send leaves the draft in
     python3 -m nmleg ghost --send --schedule 06:00        # this time, send at the next 6:00 AM
     python3 -m nmleg ghost --bulletin sample/2026-replay/bulletin-2026-02-06.md --draft      # a chosen file, for testing
     python3 -m nmleg update --ghost --mail                # an update, then Ghost, then the editor's email, which says what Ghost did
+
+For testing, Ghost can run on this Mac (`ghost install local`, then `"site": "http://localhost:2368"`); plain `http://` is
+accepted for localhost only. A local Ghost has no email service, so it tests everything but delivery; use its Preview, Email tab
+to see the email.
 
 Set it up once, on a test site first:
 

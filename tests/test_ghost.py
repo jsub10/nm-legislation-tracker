@@ -77,6 +77,7 @@ def test_the_token_is_signed_with_the_secret_and_lasts_five_minutes():
 def test_the_heading_becomes_the_title_and_the_rest_one_markdown_card_unchanged():
     post = ghost.draft(BULLETIN)["posts"][0]
     assert post["title"] == "February 10, 2027. Two Bills Need Action" and post["status"] == "draft"
+    assert post["email_only"] is True                    # a draft finished by hand in Ghost stays off the site
     root = json.loads(post["lexical"])["root"]
     assert root["type"] == "root" and len(root["children"]) == 1
     card = root["children"][0]
@@ -115,7 +116,10 @@ def test_the_schedule_time_is_today_if_still_ahead_else_tomorrow():
 def test_draft_mode_stops_at_a_draft_and_gives_the_editor_link(tmp_path):
     db, bulletin, settings = prepare(tmp_path, mode="draft")
     request, log, posts = fake_ghost()
-    assert run(db, bulletin, settings, request) == f"draft ready in Ghost; finish and send it there: {SITE}/ghost/#/editor/post/p1"
+    state = run(db, bulletin, settings, request)
+    assert state.startswith(f"draft ready in Ghost: {SITE}/ghost/#/editor/post/p1 . ")
+    # Ghost's Publish screen ignores email_only on a draft, so the person finishing it is told to choose Email only.
+    assert "Email only, not Publish and email" in state
     assert [m for m, _, _ in log] == ["POST"] and posts["p1"]["status"] == "draft"
     # Asked again, it finds the same draft instead of making a second one.
     assert run(db, bulletin, settings, request).startswith("draft already in Ghost")
@@ -200,6 +204,7 @@ def test_a_refused_key_or_unknown_site_is_reported(tmp_path):
 
 
 @pytest.mark.parametrize("conf, reason", [(None, "no Ghost settings"), ({"site": "http://x.org", "newsletter": "n"}, "https://"),
+                                          ({"site": "http://localhost.evil.org", "newsletter": "n"}, "https://"),
                                           ({"site": SITE}, "\"newsletter\""),
                                           ({"site": SITE, "newsletter": "n", "mode": "auto"}, "\"mode\" must be")])
 def test_bad_settings_are_reported_and_nothing_is_sent(tmp_path, conf, reason):
@@ -231,7 +236,7 @@ def test_the_editors_email_says_when_the_newsletter_has_gone(tmp_path):
     now = dt.datetime(2027, 2, 10, 6, 5, tzinfo=MT)
     text = lambda s: mail.message(conf, bulletin, [], {}, now, s).get_body(("plain",)).get_content()
     assert "has gone to subscribers" in text("sent to 212 subscribers") and "Ghost newsletter: sent to 212" in text("sent to 212 subscribers")
-    drafted = text("draft ready in Ghost; finish and send it there: https://x/ghost/#/editor/post/p1")
+    drafted = text("draft ready in Ghost: https://x/ghost/#/editor/post/p1 . To send it, choose Publish, then Email only")
     assert "Nothing has been posted" in drafted and "editor/post/p1" in drafted
     assert "Ghost newsletter" not in text(None)
 
@@ -264,3 +269,9 @@ def test_a_redirect_is_reported_not_followed(tmp_path):
     finally:
         server.shutdown()
     assert got is None and "https://example.ghost.io/ghost/api/admin/posts/" in state and seen == ["POST"]
+
+
+@pytest.mark.parametrize("site", ["http://localhost:2368", "http://127.0.0.1:2368/", "http://localhost"])
+def test_a_ghost_on_this_mac_may_use_plain_http(site):
+    path = types.SimpleNamespace(exists=lambda: True, name="ghost.json", read_text=lambda _: json.dumps({"site": site, "newsletter": "n"}))
+    assert ghost.settings(path)["site"] == site.rstrip("/")

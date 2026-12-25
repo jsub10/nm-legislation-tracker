@@ -30,10 +30,17 @@ Not done yet:
 
    Compare with the 2026 "database only" table below, not the one with schedules. Pick the number of days by which most hearings that
    will come have come, while a waiting bill still has a fair chance. Settle it with the user, then edit `data/site.json`.
-2. **Ghost draft posts: wait for the user's go-ahead.** The idea is to save each bulletin as a draft for an editor to approve, through
-   Ghost's Admin API. The output is now Markdown, which the API does not take directly: send it as a Markdown card inside the post's
-   content, or convert it to HTML first. The key must stay out of the repository.
-3. **Before January 19, 2027** (prefiling January 4-15, session January 19 to March 20):
+2. **Ghost newsletter: finish the live tests.** `nmleg ghost` is built (December 25) and tested on a Ghost running on the Mac: the
+   Markdown card matches what Ghost's editor saves, and draft mode works. Still to test: an email-only send, a scheduled send,
+   failures, a second send refused, then the real look on Land of Action's site with a draft and Ghost's "Send test email". See
+   `docs/ARCHITECTURE-REVIEW.md`.
+3. **Heading of a second newsletter on the same day (decided December 25).** The day's first newsletter keeps today's heading,
+   `February 6, 2026. Two Bills Need Action`. Any later newsletter that day reads `February 6, 2026 - UPDATE. Two Bills Need Action`,
+   in the post's title and so the email's subject. (This replaces an earlier idea of Morning, Afternoon and Evening Editions.) To
+   settle when building: whether a third one that day also says just UPDATE; that "already sent today" means a newsletter Ghost sent
+   or scheduled that day, from the tracker's record; and whether the bulletin file shows UPDATE too. Update the heading rule in
+   `CLAUDE.md` when it is built.
+4. **Before January 19, 2027** (prefiling January 4-15, session January 19 to March 20):
    - committee members come from the Legislature's pages: run `doctor` once 2027 assignments are posted
    - new House members and phone numbers, `data/legislators.json` (README lists the districts missing on December 22)
    - which committees make speakers sign up ahead, `signup_hours` in `data/site.json`

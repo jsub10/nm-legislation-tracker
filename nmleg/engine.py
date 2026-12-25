@@ -191,7 +191,7 @@ def send_newsletter(db, bulletin, settings_path, mode=None, when=None, request=f
     """Put one bulletin into Ghost as an email-only newsletter. mode "draft" stops at a draft for someone to finish and send
     in Ghost; mode "send" sends it now, or schedules it for `when`. mode None uses ghost.json.
     A bulletin is sent at most once: the post made for it is remembered, and Ghost is asked about it before any send.
-    -> status, such as "sent to 212 subscribers", "draft ready in Ghost: <link>" or "failed: ...". clock is the real time,
+    -> status, such as "sent to 212 subscribers", "draft ready in Ghost: <link> . To send it, ..." or "failed: ...". clock is the real time,
     for the signed token, even when --at pretends otherwise."""
     try:
         conf = ghost.settings(settings_path)
@@ -225,7 +225,8 @@ def send_newsletter(db, bulletin, settings_path, mode=None, when=None, request=f
         record(post, "draft")
     link = ghost.editor_link(conf, post["id"])
     if mode == "draft":
-        return f"draft {'ready' if fresh else 'already'} in Ghost; finish and send it there: {link}"
+        return (f"draft {'ready' if fresh else 'already'} in Ghost: {link} . To send it, choose Publish, then Email only, "
+                "not Publish and email, or it also appears on the website")
     path, body = ghost.release(conf, post, when)
     got, state = call("PUT", path, body)
     if not got:
