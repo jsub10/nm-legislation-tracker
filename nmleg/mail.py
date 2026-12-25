@@ -64,7 +64,11 @@ def opening(newsletter):
     lines = (newsletter or "").splitlines()
     mine = next((l.removeprefix("this bulletin: ") for l in lines if l.startswith("this bulletin: ")),
                 lines[0] if len(lines) == 1 and not lines[0].startswith("bulletin-") else "")
-    master = "Forward the master list page to the website operator."
+    page = next((l.removeprefix("master list page: ") for l in lines if l.startswith("master list page: ")), "")
+    master = ("The master list page on the website has been updated." if page.startswith("updated") else
+              "The master list page on the website already matched." if page.startswith("unchanged") else
+              "The master list page could not be updated in Ghost (see below): forward it to the website operator." if page else
+              "Forward the master list page to the website operator.")
     if mine.startswith(("sent", "scheduled")):
         return ("This bulletin has gone to subscribers as a Ghost newsletter, or is scheduled to. The tracker is set to send on its "
                 "own, so it was not approved first.",
@@ -75,6 +79,12 @@ def opening(newsletter):
         return ("This bulletin is waiting in Ghost as a draft newsletter. Nothing has gone to subscribers.",
                 "Publishing it is the approval: open the draft (the link is below), check it, then choose Publish, then Email only. "
                 f"{master}", "To approve in Ghost")
+    if mine.startswith("no newsletter this time"):
+        return (f"No newsletter this time: {mine.removeprefix('no newsletter this time: ')}. The bulletin is attached for reference only.",
+                master, "No newsletter")
+    if mine:
+        return (f"The newsletter did not go as planned: {mine}. Nothing has gone to subscribers unless Ghost says otherwise below.",
+                f"Check it in Ghost from the link below; the bulletin is attached. {master}", "Newsletter problem")
     return ("This draft is for you to review. Nothing has been posted or sent.",
             f"If it is right, {master[0].lower()}{master[1:]} If not, reply with corrections.", "Draft for review")
 

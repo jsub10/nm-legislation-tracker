@@ -2,7 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- macOS schedule: 6:00, 11:30 and 19:00 local time. Each run updates, checks what became of earlier Ghost newsletters,
      puts the bulletin into Ghost as an email-only newsletter when one is due (each morning; at midday only if something
-     changed; never in the evening) as ghost.json's mode says: a draft, or sent to subscribers,
+     changed; never in the evening) as ghost.json's mode says: a draft, or sent to subscribers, replaces the content of the
+     master list page in Ghost,
      then emails the bulletin, the master list page and the editors' to-do list to the editor named in mail.json, saying what
      Ghost did. First set up mail.json and its Keychain entry (README.md, "Email to the editor"), and ghost.json and its key
      (README.md, "Ghost newsletter"). Check with: python3 -m nmleg mail, then python3 -m nmleg ghost with mode draft.

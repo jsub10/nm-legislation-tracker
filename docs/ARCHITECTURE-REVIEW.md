@@ -8,7 +8,8 @@ Record decisions here as they are made, and move settled ones to "Decisions and 
     Legislature (database, schedules, committee pages)  ─┐                            ┌─► Ghost newsletter (email only) ──► subscribers
     News outlets (3)                                     ├─► tracker on the Mac ───────┤     draft mode: editor publishes = approval
     Editors' list (master-list.csv)  ────────────────────┘   launchd, 3×/day           │     send mode: sent, editor corrects in Ghost
-                                                              state: var/nmleg.sqlite   └─► email ──► editor ──► master list page ──► website operator ──► Ghost page
+                                                              state: var/nmleg.sqlite   ├─► master list page in Ghost (content replaced)
+                                                                                        └─► email ──► editor
 
     As first drawn on December 24, before the newsletter: email ──► editor (approves) ──► forward ──► website operator (pastes) ──► Ghost
 
@@ -67,6 +68,9 @@ Suggested order: 1 first, because it decides whether bulletins arrive in time to
   not 2. With a mistyped label it counted 0, called the email done, and the tracker said "sent". Fixed: a send that reaches nobody
   counts as failed. Plan for a real send on Land of Action's site: draft and Ghost's "Send test email" first; then a hidden test
   newsletter plus the label, so only the labelled member gets it; then delete the test newsletter.
+- **Master list page, automatic (decided and built the same day).** After each update the tracker replaces the content of the
+  existing page at `master_list_url`, never creating one. Live test: replaced, then "unchanged" on the same data, then replaced by
+  the evening run; the public page showed the new text. The website operator only creates the page once.
 - **Not testable on a local Ghost:** a send that succeeds, since it has no email service. That needs Land of Action's Ghost(Pro), or a
   Mailgun test account on the local Ghost.
 - **Approval decided:** `mode` in `ghost.json` sets it. In `draft` mode the editor publishing the draft in Ghost is the approval; in

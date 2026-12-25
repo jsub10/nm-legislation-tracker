@@ -1,8 +1,9 @@
 {
- "_about": "Copy to ghost.json in the project folder and fill in. site: the API URL shown with the Admin API key (on Ghost(Pro), the ghost.io address, not the custom domain, which redirects). newsletter: the newsletter's slug (Settings, Newsletters). segment: who receives it, all by default; status:free or status:-free for free or paid members only. mode: draft (the tracker makes a draft; someone finishes and sends it in Ghost) or send (the tracker sends it). The Admin API key goes in the Keychain, never here. ghost.json stays out of git.",
+ "_about": "Copy to ghost.json in the project folder and fill in. site: the API URL shown with the Admin API key (on Ghost(Pro), the ghost.io address, not the custom domain, which redirects). newsletter: the newsletter's slug (Settings, Newsletters). segment: who receives it, all by default; status:free or status:-free for free or paid members only. mode: draft (the tracker makes a draft; someone finishes and sends it in Ghost) or send (the tracker sends it). The Admin API key goes in the Keychain, never here. ghost.json stays out of git. master_page: true (the default) replaces the content of the master list page in Ghost after each update; false switches it off.",
  "site": "https://example.ghost.io",
  "newsletter": "action-alerts",
  "segment": "all",
  "mode": "draft",
- "version": "v6.0"
+ "version": "v6.0",
+ "master_page": true
 }

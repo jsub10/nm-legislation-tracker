@@ -8,8 +8,8 @@ Follows the bills on the Land of Action master list through the New Mexico Legis
 - **editors-to-do.md**: text still to be written, wrong bill numbers, bills whose text changed, and possible news stories
 
 Each morning, and at midday when something changed, the bulletin goes into Ghost as an email-only newsletter to Land of Action's
-subscribers (see "Ghost newsletter"). After each scheduled update the tracker also emails all three files to the editor. The
-website operator puts the master list page on landofaction.org.
+subscribers (see "Ghost newsletter"). After each update the tracker replaces the content of the master list page on
+landofaction.org, and emails all three files to the editor.
 
 Approval (decided December 25, 2026) depends on `mode` in `ghost.json`:
 
@@ -105,9 +105,10 @@ The bulletin and master list page are written only when the master list has at l
 
 `python3 -m nmleg update --mail`, which the schedule runs (with `--ghost`), emails the new bulletin, `master-list.md` and `editors-to-do.md` to the
 editor, and to no one else. Its subject and first lines follow what happened in Ghost: `Sent to subscribers:` (how to correct it in
-Ghost), `To approve in Ghost:` (publishing the draft is the approval), or `Draft for review:` when no newsletter was made. It names
-any source or news outlet that could not be read, says what Ghost did, and repeats the editors' to-do list. The editor forwards the
-master list page to the website operator.
+Ghost), `To approve in Ghost:` (publishing the draft is the approval), `No newsletter:` (with the reason, when the update was not
+due to make one), `Newsletter problem:` (when Ghost failed), or `Draft for review:` when the update ran without `--ghost`. It names
+any source or news outlet that could not be read, says what Ghost did with the newsletter and the master list page, and repeats the
+editors' to-do list. Only if the page could not be updated does the editor forward it to the website operator.
 
 Set it up once on the tracker's Mac:
 
@@ -165,6 +166,15 @@ first, so a missed 6:00 AM newsletter shows in the next update's log and in the 
 For testing, Ghost can run on this Mac (`ghost install local`, then `"site": "http://localhost:2368"`); plain `http://` is
 accepted for localhost only. A local Ghost has no email service, so it tests everything but delivery; use its Preview, Email tab
 to see the email.
+
+### The master list page
+
+With `--ghost`, every update (evening included) also replaces the content of the master list page in Ghost with the new
+`master-list.md` (decided December 25, 2026). The page is found by its address, `master_list_url` in `data/site.json`; it must
+already exist, and the tracker never creates one. Only the content changes: the page's title, address, status and settings stay
+as they are in Ghost. If the text is the same as before, nothing is changed. Edits made by hand in Ghost are replaced at the next
+update, so lasting changes go in `master-list.csv`. `"master_page": false` in `ghost.json` switches this off. Tested on a Ghost
+running on the Mac.
 
 Set it up once, on a test site first:
 

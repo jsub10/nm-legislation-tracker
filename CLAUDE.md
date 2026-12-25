@@ -41,8 +41,10 @@ Needs `mdbtools` and `poppler` (Homebrew) and, for tests, `pytest`.
 - Facts come from the Legislature. Positions, reasons and talking points come only from `master-list.csv`. Never write or infer them,
   except in `sample/`, where they are labelled as assumptions.
 - `master-list.csv` belongs to the editors. Do not overwrite it. It is kept out of git on purpose; do not add it back.
-- Nothing is posted on the website automatically. The draft email goes to the editor after each scheduled update (`update --mail`,
-  decided December 24, 2026), to the editor only. `mail.json` holds the addresses and stays out of git; the password stays in the Keychain.
+- The only thing changed on the website automatically is the content of the existing master list page, replaced after each update
+  (`update --ghost`, decided December 25, 2026; switch off with `"master_page": false`). Nothing is ever created there, and no post
+  is published on the site. The email goes to the editor after each scheduled update (`update --mail`, decided December 24, 2026),
+  to the editor only. `mail.json` holds the addresses and stays out of git; the password stays in the Keychain.
 - Ghost newsletter (`nmleg ghost`, started December 25, 2026, being tested): email-only, never on the site. `mode` in `ghost.json`
   is `draft` (someone finishes and sends it in Ghost) or `send`. A bulletin must never be sent twice: ask Ghost before any send. One
   each morning, a second at midday only if something readers must act on changed, none in the evening (decided December 25, 2026;

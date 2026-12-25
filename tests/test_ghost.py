@@ -241,7 +241,8 @@ def test_bad_settings_are_reported_and_nothing_is_sent(tmp_path, conf, reason):
 def test_settings_fill_in_defaults_and_drop_the_trailing_slash():
     path = types.SimpleNamespace(exists=lambda: True, name="ghost.json",
                                  read_text=lambda _: json.dumps({"site": SITE + "/", "newsletter": "action-alerts"}))
-    assert ghost.settings(path) == {"site": SITE, "newsletter": "action-alerts", "segment": "all", "mode": "draft", "version": "v6.0"}
+    assert ghost.settings(path) == {"site": SITE, "newsletter": "action-alerts", "segment": "all", "mode": "draft", "version": "v6.0",
+                                    "master_page": True}
 
 
 def test_the_key_comes_from_the_keychain_entry_for_the_site():
@@ -514,8 +515,10 @@ def test_a_draft_counts_as_the_days_newsletter(tmp_path):
      ["was not approved first", "correct the post in Ghost", "View in browser", "send a short correction", "Email only"]),
     ("this bulletin: draft ready in Ghost: https://x . To send it, ...", "To approve in Ghost",
      ["Nothing has gone to subscribers", "Publishing it is the approval", "Publish, then Email only"]),
-    ("this bulletin: no newsletter this time: nothing readers must act on has changed", "Draft for review",
-     ["Nothing has been posted or sent", "reply with corrections"]),
+    ("this bulletin: no newsletter this time: nothing readers must act on has changed", "No newsletter",
+     ["No newsletter this time: nothing readers must act on has changed.", "attached for reference only"]),
+    ("this bulletin: failed: HTTP 503; the draft stays in Ghost: https://x", "Newsletter problem",
+     ["did not go as planned: failed: HTTP 503", "Check it in Ghost"]),
     (None, "Draft for review", ["Nothing has been posted or sent"]),
 ])
 def test_the_editors_email_follows_the_approval_model(tmp_path, ghost_line, subject, says):
@@ -528,3 +531,96 @@ def test_the_editors_email_follows_the_approval_model(tmp_path, ghost_line, subj
     assert m["Subject"] == f"{subject}: February 10, 2027. Two Bills Need Action"
     assert all(s in text for s in says) and "master list page to the website operator" in text
     assert "forward the bulletin" not in text.lower()
+
+
+# The master list page, replaced in Ghost after each update (decided December 25, 2026).
+
+URL = "https://www.landofaction.org/legislation/"
+MASTER = "# Land of Action master list\n\nAs of Wed Feb 10, 6:00 AM.\n\n**HB 1** No Action Needed as of February 10, 2027\n"
+
+
+def fake_pages(pages=None, fail=None):
+    """A Ghost holding site pages by slug. -> (request function, log, pages)"""
+    pages = {"legislation": {"id": "pg1", "slug": "legislation", "title": "Legislation", "status": "published",
+                             "updated_at": "2027-02-09T00:00:00.000Z", "lexical": ghost.lexical("old text")}} if pages is None else pages
+    log = []
+    def request(method, url, token, version, body=None):
+        log.append((method, url.removeprefix(f"{SITE}/ghost/api/admin/"), body))
+        if (fail or {}).get(method):
+            return None, fail[method]
+        if method == "GET":
+            slug = url.split("/pages/slug/")[1].split("/")[0]
+            return ({"pages": [pages[slug]]}, "ok") if slug in pages else (None, "failed: HTTP 404: Page not found.")
+        page = next(p for p in pages.values() if url.endswith(f"/pages/{p['id']}/"))
+        assert body["pages"][0]["updated_at"] == page["updated_at"] and set(body["pages"][0]) == {"lexical", "updated_at"}
+        page.update(body["pages"][0], updated_at="2027-02-10T13:00:00.000Z")
+        return {"pages": [page]}, "ok"
+    return request, log, pages
+
+
+def master_file(tmp_path, text=MASTER):
+    f = tmp_path / "master-list.md"
+    f.write_text(text)
+    return f
+
+
+def test_the_master_list_page_is_replaced_in_ghost_and_only_its_content_changes(tmp_path):
+    _, _, settings = prepare(tmp_path)
+    request, log, pages = fake_pages()
+    page = lambda: engine.update_master_page(settings, master_file(tmp_path), URL, request, keychain(), CLOCK)
+    assert page() == f"updated {URL}"
+    card = json.loads(pages["legislation"]["lexical"])["root"]["children"][0]["markdown"]
+    assert card.startswith("As of Wed Feb 10") and "Land of Action master list" not in card       # the page keeps its own title
+    assert pages["legislation"]["title"] == "Legislation" and pages["legislation"]["status"] == "published"
+    assert [m for m, _, _ in log] == ["GET", "PUT"] and log[0][1] == "pages/slug/legislation/?formats=lexical"
+    # The same text again changes nothing.
+    assert page() == "unchanged" and [m for m, _, _ in log] == ["GET", "PUT", "GET"]
+
+
+def test_a_missing_page_is_reported_and_never_created(tmp_path):
+    _, _, settings = prepare(tmp_path)
+    request, log, pages = fake_pages(pages={})
+    state = engine.update_master_page(settings, master_file(tmp_path), URL, request, keychain(), CLOCK)
+    assert state.startswith(f"failed: Ghost has no page at {URL} (slug 'legislation'); make it there first")
+    assert [m for m, _, _ in log] == ["GET"]
+
+
+def test_a_draft_page_is_updated_but_said_not_to_be_on_the_site(tmp_path):
+    _, _, settings = prepare(tmp_path)
+    request, log, pages = fake_pages()
+    pages["legislation"]["status"] = "draft"
+    assert engine.update_master_page(settings, master_file(tmp_path), URL, request, keychain(), CLOCK).endswith(
+        "(the page is draft in Ghost, so it is not on the site yet)")
+
+
+def test_a_wrong_answer_or_failure_changes_nothing(tmp_path):
+    _, _, settings = prepare(tmp_path)
+    odd = lambda method, url, token, version, body=None: ({"pages": [{"id": "x", "slug": "home"}]}, "ok") if method == "GET" else pytest.fail()
+    assert engine.update_master_page(settings, master_file(tmp_path), URL, odd, keychain(), CLOCK) == \
+        "failed: Ghost did not answer with the master list page; nothing was changed"
+    request, log, pages = fake_pages(fail={"PUT": "failed: HTTP 409: Saving failed! Someone else is editing this page."})
+    assert engine.update_master_page(settings, master_file(tmp_path), URL, request, keychain(), CLOCK).startswith("failed: HTTP 409")
+    assert engine.update_master_page(settings, master_file(tmp_path), URL, pytest.fail, keychain(None), CLOCK) == "failed: no Admin API key"
+
+
+def test_the_page_update_can_be_switched_off(tmp_path):
+    _, _, settings = prepare(tmp_path, master_page=False)
+    assert engine.update_master_page(settings, master_file(tmp_path), URL, pytest.fail, keychain(), CLOCK) == \
+        "not updated: master_page is false in ghost.json"
+
+
+def test_the_page_slug_comes_from_its_address():
+    assert ghost.page_slug("https://www.landofaction.org/legislation/") == "legislation"
+    assert ghost.page_slug("https://www.landofaction.org/take-action/bills") == "bills"
+
+
+@pytest.mark.parametrize("page_line, says", [("master list page: updated https://x/legislation/", "has been updated"),
+                                             ("master list page: unchanged", "already matched"),
+                                             ("master list page: failed: HTTP 503", "could not be updated in Ghost (see below): forward it")])
+def test_the_editors_email_says_what_happened_to_the_master_list_page(tmp_path, page_line, says):
+    bulletin = tmp_path / "bulletin-2027-02-10-0600.md"
+    bulletin.write_text(BULLETIN)
+    notes = f"this bulletin: sent to 212 subscribers (the day's newsletter)\n{page_line}"
+    text = mail.message({"to": ["e@x.org"], "from": "t@x.org"}, bulletin, [], {}, dt.datetime(2027, 2, 10, 6, 5, tzinfo=MT), notes)
+    text = text.get_body(("plain",)).get_content()
+    assert says in text and ("forward" in text) == ("forward" in says)

@@ -3,7 +3,8 @@
 Two people share the work:
 
 - **Claude operator**: runs the tracker on its Mac, with Claude Code, and keeps it healthy.
-- **Website operator**: puts the master list page on landofaction.org (Ghost). Bulletins go out as Ghost newsletters, not posts.
+- **Website operator**: creates the master list page once and looks after the site. The tracker replaces the page's content after
+  each update, and bulletins go out as Ghost newsletters, not posts.
 
 Key dates for 2027:
 
@@ -18,8 +19,8 @@ Key dates for 2027:
 Nothing is posted on the website automatically. Each morning, and at midday when something changed, the bulletin goes into Ghost as
 an email-only newsletter. With `mode` `draft` in `ghost.json` the editor approves it by publishing the draft in Ghost; with `send`
 the tracker sends it and the editor corrects in Ghost if needed (README, "Ghost newsletter"). After each scheduled update the tracker
-also emails the bulletin, the master list page and the editors' to-do list to the editor, and to no one else. The editor forwards
-the master list page to the website operator.
+replaces the content of the master list page on the site, and emails the bulletin, the master list page and the editors' to-do list
+to the editor, and to no one else.
 
 ## Before the session
 
@@ -74,12 +75,11 @@ After opening day (January 19-20):
 
 ### Website operator
 
-- [ ] Create the master list page on landofaction.org at the agreed address.
-- [ ] Decide how a bulletin goes up: a new post per bulletin, or one post kept updated.
-- [ ] Practise once with `sample/2026-replay/bulletin-2026-02-06.md`. Open it in a text editor. Use the first line, without the `#`,
-      as the post's title. Copy everything below it into a Ghost Markdown card, and preview at desktop and phone width. Check that the
-      table near the top shows as a table. Do not publish the sample: its positions
-      are invented.
+- [ ] Create the master list page on landofaction.org at the agreed address, with any title, and publish it. Its address goes in
+      `master_list_url` in `data/site.json`. The tracker replaces its content after each update: hand edits there do not last.
+- [ ] Practise once with `sample/2026-replay/bulletin-2026-02-06.md`: paste everything below its first line into a Ghost Markdown
+      card and preview at desktop and phone width. Check that the table near the top shows as a table. Do not publish the sample:
+      its positions are invented.
 - [ ] Agree with the editor how the master list page reaches you: she forwards the tracker's email.
 
 ## During the session
@@ -105,22 +105,18 @@ After opening day (January 19-20):
 
 ### Editor, each newsletter
 
-- [ ] Read the tracker's email. Its subject says what happened: `To approve in Ghost`, `Sent to subscribers` or `Draft for review`.
+- [ ] Read the tracker's email. Its subject says what happened: `To approve in Ghost`, `Sent to subscribers`, `No newsletter`
+      (nothing to do but forward the master list page) or `Newsletter problem` (check Ghost).
 - [ ] Draft mode: open the draft from the link, check the heading's date and count and one hearing against the Legislature's
       schedule, then choose Publish, then **Email only**. "Publish and email" would also put it on the website. Morning and midday
       newsletters catch sign-up cutoffs (8:00 AM and 12:30 PM for 1-hour committees): approve them promptly.
 - [ ] Send mode: if something is wrong, correct the post in Ghost (that fixes the "View in browser" copy), and for anything that
       matters send a short correction from Ghost, as Email only, to the same newsletter.
-- [ ] Forward the master list page to the website operator.
-
-### Website operator, each master list page
-
-- [ ] Replace the master list page with the new `master-list.md`: everything below its first line into a Ghost Markdown card,
-      preview at desktop and phone width, then publish.
+- [ ] The master list page updates itself. Only if the email says it could not be updated, forward it to the website operator,
+      who pastes everything below its first line into the page's Markdown card.
 
 ## Late session and after (March 17 to April 9)
 
 - [ ] Claude operator: keep the updates running until April 9. Bills on the governor's desk still need calls.
-- [ ] Website operator: keep updating the master list page while bills await the governor.
-- [ ] After April 9 (both): switch off the schedule, which also stops the emails (`launchctl unload ~/Library/LaunchAgents/nmleg.plist`), post a final master list
+- [ ] After April 9 (both): switch off the schedule, which also stops the emails (`launchctl unload ~/Library/LaunchAgents/nmleg.plist`), check the final master list
       page, back up `var/nmleg.sqlite`, and note in `docs/HANDOFF.md` what to change before 2028.

@@ -21,7 +21,8 @@ DONE = ("published", "sent", "scheduled")             # Ghost post states after 
 
 def settings(path):
     """ghost.json, kept on this computer only: {"site": "https://example.ghost.io", "newsletter": "action-items",
-    "segment": "all", "mode": "draft", "version": "v6.0"}. segment, mode and version are optional. Raises ValueError."""
+    "segment": "all", "mode": "draft", "version": "v6.0", "master_page": true}. All but site and newsletter are optional.
+    master_page false stops the master list page being updated in Ghost. Raises ValueError."""
     if not path.exists():
         raise ValueError(f"no Ghost settings at {path}; see README.md, 'Ghost newsletter'")
     try:
@@ -37,7 +38,7 @@ def settings(path):
     if mode not in MODES:
         raise ValueError(f"{path.name}: \"mode\" must be \"send\" or \"draft\", not {mode!r}")
     return {"site": site, "newsletter": s["newsletter"], "segment": s.get("segment", "all"), "mode": mode,
-            "version": s.get("version", "v6.0")}
+            "version": s.get("version", "v6.0"), "master_page": s.get("master_page", True) is not False}
 
 
 def key(site, run=subprocess.run):
@@ -88,6 +89,22 @@ def release(conf, post, when=None):
     if when:
         change["published_at"] = when.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
     return f"posts/{post['id']}/?{query}", {"posts": [change]}
+
+
+def page_slug(url):
+    """The master list page's slug, from its address in site.json: https://www.landofaction.org/legislation/ -> legislation"""
+    return urllib.parse.urlparse(url).path.strip("/").split("/")[-1]
+
+
+def page_change(page, markdown):
+    """The request body that replaces an existing page's content with the master list page, or None when it already says the
+    same. Only the content changes: the page's title, address, status and other settings stay as they are in Ghost."""
+    body = split(markdown)[1]
+    new = lexical(body)
+    old = json.loads(page.get("lexical") or "{}").get("root", {}).get("children", [])
+    if [c.get("markdown") for c in old if c.get("type") == "markdown"] == [json.loads(new)["root"]["children"][0]["markdown"]]:
+        return None
+    return {"pages": [{"lexical": new, "updated_at": page["updated_at"]}]}
 
 
 def editor_link(conf, post_id):

@@ -82,6 +82,11 @@ def update(db, now, args, path):
         bad, state = daily(db, now, written)
         failed |= bad
         notes.append(f"this bulletin: {state}")
+        if written:
+            page = engine.update_master_page(engine.ghost_settings(), written.parent / "master-list.md", ref["site"]["master_list_url"])
+            print(f"{'ghost page':<12} {page}")
+            failed |= int(page.startswith("failed"))
+            notes.append(f"master list page: {page}")
     if args.mail:
         failed |= send(db, now, written, "\n".join(notes) or None)
     return failed
