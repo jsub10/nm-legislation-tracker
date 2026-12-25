@@ -112,6 +112,9 @@ def outcome(post, now=None):
         return f"scheduled for {post.get('published_at')}"
     if post.get("status") not in ("sent", "published"):
         return f"failed: Ghost left the newsletter as {post.get('status') or 'unknown'}"
+    if email.get("email_count") == 0:           # seen December 25: a mistyped segment "sent" to nobody, and Ghost called it done
+        return (f"failed: nobody received it: no subscriber of the newsletter matches the segment "
+                f"{email.get('recipient_filter') or 'all'!r}")
     if email.get("status") == "submitted":
         return "sent" + (f" to {email['email_count']} subscribers" if email.get("email_count") else "")
     return f"not confirmed: Ghost accepted the newsletter, but its email is still {email.get('status') or 'not reported'}"

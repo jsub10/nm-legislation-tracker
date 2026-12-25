@@ -391,3 +391,19 @@ def test_the_editors_email_lists_the_check_and_this_bulletin(tmp_path):
     text = mail.message(conf, bulletin, [], {}, dt.datetime(2027, 2, 10, 11, 35, tzinfo=MT), notes).get_body(("plain",)).get_content()
     assert "Ghost newsletter:\nbulletin-2027-02-10-0600.md: failed" in text and "this bulletin: draft ready" in text
     assert "Nothing has been posted" in text                  # this bulletin is only a draft
+
+
+def test_a_send_that_reaches_nobody_has_failed(tmp_path):
+    """Seen December 25: with a mistyped label in "segment", Ghost submitted the email to 0 members and called it done."""
+    db, bulletin, settings = prepare(tmp_path, segment="label:tracker-tset")
+    request, log, posts = fake_ghost(email={"status": "submitted", "email_count": 0, "recipient_filter": "label:tracker-tset"})
+    state = run(db, bulletin, settings, request)
+    assert state.startswith("failed: nobody received it: no subscriber of the newsletter matches the segment 'label:tracker-tset'")
+    assert posts["p1"]["query"]["email_segment"] == ["label:tracker-tset"]
+
+
+def test_a_label_segment_reaches_ghost_unchanged(tmp_path):
+    db, bulletin, settings = prepare(tmp_path, segment="label:tracker-test")
+    request, log, posts = fake_ghost(email={"status": "submitted", "email_count": 1})
+    assert run(db, bulletin, settings, request) == "sent to 1 subscribers"
+    assert posts["p1"]["query"] == {"newsletter": ["action-alerts"], "email_segment": ["label:tracker-test"]}

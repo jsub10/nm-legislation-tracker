@@ -61,6 +61,10 @@ Suggested order: 1 first, because it decides whether bulletins arrive in time to
 - **Deleted posts could be sent twice.** The same test showed that a bulletin whose post was deleted in Ghost was made and sent again.
   After a real send that would reach every subscriber twice. Fixed: a new post is made only if the old one never went past a draft;
   otherwise only `--resend` sends it again.
+- **Label filter, live test.** With `"segment": "label:tracker-test"` and one of two subscribers labelled, Ghost counted 1 recipient,
+  not 2. With a mistyped label it counted 0, called the email done, and the tracker said "sent". Fixed: a send that reaches nobody
+  counts as failed. Plan for a real send on Land of Action's site: draft and Ghost's "Send test email" first; then a hidden test
+  newsletter plus the label, so only the labelled member gets it; then delete the test newsletter.
 - **Not testable on a local Ghost:** a send that succeeds, since it has no email service. That needs Land of Action's Ghost(Pro), or a
   Mailgun test account on the local Ghost.
 - **Set aside for now:** who approves each newsletter and when. Assumed for now: the Mac always has the current `master-list.csv`.

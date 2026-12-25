@@ -140,7 +140,8 @@ with it.
 Ghost answers a send at once and sends the email a moment later, so after a send the tracker asks Ghost again for up to 30 seconds.
 `sent` means Ghost handed the email to its email service. `failed` gives Ghost's reason; the post is then marked sent in Ghost
 though nobody got it, so the tracker will not send it again by itself: fix the cause and use Retry on the post in Ghost. `not
-confirmed` means Ghost had not finished; check the post in Ghost. When a scheduled send fails, Ghost leaves the post marked
+confirmed` means Ghost had not finished; check the post in Ghost. A send that reached nobody, for example because of a mistyped
+`segment`, counts as failed: Ghost itself calls it done. When a scheduled send fails, Ghost leaves the post marked
 scheduled with no error (seen on December 25, 2026), so a newsletter still scheduled 5 minutes after its time counts as failed.
 `python3 -m nmleg ghost --check` asks Ghost about every newsletter still scheduled or not confirmed, and every `update` does the same
 first, so a missed 6:00 AM newsletter shows in the next update's log and in the editor's email. Each failure is reported once.
@@ -162,6 +163,10 @@ Set it up once, on a test site first:
 2. Put the key in the Keychain, never in a file. The account is the site's address, exactly as in `ghost.json`:
 
        security add-generic-password -s new-mexico-legislative-tracker-ghost -a https://SITE.ghost.io -w
+
+For a real send on Land of Action's site before the session, use a separate test newsletter that new members do not join and that
+Portal does not show, and also a label: give your own member record the label `tracker-test` and set `"segment":
+"label:tracker-test"`. Only labelled members of that newsletter get it (checked on Ghost 6.85: 1 recipient instead of 2).
 
 3. Copy `ops/ghost.example.json` to `ghost.json` and fill in the site (the API URL shown with the key; for Land of Action
    `https://land-of-action.ghost.io`, since `www.landofaction.org` redirects API calls there), the newsletter's slug (Settings, Newsletters) and who receives
