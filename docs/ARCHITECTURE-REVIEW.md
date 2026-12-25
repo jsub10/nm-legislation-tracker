@@ -42,6 +42,12 @@ Suggested order: 1 first, because it decides whether bulletins arrive in time to
   own server, a recipient filter (`email_segment`). Content only as Lexical or HTML, so the bulletin goes in one Markdown card.
 - **Built and tested offline:** `nmleg ghost`, with a `draft` mode (finish and send in Ghost) and a `send` mode, switchable for one
   run, and a guard against sending a bulletin twice. See "Ghost newsletter" in `README.md`.
+- **Land of Action's Ghost, from its public pages:** Ghost 6.84 on Ghost(Pro) (`land-of-action.ghost.io`; `www.landofaction.org`
+  redirects API calls there), theme Thred. Two newsletters: "Land of Action" (`default-newsletter`) and "Action items - NM Legislative
+  Session 2027" (`action-items-nm-legislative-session-2027`, made December 23, 2026, new members subscribed on sign-up). Tiers: free,
+  and paid at $5 a month. Newsletters use Ghost's own email layout and that newsletter's design settings, not the theme.
+- **Fixed:** the tracker no longer follows redirects and checks that Ghost answered with the new draft. A redirected request could
+  have come back as a list of old posts, and send mode would have emailed one of them to every subscriber.
 - **Set aside for now:** who approves each newsletter and when. Assumed for now: the Mac always has the current `master-list.csv`.
 
 Next: on a test Ghost site, read back a draft made in Ghost's editor with a Markdown card to confirm the Lexical form, then the live

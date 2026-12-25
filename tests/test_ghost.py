@@ -25,7 +25,7 @@ def fake_ghost(fail=None, email=None, status_after=None):
     def request(method, url, token, version, body=None):
         count[method] = count.get(method, 0) + 1
         log.append((method, url, body))
-        assert url.startswith(f"{SITE}/ghost/api/admin/posts/") and version == "v5.0" and token.count(".") == 2
+        assert url.startswith(f"{SITE}/ghost/api/admin/posts/") and version == "v6.0" and token.count(".") == 2
         if (method, count[method]) in (fail or {}):
             return None, fail[(method, count[method])]
         path, _, query = url.removeprefix(f"{SITE}/ghost/api/admin/").partition("?")
@@ -212,7 +212,7 @@ def test_bad_settings_are_reported_and_nothing_is_sent(tmp_path, conf, reason):
 def test_settings_fill_in_defaults_and_drop_the_trailing_slash():
     path = types.SimpleNamespace(exists=lambda: True, name="ghost.json",
                                  read_text=lambda _: json.dumps({"site": SITE + "/", "newsletter": "action-alerts"}))
-    assert ghost.settings(path) == {"site": SITE, "newsletter": "action-alerts", "segment": "all", "mode": "draft", "version": "v5.0"}
+    assert ghost.settings(path) == {"site": SITE, "newsletter": "action-alerts", "segment": "all", "mode": "draft", "version": "v6.0"}
 
 
 def test_the_key_comes_from_the_keychain_entry_for_the_site():
@@ -234,3 +234,33 @@ def test_the_editors_email_says_when_the_newsletter_has_gone(tmp_path):
     drafted = text("draft ready in Ghost; finish and send it there: https://x/ghost/#/editor/post/p1")
     assert "Nothing has been posted" in drafted and "editor/post/p1" in drafted
     assert "Ghost newsletter" not in text(None)
+
+
+def test_an_answer_that_is_not_the_new_draft_stops_everything(tmp_path):
+    """A redirected POST once came back as a list of old posts; publishing the first would email an old post to everyone."""
+    db, bulletin, settings = prepare(tmp_path)
+    log = []
+    def request(method, url, token, version, body=None):
+        log.append(method)
+        return {"posts": [{"id": "old", "title": "Last spring's post", "status": "published", "updated_at": "x"}]}, "ok"
+    assert run(db, bulletin, settings, request) == "failed: Ghost did not answer with the new draft; nothing was sent"
+    assert log == ["POST"] and store.load(db, "ghost", {}) == {}
+
+
+def test_a_redirect_is_reported_not_followed(tmp_path):
+    import http.server, threading
+    from nmleg import fetch
+    seen = []
+    class Moved(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            seen.append(self.command)
+            self.send_response(302); self.send_header("Location", "https://example.ghost.io/ghost/api/admin/posts/"); self.end_headers()
+        do_GET = do_POST
+        def log_message(self, *a): pass
+    server = http.server.HTTPServer(("127.0.0.1", 0), Moved)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        got, state = fetch.ghost("POST", f"http://127.0.0.1:{server.server_port}/ghost/api/admin/posts/", "t", "v6.0", {"posts": [{}]})
+    finally:
+        server.shutdown()
+    assert got is None and "https://example.ghost.io/ghost/api/admin/posts/" in state and seen == ["POST"]

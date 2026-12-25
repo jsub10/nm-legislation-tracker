@@ -100,14 +100,22 @@ def send_mail(msg, host, port, user, password, timeout=60):
         return None, f"failed: {e}"
 
 
+class _Stay(urllib.request.HTTPRedirectHandler):
+    """Never follow a redirect: urllib would turn a POST into a GET, and a list of old posts would pass for the new draft."""
+    def redirect_request(self, *a):
+        return None
+
+
 def ghost(method, url, token, version, body=None, timeout=60):
     """One Ghost Admin API request. -> (the answer as a dict, or None, status). Ghost's own reason is kept on failure."""
     head = {**AGENT, "Authorization": f"Ghost {token}", "Accept-Version": version, "Content-Type": "application/json"}
     data = json.dumps(body).encode() if body is not None else None
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, data, head, method=method), timeout=timeout) as r:
+        with urllib.request.build_opener(_Stay).open(urllib.request.Request(url, data, head, method=method), timeout=timeout) as r:
             return json.loads(r.read() or b"{}"), "ok"
     except urllib.error.HTTPError as e:
+        if 300 <= e.code < 400:
+            return None, f"failed: Ghost answers at another address, {e.headers.get('Location', 'not given')}; put that site in ghost.json"
         try:
             err = json.loads(e.read())["errors"][0]
             reason = " ".join(str(err.get(k)) for k in ("message", "context") if err.get(k))

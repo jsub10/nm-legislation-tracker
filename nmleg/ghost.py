@@ -20,8 +20,8 @@ DONE = ("published", "sent", "scheduled")             # Ghost post states after 
 
 
 def settings(path):
-    """ghost.json, kept on this computer only: {"site": "https://example.ghost.io", "newsletter": "action-alerts",
-    "segment": "all", "mode": "draft", "version": "v5.0"}. segment, mode and version are optional. Raises ValueError."""
+    """ghost.json, kept on this computer only: {"site": "https://example.ghost.io", "newsletter": "action-items",
+    "segment": "all", "mode": "draft", "version": "v6.0"}. segment, mode and version are optional. Raises ValueError."""
     if not path.exists():
         raise ValueError(f"no Ghost settings at {path}; see README.md, 'Ghost newsletter'")
     try:
@@ -35,7 +35,7 @@ def settings(path):
     if mode not in MODES:
         raise ValueError(f"{path.name}: \"mode\" must be \"send\" or \"draft\", not {mode!r}")
     return {"site": site, "newsletter": s["newsletter"], "segment": s.get("segment", "all"), "mode": mode,
-            "version": s.get("version", "v5.0")}
+            "version": s.get("version", "v6.0")}
 
 
 def key(site, run=subprocess.run):

@@ -215,10 +215,13 @@ def send_newsletter(db, bulletin, settings_path, mode=None, when=None, request=f
         if post and post["status"] in ghost.DONE:
             return f"not sent: this bulletin's newsletter is already {post['status']} in Ghost, {ghost.editor_link(conf, post['id'])}"
     if not post:
-        got, state = call("POST", "posts/", ghost.draft(bulletin.read_text("utf8")))
+        made = ghost.draft(bulletin.read_text("utf8"))
+        got, state = call("POST", "posts/", made)
         if not got:
             return state
-        post, fresh = got["posts"][0], True
+        post, fresh = (got.get("posts") or [{}])[0], True
+        if post.get("status") != "draft" or post.get("title") != made["posts"][0]["title"]:
+            return "failed: Ghost did not answer with the new draft; nothing was sent"
         record(post, "draft")
     link = ghost.editor_link(conf, post["id"])
     if mode == "draft":

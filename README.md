@@ -146,7 +146,8 @@ Set it up once, on a test site first:
 
        security add-generic-password -s new-mexico-legislative-tracker-ghost -a https://SITE.ghost.io -w
 
-3. Copy `ops/ghost.example.json` to `ghost.json` and fill in the site, the newsletter's slug (Settings, Newsletters) and who receives
+3. Copy `ops/ghost.example.json` to `ghost.json` and fill in the site (the API URL shown with the key; for Land of Action
+   `https://land-of-action.ghost.io`, since `www.landofaction.org` redirects API calls there), the newsletter's slug (Settings, Newsletters) and who receives
    it (`segment`). `ghost.json` stays out of git. Leave `mode` at `draft` until a test send has been checked.
 
 Not yet confirmed on a real Ghost site: that Ghost accepts the Markdown card in this form, and how it looks in the email.
