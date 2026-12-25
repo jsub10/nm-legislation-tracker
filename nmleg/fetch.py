@@ -1,5 +1,6 @@
 """All network access, email included. Every function returns (result or None, status), so one failure never hides."""
 import datetime as dt
+import json
 import pathlib
 import re
 import smtplib
@@ -97,3 +98,21 @@ def send_mail(msg, host, port, user, password, timeout=60):
         return None, "failed: the mail server refused the account or app password"
     except (smtplib.SMTPException, OSError) as e:
         return None, f"failed: {e}"
+
+
+def ghost(method, url, token, version, body=None, timeout=60):
+    """One Ghost Admin API request. -> (the answer as a dict, or None, status). Ghost's own reason is kept on failure."""
+    head = {**AGENT, "Authorization": f"Ghost {token}", "Accept-Version": version, "Content-Type": "application/json"}
+    data = json.dumps(body).encode() if body is not None else None
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, data, head, method=method), timeout=timeout) as r:
+            return json.loads(r.read() or b"{}"), "ok"
+    except urllib.error.HTTPError as e:
+        try:
+            err = json.loads(e.read())["errors"][0]
+            reason = " ".join(str(err.get(k)) for k in ("message", "context") if err.get(k))
+        except (ValueError, KeyError, IndexError, TypeError):
+            reason = e.reason
+        return None, f"failed: HTTP {e.code}{': ' + reason if reason else ''}"
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        return None, f"failed: {getattr(e, 'reason', e)}"

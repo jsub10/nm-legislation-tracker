@@ -30,6 +30,23 @@ Suggested order: 1 first, because it decides whether bulletins arrive in time to
 6. **Inside the code.** Modules have clear jobs (`status.py` decisions, `bulletin.py` wording, `fetch.py` network). No known problem;
    worth a proper review.
 
+## Decided and found, December 25
+
+- **Bulletins go out as Ghost newsletters, email only.** They are not published on the site. They go to Land of Action's subscribers.
+- **When the Legislature posts schedules.** From the creation times of the 51 schedule PDFs of 2026 (`pdftest/`): 24 by 6 PM the day
+  before, 11 between 6 and 7 PM, 13 between 7 and 11 PM (latest 10:59 PM), and 3 revised on the morning of the hearing (8:37 to 9:32
+  AM). Late posting grew in the last week. One copy per day was kept, so other revisions may have been missed; 2026 was a 30-day session.
+- **Leaning: one newsletter a day, early morning, with a second about 11:30 AM only if something a reader must act on changed.** The
+  morning is the first time the whole day is known, and it is before the 8:00 AM sign-up cutoffs. Not yet decided.
+- **Ghost's Admin API can do it.** Email-only posts (`email_only` with `?newsletter=`), scheduled sends that Ghost carries out on its
+  own server, a recipient filter (`email_segment`). Content only as Lexical or HTML, so the bulletin goes in one Markdown card.
+- **Built and tested offline:** `nmleg ghost`, with a `draft` mode (finish and send in Ghost) and a `send` mode, switchable for one
+  run, and a guard against sending a bulletin twice. See "Ghost newsletter" in `README.md`.
+- **Set aside for now:** who approves each newsletter and when. Assumed for now: the Mac always has the current `master-list.csv`.
+
+Next: on a test Ghost site, read back a draft made in Ghost's editor with a Markdown card to confirm the Lexical form, then the live
+tests (draft, Ghost's test email, an email-only send to yourself, a scheduled send, failures, a second send refused).
+
 ## Still open from December 24
 
 - Confirm the latest test email (compact bulletin, no table links) reads well, and have the website operator do the checklist's

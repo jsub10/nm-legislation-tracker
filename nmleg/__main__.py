@@ -1,9 +1,9 @@
-"""python -m nmleg update | bulletin | news | mail | doctor"""
+"""python -m nmleg update | bulletin | news | mail | ghost | doctor"""
 import argparse
 import datetime as dt
 import pathlib
 
-from . import committees, engine, leginfo, mail, masterlist, news, store
+from . import committees, engine, ghost, leginfo, mail, masterlist, news, store
 from .times import MT, next_run, session, show
 
 
@@ -16,10 +16,17 @@ def parser():
     u.add_argument("--accdb", help="read a saved bill database instead of downloading")
     u.add_argument("--schedules", nargs="*", help="read saved schedule files (.pdf or .txt, named hSched... or sSched...)")
     u.add_argument("--mail", action="store_true", help="email the new bulletin to the editor (settings in mail.json)")
+    u.add_argument("--ghost", action="store_true", help="put the new bulletin into Ghost as a newsletter (settings in ghost.json)")
     b = s.add_parser("bulletin", help="write the bulletin and master list page from the last update")
     w = s.add_parser("news", help="check the three news outlets now and list what mentions your bills")
     w.add_argument("--since", type=dt.date.fromisoformat, help="also read the outlets' archives from this date, e.g. 2027-01-19")
     s.add_parser("mail", help="email the newest bulletin to the editor now")
+    g = s.add_parser("ghost", help="put the newest bulletin into Ghost as an email-only newsletter, as ghost.json's mode says")
+    g.add_argument("--bulletin", type=pathlib.Path, help="this bulletin file instead of the newest one")
+    how = g.add_mutually_exclusive_group()
+    how.add_argument("--draft", action="store_true", help="this time, only make a draft to finish and send in Ghost")
+    how.add_argument("--send", action="store_true", help="this time, send it")
+    g.add_argument("--schedule", metavar="HH:MM", help="send at this Mountain time instead of now, e.g. 06:00 (the next one to come)")
     for x in (b, w):
         x.add_argument("--list", type=pathlib.Path, help="the master list CSV (default: master-list.csv in the project folder)")
     s.add_parser("doctor", help="check every live source")
@@ -39,6 +46,9 @@ def main():
         return update(db, now, args, path)
     elif args.cmd == "mail":
         return send(db, now, mail.latest(args.home / "out"))
+    elif args.cmd == "ghost":
+        return newsletter(db, now, args.bulletin or mail.latest(args.home / "out"),
+                          "draft" if args.draft else "send" if args.send or args.schedule else None, args.schedule)
     elif args.cmd == "news":
         check_news(db, now, path, args.since)
         show_news(db, now, path)
@@ -62,13 +72,31 @@ def update(db, now, args, path):
         written = publish(db, ref, now, args.home, path)
     live = sum(i["position"]["stage"] != "done" for i in items)
     print(f"{live} live bills, {len(hearings)} hearings, {len(events)} changes. Next update {show(next_run(now))}.")
+    state, failed = None, 0
+    if args.ghost:
+        failed, state = newsletter(db, now, written, None, None, report=True)
     if args.mail:
-        return send(db, now, written)
+        failed |= send(db, now, written, state)
+    return failed
 
 
-def send(db, now, bulletin):
+def newsletter(db, now, bulletin, mode, clock, report=False):
+    """Put a bulletin into Ghost and say how it went. -> exit status (1 when it did not go as asked), and the status with report"""
+    try:
+        when = ghost.at(clock, now) if clock else None
+    except ValueError:
+        raise SystemExit(f"--schedule takes a time such as 06:00, not {clock!r}")
+    state = (engine.send_newsletter(db, bulletin, engine.ghost_settings(), mode, when) if bulletin
+             else "not sent: there is no bulletin to send")
+    print(f"{'ghost':<12} {state}")
+    failed = 0 if state.startswith(("sent", "scheduled", "draft")) else 1
+    return (failed, state) if report else failed
+
+
+def send(db, now, bulletin, newsletter=None):
     """Email a bulletin to the editor and say how it went. -> exit status: 1 when nothing was sent"""
-    state = engine.send_draft(db, now, bulletin, engine.mail_settings()) if bulletin else "not sent: there is no bulletin to send"
+    state = (engine.send_draft(db, now, bulletin, engine.mail_settings(), newsletter=newsletter) if bulletin
+             else "not sent: there is no bulletin to send")
     print(f"{'mail':<12} {state}")
     return 0 if state.startswith("sent") else 1
 

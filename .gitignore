@@ -4,10 +4,11 @@ __pycache__/
 .pytest_cache/
 # Downloads, tracker state and output. Rebuilt by `nmleg update`.
 var/
-# Keys, such as a future Ghost Admin API key
+# Keys. The Ghost Admin API key lives in the Keychain, never in a file.
 .env
 *.key
-# The editors' list, the email settings and the client's specification stay on this computer.
+# The editors' list, the email and Ghost settings and the client's specification stay on this computer.
 master-list.csv
 mail.json
+ghost.json
 Heidi's guidance.md

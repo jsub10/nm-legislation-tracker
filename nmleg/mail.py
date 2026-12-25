@@ -57,7 +57,7 @@ def written(bulletin):
         return bulletin.name
 
 
-def message(conf, bulletin, sources, outlets, now):
+def message(conf, bulletin, sources, outlets, now, newsletter=None):
     """The draft for the editor: the bulletin, the master list page and the to-do list attached, and in the text
     anything that went wrong, so a failed download never passes for a quiet day."""
     folder = bulletin.parent
@@ -66,11 +66,16 @@ def message(conf, bulletin, sources, outlets, now):
     unread = [f"- {o}: {s}" for o, s in outlets.items() if s != "read"]
     warnings = [f"- {s['name']}: {w}" for s in sources for w in s.get("warnings", [])]
     todo = re.sub(r"\A# .*\n+", "", files[2].read_text("utf8")).strip() if files[2].exists() else ""
-    parts = ["This draft is for you to review. Nothing has been posted.",
+    gone = (newsletter or "").startswith(("sent", "scheduled"))
+    parts = ["This bulletin has gone to subscribers as a Ghost newsletter, or is scheduled to." if gone else
+             "This draft is for you to review. Nothing has been posted.",
+             "If anything in it is wrong, reply with corrections." if gone else
              "If it is right, forward the bulletin and the master list page to the website operator. If not, reply with corrections.",
              f"Written {written(bulletin)}; sent {now:%B %-d, %Y at %-I:%M %p}. Times are Mountain."]
     parts += ["Could not be read this time. Hearings and news from these may be missing or out of date:\n" + "\n".join(failed + unread)
               if failed or unread else "Every source was read."]
+    if newsletter:
+        parts.append(f"Ghost newsletter: {newsletter}")
     if warnings:
         parts.append("Schedules the tracker was unsure how to read; the operator will check them:\n" + "\n".join(warnings))
     parts.append("For the editors:\n" + (todo or "Nothing outstanding."))

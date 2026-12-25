@@ -1,0 +1,8 @@
+{
+ "_about": "Copy to ghost.json in the project folder and fill in. site: the Ghost address. newsletter: the newsletter's slug (Settings, Newsletters). segment: who receives it, all by default; status:free or status:-free for free or paid members only. mode: draft (the tracker makes a draft; someone finishes and sends it in Ghost) or send (the tracker sends it). The Admin API key goes in the Keychain, never here. ghost.json stays out of git.",
+ "site": "https://example.ghost.io",
+ "newsletter": "action-alerts",
+ "segment": "all",
+ "mode": "draft",
+ "version": "v5.0"
+}

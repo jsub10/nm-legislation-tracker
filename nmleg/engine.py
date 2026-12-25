@@ -6,7 +6,7 @@ import json
 import pathlib
 import time
 
-from . import bulletin, committees, fetch, leginfo, mail, masterlist, news, schedule, status, store
+from . import bulletin, committees, fetch, ghost, leginfo, mail, masterlist, news, schedule, status, store
 from .times import MT
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -34,6 +34,10 @@ def master_list():
 
 def mail_settings():
     return ROOT / "mail.json"
+
+
+def ghost_settings():
+    return ROOT / "ghost.json"
 
 
 def refresh_committees(now, cache, get=fetch.text, pause=0.5):
@@ -167,7 +171,7 @@ def publish(db, ref, now, folder, entries, problems=()):
     return heading, paths, todo
 
 
-def send_draft(db, now, bulletin, settings_path, send=fetch.send_mail, secret=mail.password):
+def send_draft(db, now, bulletin, settings_path, send=fetch.send_mail, secret=mail.password, newsletter=None):
     """Email one bulletin, with the master list page and the to-do list, to the editor in mail.json. Never to the
     website operator: the editor approves and forwards. -> status, such as "sent to editor@example.org" or "failed: ..."."""
     try:
@@ -177,6 +181,52 @@ def send_draft(db, now, bulletin, settings_path, send=fetch.send_mail, secret=ma
     word, state = secret(conf["from"])
     if word is None:
         return state
-    msg = mail.message(conf, bulletin, store.last_sources(db), store.load(db, "news_status", {}), now)
+    msg = mail.message(conf, bulletin, store.last_sources(db), store.load(db, "news_status", {}), now, newsletter)
     ok, state = send(msg, conf["host"], conf["port"], conf["from"], word)
     return f"sent to {', '.join(conf['to'])}" if ok else state
+
+
+def send_newsletter(db, bulletin, settings_path, mode=None, when=None, request=fetch.ghost, secret=ghost.key,
+                    clock=lambda: dt.datetime.now(dt.timezone.utc)):
+    """Put one bulletin into Ghost as an email-only newsletter. mode "draft" stops at a draft for someone to finish and send
+    in Ghost; mode "send" sends it now, or schedules it for `when`. mode None uses ghost.json.
+    A bulletin is sent at most once: the post made for it is remembered, and Ghost is asked about it before any send.
+    -> status, such as "sent to 212 subscribers", "draft ready in Ghost: <link>" or "failed: ...". clock is the real time,
+    for the signed token, even when --at pretends otherwise."""
+    try:
+        conf = ghost.settings(settings_path)
+    except ValueError as e:
+        return f"failed: {e}"
+    mode = mode or conf["mode"]
+    admin, state = secret(conf["site"])
+    if admin is None:
+        return state
+    api = f"{conf['site']}/ghost/api/admin/"
+    call = lambda method, path, body=None: request(method, api + path, ghost.token(admin, clock()), conf["version"], body)
+    done = store.load(db, "ghost", {})
+    record = lambda post, state: store.put(db, "ghost", {**done, bulletin.name: {"id": post["id"], "state": state, "at": clock().isoformat()}})
+    post, fresh = None, False
+    if bulletin.name in done:
+        got, state = call("GET", f"posts/{done[bulletin.name]['id']}/")
+        if got:
+            post = got["posts"][0]
+        elif not state.startswith("failed: HTTP 404"):          # deleted in Ghost: start again; anything else: stop
+            return f"failed: cannot check the newsletter already made for this bulletin ({state}); nothing was sent"
+        if post and post["status"] in ghost.DONE:
+            return f"not sent: this bulletin's newsletter is already {post['status']} in Ghost, {ghost.editor_link(conf, post['id'])}"
+    if not post:
+        got, state = call("POST", "posts/", ghost.draft(bulletin.read_text("utf8")))
+        if not got:
+            return state
+        post, fresh = got["posts"][0], True
+        record(post, "draft")
+    link = ghost.editor_link(conf, post["id"])
+    if mode == "draft":
+        return f"draft {'ready' if fresh else 'already'} in Ghost; finish and send it there: {link}"
+    path, body = ghost.release(conf, post, when)
+    got, state = call("PUT", path, body)
+    if not got:
+        return f"{state}; the draft stays in Ghost: {link}"
+    result = ghost.outcome(got["posts"][0])
+    record(got["posts"][0], result)
+    return result if not result.startswith("failed") else f"{result}; see {link}"

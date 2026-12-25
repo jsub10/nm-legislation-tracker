@@ -35,16 +35,17 @@ Needs `mdbtools` and `poppler` (Homebrew) and, for tests, `pytest`.
 - Show a bill's progress as a named path with the current stage marked. Never "Step 1 of 5".
 - "In the news" always has a line for the Santa Fe New Mexican, Source New Mexico and the Albuquerque Journal.
 - No tracking by where people live. An earlier district digest was removed on December 24, 2026; git history has it.
-- **Do not start the Ghost draft-post step until the user says so.**
 
 ## Rules that protect trust
 
 - Facts come from the Legislature. Positions, reasons and talking points come only from `master-list.csv`. Never write or infer them,
   except in `sample/`, where they are labelled as assumptions.
 - `master-list.csv` belongs to the editors. Do not overwrite it. It is kept out of git on purpose; do not add it back.
-- Nothing is posted or published automatically. The one thing sent is the draft email to the editor after each scheduled update
-  (`update --mail`, decided December 24, 2026). It goes to the editor only, never to the website operator: the editor approves and
-  forwards. `mail.json` holds the addresses and stays out of git; the password stays in the Keychain.
+- Nothing is posted on the website automatically. The draft email goes to the editor after each scheduled update (`update --mail`,
+  decided December 24, 2026), to the editor only. `mail.json` holds the addresses and stays out of git; the password stays in the Keychain.
+- Ghost newsletter (`nmleg ghost`, started December 25, 2026, being tested): email-only, never on the site. `mode` in `ghost.json`
+  is `draft` (someone finishes and sends it in Ghost) or `send`. A bulletin must never be sent twice: ask Ghost before any send. Who
+  approves, and when it is sent, are not yet decided. The Admin API key stays in the Keychain; `ghost.json` stays out of git.
 - A failed download is reported. It must never look like "no hearing", "cancelled" or "no news".
 - Respect the outlets' rules in `docs/DATA-SOURCES.md`. For the Albuquerque Journal, read only its sitemaps: no search, no story pages.
 - Do not copy code from akkana/billtracker or openstates-scrapers. Both are GPL and were consulted only for file formats.
@@ -53,7 +54,7 @@ Needs `mdbtools` and `poppler` (Homebrew) and, for tests, `pytest`.
 
 - Modular and functional: plain functions and dicts, no classes (the one exception is the HTML parser in `news.py`).
 - Standard library only at run time. Ask before adding a dependency.
-- Keep network access in `fetch.py`, email included, and pass fetchers and senders in as arguments so tests stay offline.
+- Keep network access in `fetch.py`, email and Ghost included, and pass fetchers and senders in as arguments so tests stay offline.
 - Decisions go in `status.py` (pure), wording in `bulletin.py`, wiring in `engine.py`. `__main__.py` only parses and prints.
 - Reader-facing text: plain English, short sentences, no jargon.
 - Output is Markdown (decided December 24, 2026). Text from the Legislature or the master list goes through `bulletin.E`, and link

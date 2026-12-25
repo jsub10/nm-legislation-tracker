@@ -1,0 +1,109 @@
+"""The bulletin as a Ghost newsletter, sent by email only and never shown on the site. Building it is pure; the requests
+are made in fetch.py.
+
+Two modes, set in ghost.json and overridden for one run on the command line:
+- send: the tracker creates the newsletter and sends it, now or at a set time.
+- draft: the tracker only creates a draft in Ghost. Someone finishes it in Ghost's editor and sends it from there.
+Either way a bulletin is sent at most once: what was done with each is kept in the store, and Ghost is asked before any send."""
+import base64
+import datetime as dt
+import hashlib
+import hmac
+import json
+import re
+import subprocess
+import urllib.parse
+
+SERVICE = "new-mexico-legislative-tracker-ghost"     # the Keychain entry that holds the Admin API key; account: the site address
+MODES = ("send", "draft")
+DONE = ("published", "sent", "scheduled")             # Ghost post states after which the newsletter has gone or will go
+
+
+def settings(path):
+    """ghost.json, kept on this computer only: {"site": "https://example.ghost.io", "newsletter": "action-alerts",
+    "segment": "all", "mode": "draft", "version": "v5.0"}. segment, mode and version are optional. Raises ValueError."""
+    if not path.exists():
+        raise ValueError(f"no Ghost settings at {path}; see README.md, 'Ghost newsletter'")
+    try:
+        s = {k: v for k, v in json.loads(path.read_text("utf8")).items() if not k.startswith("_")}
+    except json.JSONDecodeError as e:
+        raise ValueError(f"{path.name} is not valid JSON: {e}")
+    site = str(s.get("site") or "").strip().rstrip("/")
+    if not site.startswith("https://") or not s.get("newsletter"):
+        raise ValueError(f"{path.name} needs \"site\" (the Ghost address, starting https://) and \"newsletter\" (its slug)")
+    mode = s.get("mode", "draft")
+    if mode not in MODES:
+        raise ValueError(f"{path.name}: \"mode\" must be \"send\" or \"draft\", not {mode!r}")
+    return {"site": site, "newsletter": s["newsletter"], "segment": s.get("segment", "all"), "mode": mode,
+            "version": s.get("version", "v5.0")}
+
+
+def key(site, run=subprocess.run):
+    """The Admin API key ("id:secret") from the macOS Keychain. -> (key or None, status)"""
+    try:
+        r = run(["security", "find-generic-password", "-s", SERVICE, "-a", site, "-w"], capture_output=True, text=True)
+    except OSError as e:
+        return None, f"failed: cannot read the Keychain ({e})"
+    word = r.stdout.strip() if not r.returncode else ""
+    if not re.fullmatch(r"[0-9a-f]+:[0-9a-f]+", word):
+        return None, f"failed: no Admin API key in Keychain entry '{SERVICE}' for {site}; see README.md, 'Ghost newsletter'"
+    return word, "read"
+
+
+def token(admin_key, now):
+    """The short-lived signed token Ghost asks for with each request (HS256, five minutes)."""
+    kid, secret = admin_key.split(":")
+    b64 = lambda b: base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+    part = lambda d: b64(json.dumps(d, separators=(",", ":")).encode())
+    iat = int(now.timestamp())
+    signing = f"{part({'alg': 'HS256', 'kid': kid, 'typ': 'JWT'})}.{part({'iat': iat, 'exp': iat + 300, 'aud': '/admin/'})}"
+    return f"{signing}.{b64(hmac.new(bytes.fromhex(secret), signing.encode(), hashlib.sha256).digest())}"
+
+
+def split(markdown):
+    """A bulletin -> (title, body). The heading becomes the email's subject, so it leaves the body."""
+    m = re.match(r"# (.+)\n+", markdown)
+    return (m.group(1).strip(), markdown[m.end():]) if m else ("", markdown)
+
+
+def lexical(body):
+    """The body as Ghost's editor stores it: one Markdown card, the same card the bulletin was checked in."""
+    card = {"type": "markdown", "version": 1, "markdown": body.strip() + "\n"}
+    return json.dumps({"root": {"children": [card], "direction": None, "format": "", "indent": 0, "type": "root", "version": 1}})
+
+
+def draft(markdown):
+    """The request body that creates the newsletter as a draft."""
+    title, body = split(markdown)
+    return {"posts": [{"title": title or "Bills that need action", "lexical": lexical(body), "status": "draft"}]}
+
+
+def release(conf, post, when=None):
+    """The request that sends a draft by email only: now, or at `when`. -> (path with query, body)"""
+    query = urllib.parse.urlencode({"newsletter": conf["newsletter"], "email_segment": conf["segment"]})
+    change = {"updated_at": post["updated_at"], "email_only": True, "status": "scheduled" if when else "published"}
+    if when:
+        change["published_at"] = when.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    return f"posts/{post['id']}/?{query}", {"posts": [change]}
+
+
+def editor_link(conf, post_id):
+    return f"{conf['site']}/ghost/#/editor/post/{post_id}"
+
+
+def outcome(post):
+    """What Ghost says happened to a newsletter it was asked to send. -> status starting "failed" if it did not go."""
+    email = post.get("email") or {}
+    if email.get("status") == "failed":
+        return f"failed: Ghost could not send the email ({email.get('error') or 'no reason given'})"
+    if post.get("status") == "scheduled":
+        return f"scheduled for {post.get('published_at')}"
+    if post.get("status") in ("sent", "published"):
+        return "sent" + (f" to {email['email_count']} subscribers" if email.get("email_count") else "")
+    return f"failed: Ghost left the newsletter as {post.get('status') or 'unknown'}"
+
+
+def at(clock, now):
+    """'06:00' -> the next 6:00 AM Mountain after now: today if it is still ahead, else tomorrow. Raises ValueError."""
+    when = dt.datetime.combine(now.date(), dt.time.fromisoformat(clock), now.tzinfo)
+    return when if when > now else when + dt.timedelta(days=1)

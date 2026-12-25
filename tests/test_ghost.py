@@ -1,0 +1,236 @@
+"""The bulletin as an email-only Ghost newsletter. No Ghost site and no Keychain: a fake Ghost is passed in."""
+import base64
+import datetime as dt
+import hashlib
+import hmac
+import json
+import types
+import urllib.parse
+
+import pytest
+
+from nmleg import engine, ghost, mail, store
+from nmleg.times import MT
+
+KEY = "6489f1a2b3c4d5e6f7a8b9c0:" + "ab" * 32
+SITE = "https://example.ghost.io"
+CLOCK = lambda: dt.datetime(2027, 2, 10, 5, 0, tzinfo=dt.timezone.utc)
+BULLETIN = "# February 10, 2027. Two Bills Need Action\n\nAs of Wed Feb 10, 6:00 AM.\n\n| Bill | Act by |\n|---|---|\n| HB 1 \\*x\\* | 8:00 AM |\n"
+
+
+def fake_ghost(fail=None, email=None, status_after=None):
+    """A Ghost that keeps its posts in memory. fail: {(method, n-th call of that method): status}. -> (request function, log)"""
+    posts, log, count = {}, [], {}
+
+    def request(method, url, token, version, body=None):
+        count[method] = count.get(method, 0) + 1
+        log.append((method, url, body))
+        assert url.startswith(f"{SITE}/ghost/api/admin/posts/") and version == "v5.0" and token.count(".") == 2
+        if (method, count[method]) in (fail or {}):
+            return None, fail[(method, count[method])]
+        path, _, query = url.removeprefix(f"{SITE}/ghost/api/admin/").partition("?")
+        if method == "POST":
+            p = {**body["posts"][0], "id": f"p{len(posts) + 1}", "updated_at": "2027-02-10T05:00:00.000Z"}
+            posts[p["id"]] = p
+            return {"posts": [p]}, "ok"
+        pid = path.split("/")[1]
+        if pid not in posts:
+            return None, "failed: HTTP 404: Post not found."
+        if method == "PUT":
+            change = body["posts"][0]
+            assert change["updated_at"] == posts[pid]["updated_at"]
+            sent = "sent" if change["email_only"] and change["status"] == "published" else change["status"]
+            posts[pid].update(change, status=status_after or sent, query=urllib.parse.parse_qs(query), email=email)
+        return {"posts": [posts[pid]]}, "ok"
+
+    return request, log, posts
+
+
+def prepare(tmp_path, mode="send", **conf):
+    db = store.connect(tmp_path / "s.sqlite")
+    bulletin = tmp_path / "bulletin-2027-02-10-0600.md"
+    bulletin.write_text(BULLETIN)
+    settings = tmp_path / "ghost.json"
+    settings.write_text(json.dumps({"_about": "x", "site": SITE + "/", "newsletter": "action-alerts", "mode": mode, **conf}))
+    return db, bulletin, settings
+
+
+def keychain(word=KEY):
+    return lambda site: (word, "read") if word else (None, "failed: no Admin API key")
+
+
+def run(db, bulletin, settings, request, mode=None, when=None, secret=keychain()):
+    return engine.send_newsletter(db, bulletin, settings, mode, when, request=request, secret=secret, clock=CLOCK)
+
+
+def test_the_token_is_signed_with_the_secret_and_lasts_five_minutes():
+    t = ghost.token(KEY, CLOCK())
+    head, body, sig = t.split(".")
+    unpad = lambda s: json.loads(base64.urlsafe_b64decode(s + "=" * (-len(s) % 4)))
+    assert unpad(head) == {"alg": "HS256", "kid": "6489f1a2b3c4d5e6f7a8b9c0", "typ": "JWT"}
+    iat = int(CLOCK().timestamp())
+    assert unpad(body) == {"iat": iat, "exp": iat + 300, "aud": "/admin/"}
+    good = hmac.new(bytes.fromhex("ab" * 32), f"{head}.{body}".encode(), hashlib.sha256).digest()
+    assert base64.urlsafe_b64decode(sig + "=" * (-len(sig) % 4)) == good
+
+
+def test_the_heading_becomes_the_title_and_the_rest_one_markdown_card_unchanged():
+    post = ghost.draft(BULLETIN)["posts"][0]
+    assert post["title"] == "February 10, 2027. Two Bills Need Action" and post["status"] == "draft"
+    root = json.loads(post["lexical"])["root"]
+    assert root["type"] == "root" and len(root["children"]) == 1
+    card = root["children"][0]
+    assert card["type"] == "markdown"
+    # Escapes and table pipes pass through untouched: the card renders exactly what was checked in the Markdown preview.
+    assert card["markdown"] == BULLETIN.split("\n\n", 1)[1]
+
+
+def test_sending_makes_a_draft_then_releases_it_by_email_only(tmp_path):
+    db, bulletin, settings = prepare(tmp_path, segment="status:free")
+    request, log, posts = fake_ghost(email={"status": "submitted", "email_count": 212})
+    assert run(db, bulletin, settings, request) == "sent to 212 subscribers"
+    assert [m for m, _, _ in log] == ["POST", "PUT"]
+    p = posts["p1"]
+    assert p["email_only"] is True and p["status"] == "sent"
+    assert p["query"] == {"newsletter": ["action-alerts"], "email_segment": ["status:free"]}
+    assert store.load(db, "ghost", {})[bulletin.name]["state"] == "sent to 212 subscribers"
+
+
+def test_a_scheduled_send_carries_the_time_in_utc(tmp_path):
+    db, bulletin, settings = prepare(tmp_path)
+    request, log, posts = fake_ghost()
+    when = ghost.at("06:00", dt.datetime(2027, 2, 9, 23, 0, tzinfo=MT))
+    assert when == dt.datetime(2027, 2, 10, 6, 0, tzinfo=MT)
+    assert run(db, bulletin, settings, request, when=when) == "scheduled for 2027-02-10T13:00:00.000Z"
+    assert posts["p1"]["status"] == "scheduled" and posts["p1"]["email_only"] is True
+
+
+def test_the_schedule_time_is_today_if_still_ahead_else_tomorrow():
+    assert ghost.at("06:00", dt.datetime(2027, 2, 10, 5, 59, tzinfo=MT)) == dt.datetime(2027, 2, 10, 6, 0, tzinfo=MT)
+    assert ghost.at("06:00", dt.datetime(2027, 2, 10, 6, 0, tzinfo=MT)) == dt.datetime(2027, 2, 11, 6, 0, tzinfo=MT)
+    with pytest.raises(ValueError):
+        ghost.at("six", dt.datetime(2027, 2, 10, tzinfo=MT))
+
+
+def test_draft_mode_stops_at_a_draft_and_gives_the_editor_link(tmp_path):
+    db, bulletin, settings = prepare(tmp_path, mode="draft")
+    request, log, posts = fake_ghost()
+    assert run(db, bulletin, settings, request) == f"draft ready in Ghost; finish and send it there: {SITE}/ghost/#/editor/post/p1"
+    assert [m for m, _, _ in log] == ["POST"] and posts["p1"]["status"] == "draft"
+    # Asked again, it finds the same draft instead of making a second one.
+    assert run(db, bulletin, settings, request).startswith("draft already in Ghost")
+    assert len(posts) == 1
+
+
+def test_the_command_line_toggles_the_mode_for_one_run(tmp_path):
+    db, bulletin, settings = prepare(tmp_path, mode="send")
+    request, log, posts = fake_ghost()
+    assert run(db, bulletin, settings, request, mode="draft").startswith("draft ready")
+    # Later the same draft is sent, not a copy of it.
+    assert run(db, bulletin, settings, request, mode="send") == "sent"
+    assert len(posts) == 1 and [m for m, _, _ in log] == ["POST", "GET", "PUT"]
+
+
+def test_a_bulletin_is_never_sent_twice(tmp_path):
+    db, bulletin, settings = prepare(tmp_path)
+    request, log, posts = fake_ghost()
+    assert run(db, bulletin, settings, request) == "sent"
+    again = run(db, bulletin, settings, request)
+    assert again.startswith("not sent: this bulletin's newsletter is already sent")
+    assert [m for m, _, _ in log] == ["POST", "PUT", "GET"]
+
+
+def test_a_draft_sent_by_hand_in_ghost_is_not_sent_again(tmp_path):
+    db, bulletin, settings = prepare(tmp_path, mode="draft")
+    request, log, posts = fake_ghost()
+    run(db, bulletin, settings, request)
+    posts["p1"]["status"] = "sent"                       # the editor sent it from Ghost's editor
+    assert run(db, bulletin, settings, request, mode="send").startswith("not sent: this bulletin's newsletter is already sent")
+
+
+def test_a_send_whose_answer_was_lost_is_checked_before_trying_again(tmp_path):
+    db, bulletin, settings = prepare(tmp_path)
+    request, log, posts = fake_ghost(fail={("PUT", 1): "failed: timed out"})
+    first = run(db, bulletin, settings, request)
+    assert first.startswith("failed: timed out; the draft stays in Ghost")
+    posts["p1"]["status"] = "sent"                       # it went after all
+    assert run(db, bulletin, settings, request).startswith("not sent")
+    assert len(posts) == 1
+
+
+def test_a_refused_send_leaves_the_draft_and_a_retry_uses_it(tmp_path):
+    db, bulletin, settings = prepare(tmp_path)
+    request, log, posts = fake_ghost(fail={("PUT", 1): "failed: HTTP 422: Newsletter not found"})
+    assert "Newsletter not found" in run(db, bulletin, settings, request)
+    assert run(db, bulletin, settings, request) == "sent" and len(posts) == 1
+
+
+def test_a_post_deleted_in_ghost_is_made_again(tmp_path):
+    db, bulletin, settings = prepare(tmp_path, mode="draft")
+    request, log, posts = fake_ghost()
+    run(db, bulletin, settings, request)
+    posts.clear()
+    assert run(db, bulletin, settings, request).startswith("draft ready")
+
+
+def test_when_ghost_cannot_be_asked_nothing_is_sent(tmp_path):
+    db, bulletin, settings = prepare(tmp_path, mode="draft")
+    request, log, posts = fake_ghost(fail={("GET", 1): "failed: HTTP 503"})
+    run(db, bulletin, settings, request)
+    state = run(db, bulletin, settings, request, mode="send")
+    assert state.startswith("failed: cannot check") and "nothing was sent" in state
+    assert [m for m, _, _ in log] == ["POST", "GET"]
+
+
+@pytest.mark.parametrize("email, status, said", [({"status": "failed", "error": "Email service is unavailable"}, None,
+                                                  "failed: Ghost could not send the email (Email service is unavailable)"),
+                                                 (None, "draft", "failed: Ghost left the newsletter as draft")])
+def test_a_send_ghost_did_not_carry_out_is_reported(tmp_path, email, status, said):
+    db, bulletin, settings = prepare(tmp_path)
+    request, log, posts = fake_ghost(email=email, status_after=status)
+    assert run(db, bulletin, settings, request).startswith(said)
+
+
+def test_a_refused_key_or_unknown_site_is_reported(tmp_path):
+    db, bulletin, settings = prepare(tmp_path)
+    request, log, posts = fake_ghost(fail={("POST", 1): "failed: HTTP 401: Unknown Admin API Key"})
+    assert run(db, bulletin, settings, request) == "failed: HTTP 401: Unknown Admin API Key"
+    assert store.load(db, "ghost", {}) == {}
+    assert run(db, bulletin, settings, pytest.fail, secret=keychain(None)) == "failed: no Admin API key"
+
+
+@pytest.mark.parametrize("conf, reason", [(None, "no Ghost settings"), ({"site": "http://x.org", "newsletter": "n"}, "https://"),
+                                          ({"site": SITE}, "\"newsletter\""),
+                                          ({"site": SITE, "newsletter": "n", "mode": "auto"}, "\"mode\" must be")])
+def test_bad_settings_are_reported_and_nothing_is_sent(tmp_path, conf, reason):
+    db, bulletin, settings = prepare(tmp_path)
+    settings.unlink() if conf is None else settings.write_text(json.dumps(conf))
+    state = run(db, bulletin, settings, pytest.fail)
+    assert state.startswith("failed") and reason in state
+
+
+def test_settings_fill_in_defaults_and_drop_the_trailing_slash():
+    path = types.SimpleNamespace(exists=lambda: True, name="ghost.json",
+                                 read_text=lambda _: json.dumps({"site": SITE + "/", "newsletter": "action-alerts"}))
+    assert ghost.settings(path) == {"site": SITE, "newsletter": "action-alerts", "segment": "all", "mode": "draft", "version": "v5.0"}
+
+
+def test_the_key_comes_from_the_keychain_entry_for_the_site():
+    calls = []
+    found = lambda cmd, **k: (calls.append(cmd), types.SimpleNamespace(returncode=0, stdout=KEY + "\n"))[1]
+    assert ghost.key(SITE, found) == (KEY, "read")
+    assert calls[0] == ["security", "find-generic-password", "-s", "new-mexico-legislative-tracker-ghost", "-a", SITE, "-w"]
+    for out in ("", "not-a-key"):
+        assert ghost.key(SITE, lambda cmd, **k: types.SimpleNamespace(returncode=0, stdout=out))[0] is None
+
+
+def test_the_editors_email_says_when_the_newsletter_has_gone(tmp_path):
+    bulletin = tmp_path / "bulletin-2027-02-10-0600.md"
+    bulletin.write_text(BULLETIN)
+    conf = {"to": ["editor@example.org"], "from": "t@example.com"}
+    now = dt.datetime(2027, 2, 10, 6, 5, tzinfo=MT)
+    text = lambda s: mail.message(conf, bulletin, [], {}, now, s).get_body(("plain",)).get_content()
+    assert "has gone to subscribers" in text("sent to 212 subscribers") and "Ghost newsletter: sent to 212" in text("sent to 212 subscribers")
+    drafted = text("draft ready in Ghost; finish and send it there: https://x/ghost/#/editor/post/p1")
+    assert "Nothing has been posted" in drafted and "editor/post/p1" in drafted
+    assert "Ghost newsletter" not in text(None)

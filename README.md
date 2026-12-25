@@ -118,12 +118,46 @@ Set it up once on the tracker's Mac:
 If the email cannot be sent, the update still writes its files, and the log says why on a line starting `mail`. A missing email at
 an update time means something went wrong: the operator checks `var/update.log`.
 
+## Ghost newsletter
+
+Being built and tested; not yet used for real. `python3 -m nmleg ghost` puts a bulletin into Ghost as an email-only newsletter: it goes
+to the newsletter's subscribers and never appears on the site. The heading becomes the subject; the rest goes in one Markdown card,
+the same card the bulletin is checked in. Two modes, set by `mode` in `ghost.json`:
+
+- `draft`: the tracker makes a draft and prints the link to it in Ghost's editor. Someone finishes it there and sends it from Ghost
+  (Publish, Email only). Use this whenever a bulletin needs more work than the tracker can do.
+- `send`: the tracker sends it, now or at a set time (`--schedule 06:00`). Ghost keeps a scheduled newsletter and sends it on time,
+  whether or not the Mac is awake.
+
+`--draft` or `--send` switches the mode for one run without editing `ghost.json`. A bulletin is sent at most once: the tracker
+remembers the post it made for each bulletin, asks Ghost about it before any send, and refuses if it is already sent or scheduled,
+including when someone sent the draft by hand. A failed send leaves the draft in Ghost; running the command again retries with it.
+
+    python3 -m nmleg ghost                                # the newest bulletin, as ghost.json's mode says
+    python3 -m nmleg ghost --draft                        # this time, only a draft
+    python3 -m nmleg ghost --send --schedule 06:00        # this time, send at the next 6:00 AM
+    python3 -m nmleg ghost --bulletin sample/2026-replay/bulletin-2026-02-06.md --draft      # a chosen file, for testing
+    python3 -m nmleg update --ghost --mail                # an update, then Ghost, then the editor's email, which says what Ghost did
+
+Set it up once, on a test site first:
+
+1. In Ghost, Settings, Integrations, add a Custom Integration. Copy its Admin API key.
+2. Put the key in the Keychain, never in a file. The account is the site's address, exactly as in `ghost.json`:
+
+       security add-generic-password -s new-mexico-legislative-tracker-ghost -a https://SITE.ghost.io -w
+
+3. Copy `ops/ghost.example.json` to `ghost.json` and fill in the site, the newsletter's slug (Settings, Newsletters) and who receives
+   it (`segment`). `ghost.json` stays out of git. Leave `mode` at `draft` until a test send has been checked.
+
+Not yet confirmed on a real Ghost site: that Ghost accepts the Markdown card in this form, and how it looks in the email.
+
 ## Commands
 
     python3 -m nmleg update                          # download, compare with the last run, check the news, write the output
     python3 -m nmleg update --mail                   # the same, then email the new bulletin to the editor (what the schedule runs)
     python3 -m nmleg bulletin                        # rewrite the output from the last update, e.g. after editing the list
     python3 -m nmleg mail                            # email the newest bulletin to the editor now
+    python3 -m nmleg ghost                           # put the newest bulletin into Ghost as a newsletter (see "Ghost newsletter")
     python3 -m nmleg news                            # check the three news outlets and list what mentions each bill
     python3 -m nmleg news --since 2027-01-19         # also read the outlets' archives from a date
     python3 -m nmleg doctor                          # read every live source once and report what works
@@ -196,6 +230,7 @@ email first. It is not switched on yet.
 
     master-list.csv          the editors' list of bills (input; not in git)
     mail.json                the editor's address and the sending account (not in git; see "Email to the editor")
+    ghost.json               the Ghost site and newsletter (not in git; see "Ghost newsletter")
     data/                    legislators and site settings (input; see above)
     nmleg/                   the tracker
     tests/                   automated tests, with saved schedules and committee pages in tests/fixtures/
@@ -204,6 +239,7 @@ email first. It is not switched on yet.
     sample/                  an example master list, and five example bulletins with master list pages from 2026
     ops/nmleg.plist          the Mac schedule for three updates a day, each emailed to the editor
     ops/mail.example.json    a template for mail.json
+    ops/ghost.example.json   a template for ghost.json
     checklist.md             what to do before and during the 2027 session, for each operator
     docs/HANDOFF.md          status, decisions and why, next steps, known gaps
     docs/DATA-SOURCES.md     official file formats, codes and traps
@@ -219,7 +255,7 @@ Each module uses only those above it in this list:
 | Module | What it does |
 |---|---|
 | `times.py` | Mountain time, hearing times as the Legislature writes them, the update schedule, the session calendar |
-| `fetch.py` | all network access, including sending email; every download reports its status, so a failure never hides |
+| `fetch.py` | all network access, including sending email and Ghost requests; every download reports its status, so a failure never hides |
 | `position.py` | where a bill is and who decides next; the only reader of the Legislature's location codes |
 | `leginfo.py` | the official bill database |
 | `committees.py` | the committee pages: name, room, start time, Zoom link, chair and members |
@@ -230,6 +266,7 @@ Each module uses only those above it in this list:
 | `bulletin.py` | the bulletin and master list page, as Markdown for a Ghost Markdown card |
 | `store.py` | saves and loads `var/nmleg.sqlite` |
 | `mail.py` | the draft email to the editor: settings, the Keychain password, the message and its attachments |
+| `ghost.py` | the bulletin as a Ghost newsletter: settings, the Keychain key, the signed token, the requests; pure |
 | `engine.py` | one update, start to finish: connects the modules above to the network and the store |
 | `__main__.py` | the command line |
 
@@ -258,6 +295,7 @@ The tests need no network. They run against saved schedules and pages shaped lik
 | `tests/test_bulletin.py` | reading the master list, each bill's entry at every stage, the whole bulletin and master list page, writing the output, stalled bills |
 | `tests/test_news.py` | finding bill numbers in text, reading each outlet, archives after a gap, refused pages, keeping editors in charge |
 | `tests/test_mail.py` | the draft email to the editor: recipients, attachments, failed sources named, missing settings or password reported |
+| `tests/test_ghost.py` | the Ghost newsletter: token, Markdown card, send, schedule, draft mode and the toggle, never sending twice, every failure reported |
 | `tests/common.py` | shared test data: a bill, a hearing, the saved schedules and one update |
 | `tests/fixtures/` | nine 2026 schedules as text, and three committee pages (House Judiciary, House Rules, Senate Judiciary) |
 
