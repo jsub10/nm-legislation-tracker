@@ -1,4 +1,4 @@
-# Handoff, December 22, 2026
+# Handoff, December 25, 2026
 
 Built in one day in a Claude chat, then moved to Claude Code. The user is building this for Land of Action; Heidi is the contact
 there and wrote the guidance.
@@ -11,11 +11,17 @@ Working and tested:
 - Stalled bills in the bulletin
 - Five example bulletins with matching master lists, in `sample/2026-replay/`
 - Emailing each new bulletin to the editor (`update --mail`), tested offline only
+- The Ghost newsletter (`nmleg ghost`, `update --ghost`), built December 25 and tested on a Ghost 6.85 running on this Mac: the
+  Markdown card, draft and send modes, email-only sends, scheduled sends and `ghost --check`, the guards against sending twice,
+  the label filter, one newsletter each morning plus a second at midday only if something changed
+- The master list page replaced in Ghost after each update, tested on the same local Ghost
 
 Not done yet:
 - `master-list.csv` has only its header row. Land of Action has not supplied bills.
 - The tracker has never run during a live session. 2026 was replayed from saved files.
-- The three-times-a-day schedule (`ops/nmleg.plist`) is not switched on.
+- The three-times-a-day schedule (`ops/nmleg.plist`, now `update --ghost --mail`) is not switched on.
+- No newsletter has been delivered: a local Ghost has no email service. A real send needs Land of Action's Ghost(Pro).
+- `master_list_url` in `data/site.json` is still a placeholder, and `ghost.json` on this Mac points at the local test Ghost.
 - The email to the editor has not been sent for real. It needs `mail.json`, a sending account and its Keychain entry (README,
   "Email to the editor"), and the editor's address from Land of Action.
 
@@ -30,16 +36,19 @@ Not done yet:
 
    Compare with the 2026 "database only" table below, not the one with schedules. Pick the number of days by which most hearings that
    will come have come, while a waiting bill still has a fair chance. Settle it with the user, then edit `data/site.json`.
-2. **Ghost newsletter: finish the live tests.** `nmleg ghost` is built (December 25) and tested on a Ghost running on the Mac: the
-   Markdown card matches what Ghost's editor saves, and draft mode works. Still to test: an email-only send, a scheduled send,
-   failures, a second send refused, then the real look on Land of Action's site with a draft and Ghost's "Send test email". See
-   `docs/ARCHITECTURE-REVIEW.md`.
-3. **Before January 19, 2027** (prefiling January 4-15, session January 19 to March 20):
+2. **Ghost: test on Land of Action's site.** Everything a local Ghost can test has passed (see `docs/ARCHITECTURE-REVIEW.md`,
+   "Decided and found, December 25"). Next, with Land of Action's agreement and an Admin account: point `ghost.json` at
+   `https://land-of-action.ghost.io` with the key in the Keychain; make a draft and use Ghost's "Send test email"; then one real send
+   to a hidden test newsletter with `"segment": "label:tracker-test"`; then update a test page with the master list; then delete
+   the test newsletter. Also get from them: draft or send mode, the editor, and the master list page's address.
+3. **Continue the architecture review** (`docs/ARCHITECTURE-REVIEW.md`). Points 1 and 5 are settled; 2, 3, 4 and 6 remain.
+4. **Before January 19, 2027** (prefiling January 4-15, session January 19 to March 20):
    - committee members come from the Legislature's pages: run `doctor` once 2027 assignments are posted
    - new House members and phone numbers, `data/legislators.json` (README lists the districts missing on December 22)
    - which committees make speakers sign up ahead, `signup_hours` in `data/site.json`
    - confirm the Speaker and President pro tempore after the opening-day votes, `leaders` in `data/site.json`
    - set up the email to the editor and send one by hand (`python3 -m nmleg mail`)
+   - set up `ghost.json` for Land of Action's site and test as in step 2
    - run `doctor` when prefiled bills appear, then switch on the schedule
    - the full list for both operators is in `checklist.md`
 

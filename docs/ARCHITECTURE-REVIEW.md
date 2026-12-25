@@ -17,7 +17,9 @@ Inside the tracker, an update goes from download to stored state, then the decis
 
 ## Points to examine
 
-Suggested order: 1 first, because it decides whether bulletins arrive in time to be useful.
+Where each stands on December 25: **1 and 5 settled** (bulletins go out as Ghost newsletters the tracker makes itself, and the
+master list page updates itself; see "Decided and found"). **2 set aside** (assumed: the Mac always has the current list). **3, 4
+and 6 open.** Suggested next: 4, then 3, as a missed or crashed update now means a missing newsletter for every subscriber.
 
 1. **Time from update to published post.** The 6:00 AM update exists for the 8:00 AM sign-up cutoff. In those two hours the editor
    reads and forwards the email, and the website operator pastes and publishes: two people, three times a day, for 60 days. A
@@ -77,8 +79,12 @@ Suggested order: 1 first, because it decides whether bulletins arrive in time to
   `send` mode nothing is approved first, and the editor corrects in Ghost: editing a sent post updated its "View in browser" copy
   (live test), though emails already delivered cannot change. Assumed: the Mac always has the current `master-list.csv`.
 
-Next: on a test Ghost site, read back a draft made in Ghost's editor with a Markdown card to confirm the Lexical form, then the live
-tests (draft, Ghost's test email, an email-only send to yourself, a scheduled send, failures, a second send refused).
+Next: test on Land of Action's own Ghost (plan in `docs/HANDOFF.md`, step 2), and continue the review with point 4.
+
+Test setup on this Mac: Ghost 6.85 in `~/ghost-test`, at http://localhost:2368 (run `source ~/.nvm/nvm.sh` first, then `ghost
+start` or `ghost stop` there). It has the "Action items - NM Legislative Session 2027" newsletter, two members (one labelled
+`tracker-test`), a published `legislation` page, and the Admin API key in the Keychain for `http://localhost:2368`. `ghost.json`
+points at it. `master-list.csv` is empty, so replays need `sample/example-master-list.csv`; use a temporary `--home`.
 
 ## Still open from December 24
 
