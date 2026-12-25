@@ -69,6 +69,7 @@ Not done yet:
 | The bulletin, master list page and editors' list are Markdown files, not HTML (December 24, 2026) | The user asked for it. Markdown reads plainly in a text editor and pastes into a Ghost Markdown card. Lost from the HTML: colours on the bill's path (now ✓, bold ▶ for the current step, ✗ for a stop). Also lost: the summary table's links to each entry. Anchors inside the headings were tried and failed in Ghost, even in a separate tab, and email programs do not follow links within a message; Ghost's own heading IDs change format between versions. The table is followed by "Scroll down for actions you should take on each bill." |
 | Each field is one paragraph: label in bold, rows on separate lines joined by line breaks, several rows bulleted with • (December 24, 2026) | The user asked for a more compact bulletin. Ghost themes space every paragraph and list item; this halves the blocks per bill. The theme's own line spacing can only be changed in Ghost (Code injection) |
 | The session calendar is computed, not kept in a file | The constitution fixes it: third Tuesday of January, 60 or 30 days, then 20 for the governor |
+| The Ghost newsletter goes out even when no bill needs action (December 25, 2026) | Subscribers hear every day, so a quiet day is not mistaken for a missing newsletter. Skipping was built and dropped the same day |
 
 ## Evidence for the stalled threshold
 

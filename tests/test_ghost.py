@@ -407,3 +407,12 @@ def test_a_label_segment_reaches_ghost_unchanged(tmp_path):
     request, log, posts = fake_ghost(email={"status": "submitted", "email_count": 1})
     assert run(db, bulletin, settings, request) == "sent to 1 subscribers"
     assert posts["p1"]["query"] == {"newsletter": ["action-alerts"], "email_segment": ["label:tracker-test"]}
+
+
+def test_a_day_with_no_bills_needing_action_is_still_sent(tmp_path):
+    """Decided December 25: the daily newsletter goes out even when nothing needs doing."""
+    db, bulletin, settings = prepare(tmp_path)
+    bulletin.write_text("# January 19, 2027. No Bills Need Action\n\nAs of Tue Jan 19, 6:00 AM. Three other active bills need no action today.\n")
+    request, log, posts = fake_ghost()
+    assert run(db, bulletin, settings, request) == "sent"
+    assert posts["p1"]["title"] == "January 19, 2027. No Bills Need Action"
