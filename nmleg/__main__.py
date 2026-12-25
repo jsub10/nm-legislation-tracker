@@ -27,6 +27,8 @@ def parser():
     how.add_argument("--draft", action="store_true", help="this time, only make a draft to finish and send in Ghost")
     how.add_argument("--send", action="store_true", help="this time, send it")
     g.add_argument("--schedule", metavar="HH:MM", help="send at this Mountain time instead of now, e.g. 06:00 (the next one to come)")
+    g.add_argument("--resend", action="store_true", help="send even though this bulletin's earlier newsletter was deleted from Ghost after a send")
+    how.add_argument("--check", action="store_true", help="only ask Ghost what became of newsletters still scheduled or not confirmed")
     for x in (b, w):
         x.add_argument("--list", type=pathlib.Path, help="the master list CSV (default: master-list.csv in the project folder)")
     s.add_parser("doctor", help="check every live source")
@@ -46,9 +48,12 @@ def main():
         return update(db, now, args, path)
     elif args.cmd == "mail":
         return send(db, now, mail.latest(args.home / "out"))
+    elif args.cmd == "ghost" and args.check:
+        return check(db)[0]
     elif args.cmd == "ghost":
         return newsletter(db, now, args.bulletin or mail.latest(args.home / "out"),
-                          "draft" if args.draft else "send" if args.send or args.schedule else None, args.schedule)
+                          "draft" if args.draft else "send" if args.send or args.schedule else None, args.schedule,
+                          resend=args.resend)
     elif args.cmd == "news":
         check_news(db, now, path, args.since)
         show_news(db, now, path)
@@ -72,21 +77,31 @@ def update(db, now, args, path):
         written = publish(db, ref, now, args.home, path)
     live = sum(i["position"]["stage"] != "done" for i in items)
     print(f"{live} live bills, {len(hearings)} hearings, {len(events)} changes. Next update {show(next_run(now))}.")
-    state, failed = None, 0
+    failed, notes = check(db)                   # earlier newsletters first: a missed scheduled send must not go unnoticed
     if args.ghost:
-        failed, state = newsletter(db, now, written, None, None, report=True)
+        bad, state = newsletter(db, now, written, None, None, report=True)
+        failed |= bad
+        notes.append(f"this bulletin: {state}")
     if args.mail:
-        failed |= send(db, now, written, state)
+        failed |= send(db, now, written, "\n".join(notes) or None)
     return failed
 
 
-def newsletter(db, now, bulletin, mode, clock, report=False):
+def check(db):
+    """Ask Ghost about newsletters still scheduled or not confirmed. -> (exit status, one line each for the editor's email)"""
+    found = engine.check_newsletters(db, engine.ghost_settings())
+    for name, state in found:
+        print(f"{'ghost check':<12} {name}: {state}")
+    return int(any(not s.startswith(("sent", "scheduled")) for _, s in found)), [f"{n}: {s}" for n, s in found]
+
+
+def newsletter(db, now, bulletin, mode, clock, report=False, resend=False):
     """Put a bulletin into Ghost and say how it went. -> exit status (1 when it did not go as asked), and the status with report"""
     try:
         when = ghost.at(clock, now) if clock else None
     except ValueError:
         raise SystemExit(f"--schedule takes a time such as 06:00, not {clock!r}")
-    state = (engine.send_newsletter(db, bulletin, engine.ghost_settings(), mode, when) if bulletin
+    state = (engine.send_newsletter(db, bulletin, engine.ghost_settings(), mode, when, resend=resend) if bulletin
              else "not sent: there is no bulletin to send")
     print(f"{'ghost':<12} {state}")
     failed = 0 if state.startswith(("sent", "scheduled", "draft")) else 1

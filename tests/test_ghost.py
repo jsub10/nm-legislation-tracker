@@ -180,6 +180,19 @@ def test_a_refused_send_leaves_the_draft_and_a_retry_uses_it(tmp_path):
     assert run(db, bulletin, settings, request) == "sent" and len(posts) == 1
 
 
+def test_a_sent_newsletter_deleted_from_ghost_is_not_sent_again_without_resend(tmp_path):
+    """Seen December 25: a post deleted in Ghost was made and sent again. After a real send that would reach everyone twice."""
+    db, bulletin, settings = prepare(tmp_path)
+    request, log, posts = fake_ghost()
+    assert run(db, bulletin, settings, request) == "sent"
+    posts.clear()                                        # someone tidied Ghost
+    state = run(db, bulletin, settings, request)
+    assert state.startswith("not sent: this bulletin's newsletter was deleted from Ghost after it was 'sent'") and "--resend" in state
+    assert [m for m, _, _ in log].count("PUT") == 1
+    assert engine.send_newsletter(db, bulletin, settings, None, None, request=request, secret=keychain(), clock=CLOCK,
+                                  wait=lambda s: None, resend=True) == "sent"
+
+
 def test_a_post_deleted_in_ghost_is_made_again(tmp_path):
     db, bulletin, settings = prepare(tmp_path, mode="draft")
     request, log, posts = fake_ghost()
@@ -299,7 +312,7 @@ def test_an_email_that_fails_after_ghost_accepted_it_is_reported_as_failed(tmp_p
     # Asked again, it does not resend to everyone: it says the earlier send failed and where to retry it in Ghost.
     again = run(db, bulletin, settings, request)
     assert again.startswith("not sent again: this bulletin's newsletter is marked sent in Ghost, but Ghost could not send the email")
-    assert "Retry it from the post in Ghost" in again and [m for m, _, _ in log].count("PUT") == 1
+    assert "send it again from the post in Ghost" in again and [m for m, _, _ in log].count("PUT") == 1
 
 
 def test_an_email_still_waiting_after_the_checks_is_not_called_sent(tmp_path):
@@ -319,3 +332,62 @@ def test_a_scheduled_send_is_not_waited_on(tmp_path):
     when = dt.datetime(2027, 2, 10, 6, 0, tzinfo=MT)
     assert run(db, bulletin, settings, request, when=when, waits=waits).startswith("scheduled for")
     assert waits == [] and [m for m, _, _ in log] == ["POST", "PUT"]
+
+
+def test_a_newsletter_still_scheduled_after_its_time_has_failed():
+    """Seen December 25: Ghost's scheduler fired, the send crashed, and the post stayed "scheduled" with no error."""
+    post = {"status": "scheduled", "published_at": "2027-02-10T13:00:00.000Z"}
+    at = lambda h, m: dt.datetime(2027, 2, 10, h, m, tzinfo=dt.timezone.utc)
+    assert ghost.outcome(post, at(12, 0)) == "scheduled for 2027-02-10T13:00:00.000Z"
+    assert ghost.outcome(post, at(13, 4)).startswith("scheduled")             # a few minutes' grace
+    assert ghost.outcome(post, at(13, 6)) == "failed: Ghost did not send the newsletter at its scheduled time, 2027-02-10T13:00:00.000Z"
+    assert ghost.outcome(post).startswith("scheduled")                         # no clock, no judgement
+
+
+def test_the_check_finds_a_missed_scheduled_send_and_remembers_it(tmp_path):
+    db, bulletin, settings = prepare(tmp_path)
+    request, log, posts = fake_ghost(email=None)
+    run(db, bulletin, settings, request, when=dt.datetime(2027, 2, 10, 6, 0, tzinfo=MT))       # 13:00 UTC
+    late = lambda: dt.datetime(2027, 2, 10, 13, 10, tzinfo=dt.timezone.utc)
+    early = lambda: dt.datetime(2027, 2, 10, 12, 0, tzinfo=dt.timezone.utc)
+    assert engine.check_newsletters(db, settings, request, keychain(), early) == [(bulletin.name, "scheduled for 2027-02-10T13:00:00.000Z")]
+    found = engine.check_newsletters(db, settings, request, keychain(), late)
+    assert found[0][1].startswith("failed: Ghost did not send the newsletter at its scheduled time") and "/editor/post/p1" in found[0][1]
+    # Reported once: a failure is settled, so the next check has nothing to ask.
+    assert engine.check_newsletters(db, settings, pytest.fail, keychain(), late) == []
+
+
+def test_the_check_records_a_scheduled_send_that_went(tmp_path):
+    db, bulletin, settings = prepare(tmp_path)
+    request, log, posts = fake_ghost(email=None)
+    run(db, bulletin, settings, request, when=dt.datetime(2027, 2, 10, 6, 0, tzinfo=MT))
+    posts["p1"].update(status="sent", email={"status": "submitted", "email_count": 212})
+    assert engine.check_newsletters(db, settings, request, keychain(), CLOCK) == [(bulletin.name, "sent to 212 subscribers")]
+    assert store.load(db, "ghost", {})[bulletin.name]["state"] == "sent to 212 subscribers"
+
+
+def test_the_check_reports_a_deleted_post_and_an_unreachable_ghost(tmp_path):
+    db, bulletin, settings = prepare(tmp_path)
+    request, log, posts = fake_ghost(email=None)
+    run(db, bulletin, settings, request, when=dt.datetime(2027, 2, 10, 6, 0, tzinfo=MT))
+    down, _, _ = fake_ghost(fail={("GET", 1): "failed: HTTP 503"})
+    assert engine.check_newsletters(db, settings, down, keychain(), CLOCK)[0][1].startswith("cannot check: failed: HTTP 503")
+    assert engine.check_newsletters(db, settings, request, keychain(None), CLOCK) == [(bulletin.name, "cannot check: failed: no Admin API key")]
+    posts.clear()
+    assert engine.check_newsletters(db, settings, request, keychain(), CLOCK)[0][1].startswith(
+        "gone: the newsletter's post was deleted from Ghost while 'scheduled for")
+
+
+def test_with_nothing_waiting_the_check_needs_no_settings_and_no_network(tmp_path):
+    db = store.connect(tmp_path / "s.sqlite")
+    assert engine.check_newsletters(db, tmp_path / "missing.json", pytest.fail, pytest.fail) == []
+
+
+def test_the_editors_email_lists_the_check_and_this_bulletin(tmp_path):
+    bulletin = tmp_path / "bulletin-2027-02-10-1130.md"
+    bulletin.write_text(BULLETIN)
+    conf = {"to": ["editor@example.org"], "from": "t@example.com"}
+    notes = "bulletin-2027-02-10-0600.md: failed: Ghost did not send the newsletter at its scheduled time; see x\nthis bulletin: draft ready in Ghost: y"
+    text = mail.message(conf, bulletin, [], {}, dt.datetime(2027, 2, 10, 11, 35, tzinfo=MT), notes).get_body(("plain",)).get_content()
+    assert "Ghost newsletter:\nbulletin-2027-02-10-0600.md: failed" in text and "this bulletin: draft ready" in text
+    assert "Nothing has been posted" in text                  # this bulletin is only a draft

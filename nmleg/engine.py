@@ -186,39 +186,56 @@ def send_draft(db, now, bulletin, settings_path, send=fetch.send_mail, secret=ma
     return f"sent to {', '.join(conf['to'])}" if ok else state
 
 
-def send_newsletter(db, bulletin, settings_path, mode=None, when=None, request=fetch.ghost, secret=ghost.key,
-                    clock=lambda: dt.datetime.now(dt.timezone.utc), wait=time.sleep, tries=10):
-    """Put one bulletin into Ghost as an email-only newsletter. mode "draft" stops at a draft for someone to finish and send
-    in Ghost; mode "send" sends it now, or schedules it for `when`. mode None uses ghost.json.
-    A bulletin is sent at most once: the post made for it is remembered, and Ghost is asked about it before any send.
-    -> status, such as "sent to 212 subscribers", "draft ready in Ghost: <link> . To send it, ..." or "failed: ...". clock is the real time,
-    for the signed token, even when --at pretends otherwise. After a send Ghost is asked again, every 3 seconds up to `tries`
-    times, until the email has been handed to the email service or has failed."""
+def ghost_session(settings_path, request, secret, clock):
+    """Settings and a function that makes one signed Ghost request. -> (settings, call) or (None, failure status)"""
     try:
         conf = ghost.settings(settings_path)
     except ValueError as e:
-        return f"failed: {e}"
-    mode = mode or conf["mode"]
+        return None, f"failed: {e}"
     admin, state = secret(conf["site"])
     if admin is None:
-        return state
+        return None, state
     api = f"{conf['site']}/ghost/api/admin/"
-    call = lambda method, path, body=None: request(method, api + path, ghost.token(admin, clock()), conf["version"], body)
+    return conf, lambda method, path, body=None: request(method, api + path, ghost.token(admin, clock()), conf["version"], body)
+
+
+def remember(db, name, post_id, state, clock):
+    """Keep what was done with one bulletin in Ghost: its post and the latest known outcome."""
+    store.put(db, "ghost", {**store.load(db, "ghost", {}), name: {"id": post_id, "state": state, "at": clock().isoformat()}})
+
+
+def send_newsletter(db, bulletin, settings_path, mode=None, when=None, request=fetch.ghost, secret=ghost.key,
+                    clock=lambda: dt.datetime.now(dt.timezone.utc), wait=time.sleep, tries=10, resend=False):
+    """Put one bulletin into Ghost as an email-only newsletter. mode "draft" stops at a draft for someone to finish and send
+    in Ghost; mode "send" sends it now, or schedules it for `when`. mode None uses ghost.json.
+    A bulletin is sent at most once: the post made for it is remembered, and Ghost is asked about it before any send. If that
+    post was deleted from Ghost, a new one is made only when the old one never went past a draft, or with resend.
+    -> status, such as "sent to 212 subscribers", "draft ready in Ghost: <link> . To send it, ..." or "failed: ...". clock is the real time,
+    for the signed token, even when --at pretends otherwise. After a send Ghost is asked again, every 3 seconds up to `tries`
+    times, until the email has been handed to the email service or has failed."""
+    conf, call = ghost_session(settings_path, request, secret, clock)
+    if conf is None:
+        return call
+    mode = mode or conf["mode"]
     done = store.load(db, "ghost", {})
-    record = lambda post, state: store.put(db, "ghost", {**done, bulletin.name: {"id": post["id"], "state": state, "at": clock().isoformat()}})
+    record = lambda post, state: remember(db, bulletin.name, post["id"], state, clock)
     post, fresh = None, False
     if bulletin.name in done:
         got, state = call("GET", f"posts/{done[bulletin.name]['id']}/?include=email")
         if got:
             post = got["posts"][0]
-        elif not state.startswith("failed: HTTP 404"):          # deleted in Ghost: start again; anything else: stop
+        elif not state.startswith("failed: HTTP 404"):
             return f"failed: cannot check the newsletter already made for this bulletin ({state}); nothing was sent"
+        elif done[bulletin.name]["state"] != "draft" and not resend:
+            # Deleted in Ghost after a send was asked for: it may have reached everyone, so only a person may send it again.
+            return (f"not sent: this bulletin's newsletter was deleted from Ghost after it was {done[bulletin.name]['state']!r}; it may "
+                    "have gone out. To send it again anyway, add --resend")
         if post and post["status"] in ghost.DONE:
-            link, was = ghost.editor_link(conf, post["id"]), ghost.outcome(post)
+            link, was = ghost.editor_link(conf, post["id"]), ghost.outcome(post, clock())
             record(post, was)
             if was.startswith("failed"):
                 return (f"not sent again: this bulletin's newsletter is marked {post['status']} in Ghost, but {was.removeprefix('failed: ')}. "
-                        f"Retry it from the post in Ghost, {link} , once the cause is fixed")
+                        f"Fix the cause, then send it again from the post in Ghost, {link}")
             return f"not sent: this bulletin's newsletter is already {post['status']} in Ghost ({was}), {link}"
     if not post:
         made = ghost.draft(bulletin.read_text("utf8"))
@@ -244,6 +261,31 @@ def send_newsletter(db, bulletin, settings_path, mode=None, when=None, request=f
         wait(3)
         got, state = call("GET", f"posts/{post['id']}/?include=email")
         if got:
-            result = ghost.outcome(got["posts"][0])
+            result = ghost.outcome(got["posts"][0], clock())
     record(post, result)
     return result if result.startswith(("sent", "scheduled")) else f"{result}; see {link}"
+
+
+def check_newsletters(db, settings_path, request=fetch.ghost, secret=ghost.key, clock=lambda: dt.datetime.now(dt.timezone.utc)):
+    """Ask Ghost what became of every newsletter still scheduled or not confirmed, and remember the answer. A scheduled send
+    that failed stays "scheduled" in Ghost, so without this a missed 6:00 AM newsletter would pass unnoticed.
+    -> [(bulletin file name, status)], one for each newsletter checked; [] when there is nothing to check."""
+    waiting = {name: r for name, r in store.load(db, "ghost", {}).items() if ghost.unsettled(r["state"])}
+    if not waiting:
+        return []
+    conf, call = ghost_session(settings_path, request, secret, clock)
+    if conf is None:
+        return [(name, f"cannot check: {call}") for name in waiting]
+    out = []
+    for name, r in waiting.items():
+        got, state = call("GET", f"posts/{r['id']}/?include=email")
+        if got:
+            state = ghost.outcome(got["posts"][0], clock())
+            remember(db, name, r["id"], state, clock)
+        elif state.startswith("failed: HTTP 404"):
+            state = f"gone: the newsletter's post was deleted from Ghost while {r['state']!r}; whether it went out is not known"
+            remember(db, name, r["id"], state, clock)
+        else:
+            state = f"cannot check: {state}"
+        out.append((name, state if state.startswith(("sent", "scheduled")) else f"{state}; see {ghost.editor_link(conf, r['id'])}"))
+    return out

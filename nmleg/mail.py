@@ -66,7 +66,8 @@ def message(conf, bulletin, sources, outlets, now, newsletter=None):
     unread = [f"- {o}: {s}" for o, s in outlets.items() if s != "read"]
     warnings = [f"- {s['name']}: {w}" for s in sources for w in s.get("warnings", [])]
     todo = re.sub(r"\A# .*\n+", "", files[2].read_text("utf8")).strip() if files[2].exists() else ""
-    gone = (newsletter or "").startswith(("sent", "scheduled"))
+    gone = any(line.removeprefix("this bulletin: ").startswith(("sent", "scheduled")) and not line.startswith("bulletin-")
+               for line in (newsletter or "").splitlines())
     parts = ["This bulletin has gone to subscribers as a Ghost newsletter, or is scheduled to." if gone else
              "This draft is for you to review. Nothing has been posted.",
              "If anything in it is wrong, reply with corrections." if gone else
@@ -75,7 +76,7 @@ def message(conf, bulletin, sources, outlets, now, newsletter=None):
     parts += ["Could not be read this time. Hearings and news from these may be missing or out of date:\n" + "\n".join(failed + unread)
               if failed or unread else "Every source was read."]
     if newsletter:
-        parts.append(f"Ghost newsletter: {newsletter}")
+        parts.append(f"Ghost newsletter:\n{newsletter}" if "\n" in newsletter else f"Ghost newsletter: {newsletter}")
     if warnings:
         parts.append("Schedules the tracker was unsure how to read; the operator will check them:\n" + "\n".join(warnings))
     parts.append("For the editors:\n" + (todo or "Nothing outstanding."))

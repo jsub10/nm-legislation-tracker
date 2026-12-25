@@ -94,14 +94,21 @@ def editor_link(conf, post_id):
     return f"{conf['site']}/ghost/#/editor/post/{post_id}"
 
 
-def outcome(post):
+LATE = dt.timedelta(minutes=5)       # a newsletter still "scheduled" this long after its time was not sent
+
+
+def outcome(post, now=None):
     """What Ghost says happened to a newsletter it was asked to send. Ghost answers the request at once and sends the email a
-    moment later, so only an email it has handed to its email service ("submitted") counts as sent.
+    moment later, so only an email it has handed to its email service ("submitted") counts as sent. When a scheduled send fails,
+    Ghost leaves the post "scheduled" with no error (seen December 25), so one still scheduled after its time has failed.
     -> status starting "sent", "scheduled", "failed" or "not confirmed"."""
     email = post.get("email") or {}
     if email.get("status") == "failed":
         return f"failed: Ghost could not send the email ({email.get('error') or 'no reason given'})"
     if post.get("status") == "scheduled":
+        due = dt.datetime.fromisoformat(post["published_at"].replace("Z", "+00:00")) if post.get("published_at") else None
+        if now and due and now > due + LATE:
+            return f"failed: Ghost did not send the newsletter at its scheduled time, {post['published_at']}"
         return f"scheduled for {post.get('published_at')}"
     if post.get("status") not in ("sent", "published"):
         return f"failed: Ghost left the newsletter as {post.get('status') or 'unknown'}"
@@ -113,6 +120,11 @@ def outcome(post):
 def settled(state):
     """True once a send has an outcome that waiting will not change."""
     return not state.startswith("not confirmed")
+
+
+def unsettled(state):
+    """True for a recorded send whose outcome is still to come: scheduled, or not yet confirmed."""
+    return state.startswith(("scheduled", "not confirmed"))
 
 
 def at(clock, now):

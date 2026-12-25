@@ -133,18 +133,22 @@ the same card the bulletin is checked in. Two modes, set by `mode` in `ghost.jso
 
 `--draft` or `--send` switches the mode for one run without editing `ghost.json`. A bulletin is sent at most once: the tracker
 remembers the post it made for each bulletin, asks Ghost about it before any send, and refuses if it is already sent or scheduled,
-including when someone sent the draft by hand. A send refused by Ghost leaves the draft in Ghost; running the command again retries
+including when someone sent the draft by hand. If the post was deleted from Ghost, a new one is made only if the old one never
+went past a draft; otherwise it may have gone out, and only `--resend` sends it again. A send refused by Ghost leaves the draft in Ghost; running the command again retries
 with it.
 
 Ghost answers a send at once and sends the email a moment later, so after a send the tracker asks Ghost again for up to 30 seconds.
 `sent` means Ghost handed the email to its email service. `failed` gives Ghost's reason; the post is then marked sent in Ghost
 though nobody got it, so the tracker will not send it again by itself: fix the cause and use Retry on the post in Ghost. `not
-confirmed` means Ghost had not finished; check the post in Ghost. A scheduled send cannot be checked until its time, and nothing
-checks it afterwards yet.
+confirmed` means Ghost had not finished; check the post in Ghost. When a scheduled send fails, Ghost leaves the post marked
+scheduled with no error (seen on December 25, 2026), so a newsletter still scheduled 5 minutes after its time counts as failed.
+`python3 -m nmleg ghost --check` asks Ghost about every newsletter still scheduled or not confirmed, and every `update` does the same
+first, so a missed 6:00 AM newsletter shows in the next update's log and in the editor's email. Each failure is reported once.
 
     python3 -m nmleg ghost                                # the newest bulletin, as ghost.json's mode says
     python3 -m nmleg ghost --draft                        # this time, only a draft
     python3 -m nmleg ghost --send --schedule 06:00        # this time, send at the next 6:00 AM
+    python3 -m nmleg ghost --check                        # what became of newsletters still scheduled or not confirmed
     python3 -m nmleg ghost --bulletin sample/2026-replay/bulletin-2026-02-06.md --draft      # a chosen file, for testing
     python3 -m nmleg update --ghost --mail                # an update, then Ghost, then the editor's email, which says what Ghost did
 

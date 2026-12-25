@@ -51,8 +51,18 @@ Suggested order: 1 first, because it decides whether bulletins arrive in time to
 - **Live tests on a Ghost running on the Mac (6.85):** the tracker's Markdown card is identical to what Ghost's editor saves; draft
   mode makes one draft, not two; Ghost's Publish screen ignores email-only on a draft, so the status line says to choose Email only.
   An email-only send to the local newsletter (no email service) first came back "sent to 2 subscribers": Ghost answers before
-  sending, and the email failed a second later. Fixed: the tracker now waits for Ghost's outcome and reported the failure. Still to
-  check: a scheduled send, and anything that checks a scheduled send after its time.
+  sending, and the email failed a second later. Fixed: the tracker now waits for Ghost's outcome and reported the failure.
+- **Scheduled send, live test (December 25, 2:52 PM for 2:55 PM).** Ghost stored it correctly (scheduled, email-only, the right
+  newsletter). At 2:55:04 its scheduler fired and the publish crashed ("The server has encountered an error", most likely the
+  missing email service). The post stayed "scheduled", with no error on it: a missed 6:00 AM newsletter would look like one still
+  waiting. Fixed: a newsletter still scheduled 5 minutes after its time counts as failed, and `nmleg ghost --check`, which every
+  update now runs first, asks Ghost about every newsletter still scheduled or not confirmed and reports each failure once, in the
+  log and the editor's email. Checked live: it reported the post, which had by then been deleted in Ghost.
+- **Deleted posts could be sent twice.** The same test showed that a bulletin whose post was deleted in Ghost was made and sent again.
+  After a real send that would reach every subscriber twice. Fixed: a new post is made only if the old one never went past a draft;
+  otherwise only `--resend` sends it again.
+- **Not testable on a local Ghost:** a send that succeeds, since it has no email service. That needs Land of Action's Ghost(Pro), or a
+  Mailgun test account on the local Ghost.
 - **Set aside for now:** who approves each newsletter and when. Assumed for now: the Mac always has the current `master-list.csv`.
 
 Next: on a test Ghost site, read back a draft made in Ghost's editor with a Markdown card to confirm the Lexical form, then the live
