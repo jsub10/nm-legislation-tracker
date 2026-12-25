@@ -18,9 +18,14 @@ CLOCK = lambda: dt.datetime(2027, 2, 10, 5, 0, tzinfo=dt.timezone.utc)
 BULLETIN = "# February 10, 2027. Two Bills Need Action\n\nAs of Wed Feb 10, 6:00 AM.\n\n| Bill | Act by |\n|---|---|\n| HB 1 \\*x\\* | 8:00 AM |\n"
 
 
-def fake_ghost(fail=None, email=None, status_after=None):
-    """A Ghost that keeps its posts in memory. fail: {(method, n-th call of that method): status}. -> (request function, log)"""
-    posts, log, count = {}, [], {}
+SUBMITTED = {"status": "submitted"}
+
+
+def fake_ghost(fail=None, email=SUBMITTED, status_after=None, later=()):
+    """A Ghost that keeps its posts in memory. fail: {(method, n-th call of that method): status}. email: the email as the
+    send's answer shows it; later: what each following read shows, as real Ghost settles the email a moment after answering.
+    -> (request function, log, posts)"""
+    posts, log, count, later = {}, [], {}, list(later)
 
     def request(method, url, token, version, body=None):
         count[method] = count.get(method, 0) + 1
@@ -36,6 +41,8 @@ def fake_ghost(fail=None, email=None, status_after=None):
         pid = path.split("/")[1]
         if pid not in posts:
             return None, "failed: HTTP 404: Post not found."
+        if method == "GET" and later and posts[pid].get("query"):
+            posts[pid]["email"] = later.pop(0)
         if method == "PUT":
             change = body["posts"][0]
             assert change["updated_at"] == posts[pid]["updated_at"]
@@ -59,8 +66,9 @@ def keychain(word=KEY):
     return lambda site: (word, "read") if word else (None, "failed: no Admin API key")
 
 
-def run(db, bulletin, settings, request, mode=None, when=None, secret=keychain()):
-    return engine.send_newsletter(db, bulletin, settings, mode, when, request=request, secret=secret, clock=CLOCK)
+def run(db, bulletin, settings, request, mode=None, when=None, secret=keychain(), waits=None):
+    return engine.send_newsletter(db, bulletin, settings, mode, when, request=request, secret=secret, clock=CLOCK,
+                                  wait=(waits.append if waits is not None else lambda s: None))
 
 
 def test_the_token_is_signed_with_the_secret_and_lasts_five_minutes():
@@ -88,9 +96,12 @@ def test_the_heading_becomes_the_title_and_the_rest_one_markdown_card_unchanged(
 
 def test_sending_makes_a_draft_then_releases_it_by_email_only(tmp_path):
     db, bulletin, settings = prepare(tmp_path, segment="status:free")
-    request, log, posts = fake_ghost(email={"status": "submitted", "email_count": 212})
-    assert run(db, bulletin, settings, request) == "sent to 212 subscribers"
-    assert [m for m, _, _ in log] == ["POST", "PUT"]
+    request, log, posts = fake_ghost(email={"status": "pending", "email_count": 212},
+                                     later=[{"status": "submitting"}, {"status": "submitted", "email_count": 212}])
+    waits = []
+    assert run(db, bulletin, settings, request, waits=waits) == "sent to 212 subscribers"
+    # Ghost answers before the email goes, so the tracker asks again until it has been handed to the email service.
+    assert [m for m, _, _ in log] == ["POST", "PUT", "GET", "GET"] and waits == [3, 3]
     p = posts["p1"]
     assert p["email_only"] is True and p["status"] == "sent"
     assert p["query"] == {"newsletter": ["action-alerts"], "email_segment": ["status:free"]}
@@ -140,7 +151,7 @@ def test_a_bulletin_is_never_sent_twice(tmp_path):
     request, log, posts = fake_ghost()
     assert run(db, bulletin, settings, request) == "sent"
     again = run(db, bulletin, settings, request)
-    assert again.startswith("not sent: this bulletin's newsletter is already sent")
+    assert again.startswith("not sent: this bulletin's newsletter is already sent in Ghost (sent)")
     assert [m for m, _, _ in log] == ["POST", "PUT", "GET"]
 
 
@@ -188,7 +199,7 @@ def test_when_ghost_cannot_be_asked_nothing_is_sent(tmp_path):
 
 @pytest.mark.parametrize("email, status, said", [({"status": "failed", "error": "Email service is unavailable"}, None,
                                                   "failed: Ghost could not send the email (Email service is unavailable)"),
-                                                 (None, "draft", "failed: Ghost left the newsletter as draft")])
+                                                 (SUBMITTED, "draft", "failed: Ghost left the newsletter as draft")])
 def test_a_send_ghost_did_not_carry_out_is_reported(tmp_path, email, status, said):
     db, bulletin, settings = prepare(tmp_path)
     request, log, posts = fake_ghost(email=email, status_after=status)
@@ -275,3 +286,36 @@ def test_a_redirect_is_reported_not_followed(tmp_path):
 def test_a_ghost_on_this_mac_may_use_plain_http(site):
     path = types.SimpleNamespace(exists=lambda: True, name="ghost.json", read_text=lambda _: json.dumps({"site": site, "newsletter": "n"}))
     assert ghost.settings(path)["site"] == site.rstrip("/")
+
+
+def test_an_email_that_fails_after_ghost_accepted_it_is_reported_as_failed(tmp_path):
+    """Seen on a Ghost with no email service, December 25: the send's answer said sent, and the email failed a second later."""
+    db, bulletin, settings = prepare(tmp_path)
+    error = "An unexpected error occurred, please retry sending your newsletter."
+    request, log, posts = fake_ghost(email={"status": "pending", "email_count": 2}, later=[{"status": "failed", "error": error}])
+    state = run(db, bulletin, settings, request)
+    assert state.startswith(f"failed: Ghost could not send the email ({error}); see {SITE}/ghost/#/editor/post/p1")
+    assert store.load(db, "ghost", {})[bulletin.name]["state"].startswith("failed")
+    # Asked again, it does not resend to everyone: it says the earlier send failed and where to retry it in Ghost.
+    again = run(db, bulletin, settings, request)
+    assert again.startswith("not sent again: this bulletin's newsletter is marked sent in Ghost, but Ghost could not send the email")
+    assert "Retry it from the post in Ghost" in again and [m for m, _, _ in log].count("PUT") == 1
+
+
+def test_an_email_still_waiting_after_the_checks_is_not_called_sent(tmp_path):
+    db, bulletin, settings = prepare(tmp_path)
+    request, log, posts = fake_ghost(email={"status": "pending"}, later=[{"status": "pending"}] * 20)
+    waits = []
+    state = engine.send_newsletter(db, bulletin, settings, None, None, request=request, secret=keychain(), clock=CLOCK,
+                                   wait=waits.append, tries=4)
+    assert state.startswith("not confirmed: Ghost accepted the newsletter, but its email is still pending; see ")
+    assert waits == [3] * 4
+
+
+def test_a_scheduled_send_is_not_waited_on(tmp_path):
+    db, bulletin, settings = prepare(tmp_path)
+    request, log, posts = fake_ghost(email=None)
+    waits = []
+    when = dt.datetime(2027, 2, 10, 6, 0, tzinfo=MT)
+    assert run(db, bulletin, settings, request, when=when, waits=waits).startswith("scheduled for")
+    assert waits == [] and [m for m, _, _ in log] == ["POST", "PUT"]

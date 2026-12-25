@@ -95,15 +95,24 @@ def editor_link(conf, post_id):
 
 
 def outcome(post):
-    """What Ghost says happened to a newsletter it was asked to send. -> status starting "failed" if it did not go."""
+    """What Ghost says happened to a newsletter it was asked to send. Ghost answers the request at once and sends the email a
+    moment later, so only an email it has handed to its email service ("submitted") counts as sent.
+    -> status starting "sent", "scheduled", "failed" or "not confirmed"."""
     email = post.get("email") or {}
     if email.get("status") == "failed":
         return f"failed: Ghost could not send the email ({email.get('error') or 'no reason given'})"
     if post.get("status") == "scheduled":
         return f"scheduled for {post.get('published_at')}"
-    if post.get("status") in ("sent", "published"):
+    if post.get("status") not in ("sent", "published"):
+        return f"failed: Ghost left the newsletter as {post.get('status') or 'unknown'}"
+    if email.get("status") == "submitted":
         return "sent" + (f" to {email['email_count']} subscribers" if email.get("email_count") else "")
-    return f"failed: Ghost left the newsletter as {post.get('status') or 'unknown'}"
+    return f"not confirmed: Ghost accepted the newsletter, but its email is still {email.get('status') or 'not reported'}"
+
+
+def settled(state):
+    """True once a send has an outcome that waiting will not change."""
+    return not state.startswith("not confirmed")
 
 
 def at(clock, now):

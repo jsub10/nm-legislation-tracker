@@ -48,6 +48,11 @@ Suggested order: 1 first, because it decides whether bulletins arrive in time to
   and paid at $5 a month. Newsletters use Ghost's own email layout and that newsletter's design settings, not the theme.
 - **Fixed:** the tracker no longer follows redirects and checks that Ghost answered with the new draft. A redirected request could
   have come back as a list of old posts, and send mode would have emailed one of them to every subscriber.
+- **Live tests on a Ghost running on the Mac (6.85):** the tracker's Markdown card is identical to what Ghost's editor saves; draft
+  mode makes one draft, not two; Ghost's Publish screen ignores email-only on a draft, so the status line says to choose Email only.
+  An email-only send to the local newsletter (no email service) first came back "sent to 2 subscribers": Ghost answers before
+  sending, and the email failed a second later. Fixed: the tracker now waits for Ghost's outcome and reported the failure. Still to
+  check: a scheduled send, and anything that checks a scheduled send after its time.
 - **Set aside for now:** who approves each newsletter and when. Assumed for now: the Mac always has the current `master-list.csv`.
 
 Next: on a test Ghost site, read back a draft made in Ghost's editor with a Markdown card to confirm the Lexical form, then the live
