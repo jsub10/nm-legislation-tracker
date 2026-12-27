@@ -178,18 +178,19 @@ def test_each_field_is_one_paragraph():
     assert "**Sponsors:**\\\n• **Lead:** [Chandler, Christine]" in text
 
 
-def test_the_summary_table_comes_first_in_the_entries_order_without_links():
-    """No links within the bulletin: Ghost dropped them, and email programs do not follow them. The rows follow the entries."""
+def test_the_summary_table_comes_first_in_the_entries_order_and_links_only_to_the_bills():
+    """No links to the entries: Ghost dropped them, and email programs do not follow them. The rows follow the entries."""
     text = several(HB1="HJC", HB2="HJC")[1]
     assert "<a " not in text and "](#" not in text
-    assert text.index("| HB 1 ") < text.index("| HB 2 ") < text.index("Scroll down for actions you should take on each bill.")
+    assert "| **[HB 1 A TITLE](https://legiscan.com/NM/bill/HB1/2027)** | " in text          # a link, so the email shows it in green
+    assert text.index("| **[HB 1 ") < text.index("| **[HB 2 ") < text.index("Scroll down for actions you should take on each bill.")
     assert text.index("Scroll down") < text.index("### [HB 1]") < text.index("### [HB 2]")
 
 
 def test_each_bill_carries_its_own_phone_list():
     text = several(HB1="HJC", HB2="HJC")[1]
     assert "Who to call" not in text and "below" not in text
-    assert text.count("\n### ") == 2 and text.count("| HB ") == 2      # one entry and one summary row per bill
+    assert text.count("\n### ") == 2 and text.count("| **[HB ") == 2      # one entry and one summary row per bill
     for part in text.split("\n### ")[1:]:
         calls = part.split("Calls to make")[1].split("Attend or comment")[0]
         assert calls.count("Chair: ") == 1 and calls.count("mailto:") >= len(REF["committees"]["HJC"]["seats"]) - 2

@@ -345,13 +345,16 @@ def now_at(item):
     return next((label for label, s in journey(item) if s == "now"), "Between steps")
 
 
-def glance(rows, bold=False):
+def glance(rows, year=None):
     """A small table for the top of the bulletin and the master list page: one line a bill, in the order of the entries below.
     No links to the entries: Ghost dropped the anchors, and email programs do not follow links within a message.
-    bold: number and title each in bold, separately, so the page's style in Ghost can colour the title alone."""
-    b = "**" if bold else ""
+    With a year (the bulletin), number and title are one link to the bill's LegiScan page: an email shows links in the newsletter's
+    link colour, the site's green, and nothing else in Markdown can colour text. Without (the master list page), number and title
+    are bold separately, so the page's style in Ghost can colour the title alone."""
+    name = lambda b, e: (f"**{a(legiscan(b['id'], year), number(b['id']) + ' ' + title(b, e))}**" if year else
+                         f"**{number(b['id'])}** **{E(title(b, e))}**")
     act = lambda i, e: act_by(i) if i["position"]["stage"] != "done" and needs_action(i, e) else "No action needed"
-    body = [f"| {b}{number(i['bill']['id'])}{b} {b}{E(title(i['bill'], e))}{b} | {SIDE[e['recommendation']]} | {now_at(i)}{' (stalled)' if stuck(i, e) else ''} | {act(i, e)} |"
+    body = [f"| {name(i['bill'], e)} | {SIDE[e['recommendation']]} | {now_at(i)}{' (stalled)' if stuck(i, e) else ''} | {act(i, e)} |"
             for i, e in rows]
     return "\n".join(["| Bill | Position | Now at | Act by |", "|---|---|---|---|", *body])
 
@@ -385,7 +388,7 @@ def bulletin(entries, items, events, ref, now, sources=(), unread=()):
     if bad:
         out.append(f"**Some official sources could not be read ({E(', '.join(bad))}). Check times before you go.**")
     if hot:
-        out += [glance(hot), "Scroll down for actions you should take on each bill."]
+        out += [glance(hot, now.year), "Scroll down for actions you should take on each bill."]
     out += [entry_md(i, e, events, ref, now, unread) for i, e in hot]
     return heading(now, len(hot)), "\n\n".join(out)
 
@@ -423,7 +426,7 @@ def master_page(entries, items, ref, now, unread=(), events=()):
     order = lambda b: (b[0], re.sub(r"\d", "", b), int(re.sub(r"\D", "", b)))
     listed = [b for b in sorted(entries, key=order) if b in live]
     if listed:
-        out += [glance([(live[b], entries[b]) for b in listed], bold=True), "*See below for details on each bill.*"]
+        out += [glance([(live[b], entries[b]) for b in listed]), "*See below for details on each bill.*"]
     for b in listed:
         e, item = entries[b], live[b]
         bill = item["bill"]
