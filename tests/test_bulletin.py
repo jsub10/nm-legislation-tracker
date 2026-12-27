@@ -166,7 +166,7 @@ def test_bulletin_lists_only_bills_that_need_action():
     head, text, page = several(HB1="HJC", HB2="HJC", HB3="SFC", HB4="PCH")
     assert head == "February 10, 2027. Two Bills Need Action"
     assert "HB 1" in text and "HB 2" in text and "HB 3" not in text and "HB 4" not in text and "Watching" not in text
-    said = [page.split(f"## [HB {n}]")[1].split("**")[1] for n in (1, 2, 3, 4)]
+    said = [page.split(f"## [HB {n}]")[1].split("\n\n")[1].split("**")[1] for n in (1, 2, 3, 4)]
     assert said[0].startswith("Action Needed by") and said[2:] == ["No Action Needed as of February 10, 2027", "Finished. No Action Needed."]
 
 
@@ -207,6 +207,24 @@ def test_master_page_keeps_finished_bills_and_names_the_lead():
     assert page.index("Lead:") < page.index("Chandler") < page.index("Nava")
     page = B.master_page({"HB1": entry(bill_manager="Nava, Cindy")}, items, REF, NOW)
     assert page.index("Lead:") < page.index("Nava") < page.index("Chandler")
+
+
+def test_master_page_opens_with_a_table_of_every_bill_in_page_order():
+    page = several(HB10="HHHC", HB2="HJC", HB1="HJC")[2]
+    table = [l for l in page.split("\n## ")[0].splitlines() if l.startswith("|")]
+    assert table[0] == "| Bill | Position | Now at | Act by |"
+    assert [l.split("**")[1] for l in table[2:]] == ["HB 1", "HB 2", "HB 10"]
+    assert table[2].startswith("| **HB 1** **A TITLE** | ") and ": **A TITLE**\n" in page
+    assert page.index(table[4]) < page.index("\n\n*See below for details on each bill.*\n\n") < page.index("## [HB 1]")
+    assert "No action needed" not in table[2] + table[3] and table[4].endswith("| No action needed |")
+    assert "| House committees (stalled) | As soon as you can |" in waiting(10, location="HJC")[2]
+    assert "| House committees | No action needed |" in waiting(10, "oppose", location="HJC")[2]
+
+
+def test_master_page_table_says_how_a_finished_bill_ended():
+    for code, says in (("PCH", "Signed into law"), ("PVET", "Vetoed"), ("PCA", "Passed, goes to voters")):
+        items = status.evaluate({"HB1": bill(location=code)}, [], REF, NOW)
+        assert f"| {says} | No action needed |" in B.master_page({"HB1": entry()}, items, REF, NOW)
 
 
 def test_publish_writes_the_three_files_and_nothing_else(tmp_path):

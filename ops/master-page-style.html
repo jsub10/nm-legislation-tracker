@@ -1,0 +1,8 @@
+<style>
+/* Bill titles on the master list page: in the table at the top, and in each entry's heading. */
+.ghost-content td:first-child strong + strong, .ghost-content h2 strong { color: #098E5B; }
+.ghost-content td:first-child strong, .ghost-content h2 a, .ghost-content h2 strong { font-weight: 700 !important; }
+/* On phones, wrap the table between words, never inside one. */
+.ghost-content table th, .ghost-content table td { word-break: normal; overflow-wrap: normal; hyphens: none; }
+@media (max-width: 480px) { .ghost-content table { font-size: 0.8rem; } .ghost-content table th, .ghost-content table td { padding-left: 0.2rem; padding-right: 0.2rem; } }
+</style>

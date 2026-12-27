@@ -336,11 +336,22 @@ def act_by(item):
     return show(min(ends)) if ends else "As soon as you can"
 
 
-def glance(rows):
-    """A small table at the top: each bill that needs action on one line, in the order of the entries below. No links to
-    the entries: Ghost dropped the anchors, and email programs do not follow links within a message."""
-    now_at = lambda i: next((label for label, s in journey(i) if s == "now"), "Ended")
-    body = [f"| {number(i['bill']['id'])} {E(title(i['bill'], e))} | {SIDE[e['recommendation']]} | {now_at(i)}{' (stalled)' if stuck(i, e) else ''} | {act_by(i)} |"
+def now_at(item):
+    """Where a bill is, in a word or two: the current step of its path, or how it ended."""
+    p = item["position"]
+    if p["stage"] == "done":
+        return {"became law": "Signed into law", "vetoed": "Vetoed", "pocket vetoed": "Vetoed", "sent to voters": "Passed, goes to voters",
+                "signed": "Passed", "passed": "Passed", "replaced by a substitute": "Replaced"}.get(p["note"], "Died")
+    return next((label for label, s in journey(item) if s == "now"), "Between steps")
+
+
+def glance(rows, bold=False):
+    """A small table for the top of the bulletin and the master list page: one line a bill, in the order of the entries below.
+    No links to the entries: Ghost dropped the anchors, and email programs do not follow links within a message.
+    bold: number and title each in bold, separately, so the page's style in Ghost can colour the title alone."""
+    b = "**" if bold else ""
+    act = lambda i, e: act_by(i) if i["position"]["stage"] != "done" and needs_action(i, e) else "No action needed"
+    body = [f"| {b}{number(i['bill']['id'])}{b} {b}{E(title(i['bill'], e))}{b} | {SIDE[e['recommendation']]} | {now_at(i)}{' (stalled)' if stuck(i, e) else ''} | {act(i, e)} |"
             for i, e in rows]
     return "\n".join(["| Bill | Position | Now at | Act by |", "|---|---|---|---|", *body])
 
@@ -406,19 +417,20 @@ def sponsors(bill, entry, ref):
 
 
 def master_page(entries, items, ref, now, unread=(), events=()):
-    """The full reference page, one section per bill."""
+    """The full reference page: a table of every bill, then one section per bill, both in bill order."""
     live, year = {i["bill"]["id"]: i for i in items}, now.year
     out = [f"Updated {show(now)}."]
     order = lambda b: (b[0], re.sub(r"\d", "", b), int(re.sub(r"\D", "", b)))
-    for b in sorted(entries, key=order):
-        e, item = entries[b], live.get(b)
-        if not item:
-            continue
+    listed = [b for b in sorted(entries, key=order) if b in live]
+    if listed:
+        out += [glance([(live[b], entries[b]) for b in listed], bold=True), "*See below for details on each bill.*"]
+    for b in listed:
+        e, item = entries[b], live[b]
         bill = item["bill"]
         fresh = whats_new(b, events, item)
         status = standing(item, ref)
         votes = tallies(bill, ref)
-        out += [f"## {a(legiscan(b, year), number(b))}: {E(title(bill, e))}",
+        out += [f"## {a(legiscan(b, year), number(b))}: **{E(title(bill, e))}**",
                 f"**{action_status(item, e, now)}**{BR}Recommendation: **{SIDE[e['recommendation']]}**",
                 field("Where it is", [journey_md(item), E(status) + (f" Votes so far: {E('; '.join(votes))}." if votes else "")], False)]
         if fresh != [NOTHING]:

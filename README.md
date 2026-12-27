@@ -3,8 +3,8 @@
 Follows the bills on the Land of Action master list through the New Mexico Legislature. Up to three times a day it writes:
 
 - **the bulletin**: only the bills that need action, each with where it is, whom to call, how to attend, and talking points
-- **the master list page**: every bill on the list, with whether it needs action, sponsors, description, recommendation,
-  reasons and news coverage
+- **the master list page**: a table of every bill on the list, then each bill's entry, with whether it needs action,
+  sponsors, description, recommendation, reasons and news coverage
 - **editors-to-do.md**: text still to be written, wrong bill numbers, bills whose text changed, and possible news stories
 
 Each morning, and at midday when something changed, the bulletin goes into Ghost as an email-only newsletter to Land of Action's
@@ -175,6 +175,10 @@ already exist, and the tracker never creates one. Only the content changes: the 
 as they are in Ghost. If the text is the same as before, nothing is changed. Edits made by hand in Ghost are replaced at the next
 update, so lasting changes go in `master-list.csv`. `"master_page": false` in `ghost.json` switches this off. Tested on a Ghost
 running on the Mac.
+
+The bill titles' green, `#098E5B`, is not in the Markdown, which cannot hold colour. It is a style set once on the page in Ghost:
+page settings, Code injection, Page header, with the contents of `ops/master-page-style.html`. The tracker does not touch it. If the
+page is ever made again, paste it again.
 
 Set it up once, on a test site first:
 

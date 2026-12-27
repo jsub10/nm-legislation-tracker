@@ -65,4 +65,4 @@ These are also the open questions in `docs/HANDOFF.md`:
    is the approval; in `send` mode nothing is approved first and the editor corrects in Ghost. Still to settle with Land of Action:
    which mode, and who the editor is (her address goes in `mail.json`).
 3. Where the master list lives. A Google Sheet was suggested; the tracker reads a CSV, so someone exports it.
-4. The master list page's real address. It is a placeholder in `site.json`.
+4. Settled December 27, 2026: the master list page's address is `https://www.landofaction.org/state-legislation/`, in `site.json`.

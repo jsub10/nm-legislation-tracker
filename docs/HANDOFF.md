@@ -21,7 +21,9 @@ Not done yet:
 - The tracker has never run during a live session. 2026 was replayed from saved files.
 - The three-times-a-day schedule (`ops/nmleg.plist`, now `update --ghost --mail`) is not switched on.
 - No newsletter has been delivered: a local Ghost has no email service. A real send needs Land of Action's Ghost(Pro).
-- `master_list_url` in `data/site.json` is still a placeholder, and `ghost.json` on this Mac points at the local test Ghost.
+- Since December 27, `ghost.json` on this Mac points at Land of Action's Ghost (`draft` mode, key in the Keychain). A draft of the
+  February 6 sample was made there and its test email arrived. The master list page is `state-legislation`; on December 27 it was an
+  empty draft, not yet published.
 - The email to the editor has not been sent for real. It needs `mail.json`, a sending account and its Keychain entry (README,
   "Email to the editor"), and the editor's address from Land of Action.
 
@@ -57,7 +59,6 @@ Not done yet:
 - Draft or send mode: should the editor approve each newsletter in Ghost before it goes, or should the tracker send it? Who is the
   editor? Her email address is needed for `mail.json`.
 - Where will the master list live? A shared Google Sheet was suggested. The tracker reads a CSV today.
-- What is the master list page's real address? `master_list_url` in `data/site.json` is a placeholder.
 - Are 7 days, and 4 late in the session, the right limits for a stalled bill?
 
 ## Decisions and why
@@ -83,6 +84,7 @@ Not done yet:
 | One newsletter each morning; a second at midday only if something readers must act on changed; none in the evening (December 25, 2026) | The morning is the first time the whole day's schedule is known, before the 8:00 AM sign-up cutoffs; the midday check catches morning changes before the 12:30 PM cutoffs; more would wear out subscribers |
 | Approval follows `mode` in `ghost.json` (December 25, 2026): in `draft` mode the editor publishing the draft in Ghost is the approval; in `send` mode nothing is approved first, and the editor corrects in Ghost | The editor has to publish a draft anyway, so that step is the approval. A sent newsletter can be corrected in Ghost: editing the post updates its "View in browser" copy (checked on Ghost 6.85), though not emails already delivered; for anything that matters she sends a short correction as Email only. The editor's email says which applies |
 | The tracker replaces the content of the master list page in Ghost after each update (December 25, 2026) | The user asked to take the website operator out of the routine. Only an existing page found by `master_list_url` is changed, never created; its title and settings stay. Hand edits in Ghost are replaced at the next update, so lasting changes go in `master-list.csv`. The page holds only facts from the Legislature and the editors' own text. Tested on a local Ghost |
+| The master list page opens with a table of every bill; numbers and titles are bold, titles green `#098E5B` (December 27, 2026) | The user asked for it. Markdown holds no colour, so the green is a style set once in the page's Code injection in Ghost, kept in `ops/master-page-style.html`. It does not reach emails, so the bulletin's table is unchanged |
 
 ## Evidence for the stalled threshold
 

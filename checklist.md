@@ -37,7 +37,7 @@ to the editor, and to no one else.
 By early January:
 
 - [ ] `git pull` on the tracker's Mac. Check that `brew list mdbtools poppler` shows both, and that `python3 -m pytest -q` passes.
-- [ ] Put the master list page's address in `master_list_url` in `data/site.json`.
+- [x] Put the master list page's address in `master_list_url` in `data/site.json`.
 - [ ] Settle the stalled limit. 2027 is a 60-day session, like 2025; the current 7 days came from 2026's 30 days. Follow step 1 of
       "Next steps" in `docs/HANDOFF.md` (`tools/measure_waits.py` on the 2025 database), agree a number with Land of Action, and
       edit `stalled_days` and `stalled_days_late` in `data/site.json`.

@@ -4,7 +4,16 @@
 
 Updated Wed Jan 21, 7:00 PM.
 
-## [SB 2](https://legiscan.com/NM/bill/SB2/2026): State highway bonds
+| Bill | Position | Now at | Act by |
+|---|---|---|---|
+| **SB 2** **State highway bonds** | Support | Senate committees | No action needed |
+| **SB 8** **Behavioral health trust fund** | Support | Senate committees | No action needed |
+| **SB 12** **Physician tax credit** | Oppose | Senate committees | Thu Jan 22, 12:30 PM |
+| **SB 29** **Better math teaching** | Support | Senate committees | No action needed |
+
+*See below for details on each bill.*
+
+## [SB 2](https://legiscan.com/NM/bill/SB2/2026): **State highway bonds**
 
 **No Action Needed as of January 21, 2026**\
 Recommendation: **Support**
@@ -32,7 +41,7 @@ The Senate Finance Committee decides next. It is the only Senate committee for t
 • **Source New Mexico:** nothing found on this bill\
 • **Albuquerque Journal:** [As lawmakers ready to move quickly on bonding bill, report finds NM road deficiencies have high cost](https://www.abqjournal.com/news/as-lawmakers-ready-to-move-quickly-on-bonding-bill-report-finds-nm-road-deficiencies-have-high-cost/2961924) (Jan 16, 2026)
 
-## [SB 8](https://legiscan.com/NM/bill/SB8/2026): Behavioral health trust fund
+## [SB 8](https://legiscan.com/NM/bill/SB8/2026): **Behavioral health trust fund**
 
 **No Action Needed as of January 21, 2026**\
 Recommendation: **Support**
@@ -60,7 +69,7 @@ It is being checked and routed to committees. No vote on its merits yet. Senate 
 • **Source New Mexico:** [Background: Senate approves state budget with $100 million for the fund (2025 session)](https://sourcenm.com/2025/03/19/new-mexico-senate-approves-state-budget-for-upcoming-year/) (Mar 19, 2025)\
 • **Albuquerque Journal:** [Background: Senate approves behavioral health package (2025 session)](https://www.abqjournal.com/news/article_4f1dc4ba-eb0a-11ef-ba1d-3779878c0568.html) (Feb 14, 2025)
 
-## [SB 12](https://legiscan.com/NM/bill/SB12/2026): Physician tax credit
+## [SB 12](https://legiscan.com/NM/bill/SB12/2026): **Physician tax credit**
 
 **Action Needed by Thu Jan 22, 12:30 PM**\
 Recommendation: **Oppose**
@@ -88,7 +97,7 @@ The Senate Tax, Business & Transportation Committee decides next. It is the firs
 • **Source New Mexico:** nothing found on this bill\
 • **Albuquerque Journal:** nothing found on this bill
 
-## [SB 29](https://legiscan.com/NM/bill/SB29/2026): Better math teaching
+## [SB 29](https://legiscan.com/NM/bill/SB29/2026): **Better math teaching**
 
 **No Action Needed as of January 21, 2026**\
 Recommendation: **Support**
