@@ -132,7 +132,8 @@ an update time means something went wrong: the operator checks `var/update.log`.
 
 Being built and tested; not yet used for real. `python3 -m nmleg ghost` puts a bulletin into Ghost as an email-only newsletter: it goes
 to the newsletter's subscribers and never appears on the site. The heading becomes the subject; the rest goes in Markdown
-cards, with a yellow line after each bill in a small HTML block of its own (`LINE` in `ghost.py`: colour and thickness are set there). The photo at the top is the master list page's feature image, with its alt text and caption,
+cards, with a yellow line after each bill in a small HTML block of its own (`LINE` in `ghost.py`: colour and thickness are set there). `WEB_STYLE` there makes the bill titles green in the "View in browser"
+copy, where the site's theme would show them dark. The photo at the top is the master list page's feature image, with its alt text and caption,
 as they are in Ghost when the newsletter is made (decided December 27, 2026): change it on the page and the next newsletter follows. If
 the page cannot be read, the newsletter goes without a photo and the status line says so. Two modes, set by `mode` in `ghost.json`:
 

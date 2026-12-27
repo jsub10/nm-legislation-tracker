@@ -94,11 +94,17 @@ def test_the_heading_becomes_the_title_and_the_rest_one_markdown_card_unchanged(
     assert card["markdown"] == BULLETIN.split("\n\n", 1)[1]
 
 
+def test_the_web_copy_gets_a_style_for_the_bill_titles_outside_the_text():
+    post = ghost.draft(BULLETIN)["posts"][0]
+    assert post["codeinjection_head"] == ghost.WEB_STYLE and "#098E5B" in ghost.WEB_STYLE and "<style" not in post["lexical"]
+
+
 def test_each_divider_becomes_a_yellow_line_of_its_own_in_the_email():
     text = "# T\n\nTop\n\n| a |\n|---|\n| b |\n\n### One\n\nx\n\n---\n\n### Two\n\ny\n\n---\n"
     blocks = json.loads(ghost.draft(text)["posts"][0]["lexical"])["root"]["children"]
     assert [b["type"] for b in blocks] == ["markdown", "html", "markdown", "html"]
     assert blocks[1]["html"] == blocks[3]["html"] == ghost.LINE and "2px solid #f9c430" in ghost.LINE
+    assert ghost.LINE.count("display: table; width: 100%;") == 2 and "{" not in ghost.LINE      # or the site's theme hides it
     assert "padding: 6px 0 0;" in ghost.LINE                # no space added below the line
     assert blocks[0]["markdown"].startswith("Top\n\n| a |\n|---|") and blocks[2]["markdown"] == "### Two\n\ny\n"
 

@@ -77,14 +77,22 @@ def lexical(body):
     return json.dumps({"root": {"children": [card], "direction": None, "format": "", "indent": 0, "type": "root", "version": 1}})
 
 
-# The line after each bill in the email: 2 pixels, the site's yellow. Fixed HTML, the only HTML the tracker writes, in a block of its
+# The line after each bill in the email: 2 pixels, the site's yellow. Fixed HTML in a block of its
 # own with no outside text in it. Ghost's Divider block is always 1 pixel, too faint in yellow, and a "---" in Markdown comes out grey.
 # A table, since Outlook does not draw other lines reliably.
 # The 6 pixels above make the space even: Ghost gives the next heading more space above than it gives a paragraph below. Measured
 # with Ghost 6.85's email styles: 36 above and 38 below on a computer, 35 and 33 on a phone.
-LINE = ('<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0"><tr><td style="padding: 6px 0 0;">'
-        '<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0"><tr>'
+# On "View in browser" the site's theme shrinks tables to their contents, here nothing, so both are told to be full width. The outer
+# one keeps the theme's margin, which evens the space there too; emails have no such margin.
+FULL = "display: table; width: 100%;"
+LINE = (f'<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="{FULL}"><tr><td style="padding: 6px 0 0;">'
+        f'<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="{FULL} margin: 0;"><tr>'
         '<td style="border-top: 2px solid #f9c430; font-size: 0; line-height: 0;">&nbsp;</td></tr></table></td></tr></table>')
+
+
+# For "View in browser" only: the site's theme shows links dark, so the bill titles in the table get the green they have in the email.
+# It goes in the post's Code injection, which Ghost leaves out of emails.
+WEB_STYLE = "<style>.ghost-content td:first-child a { color: #098E5B !important; font-weight: 700 !important; }</style>"
 
 
 def newsletter_lexical(body):
@@ -109,6 +117,7 @@ def draft(markdown, image=None):
     Ghost is not offered to put it on the site. image: what photo() gave; Ghost shows it at the top of the email."""
     title, body = split(markdown)
     return {"posts": [{"title": title or "Bills that need action", "lexical": newsletter_lexical(body), "status": "draft", "email_only": True,
+                       "codeinjection_head": WEB_STYLE,
                        **(image or {})}]}
 
 
