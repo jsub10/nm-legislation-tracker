@@ -6,7 +6,7 @@ import json
 import pathlib
 import time
 
-from . import bulletin, committees, fetch, ghost, leginfo, mail, masterlist, news, schedule, status, store
+from . import alert, bulletin, committees, fetch, ghost, leginfo, mail, masterlist, news, schedule, status, store
 from .times import MT
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -38,6 +38,34 @@ def mail_settings():
 
 def ghost_settings():
     return ROOT / "ghost.json"
+
+
+def alert_settings():
+    return ROOT / "alerts.json"
+
+
+def report_update(ok, output, now, alerts_path, mail_path, test=False, send=fetch.send_mail, secret=mail.password, check_in=fetch.check_in):
+    """After an update: check in with the outside service and, if it failed, email the Mac's owner. A failed alert email turns the
+    check-in into a failure, so the service sends the alert instead. -> (all went well, status lines)"""
+    try:
+        conf = alert.settings(alerts_path)
+    except ValueError as e:
+        return False, [f"failed: {e}"]
+    mailed, said = True, []
+    if test or not ok:
+        try:
+            m = mail.settings(mail_path)
+            word, state = secret(m["from"])
+            mailed = False
+            if word is not None:
+                mailed, state = send(alert.message(conf, m["from"], output, now, test), m["host"], m["port"], m["from"], word)
+        except ValueError as e:
+            mailed, state = False, f"failed: {e}"
+        said.append(f"email sent to {', '.join(conf['to'])}" if mailed else f"email {state}")
+    if not conf["check_in"]:
+        return bool(mailed), said + ["no check-in: check_in is empty in alerts.json, so nobody is told if an update never runs"]
+    arrived, state = check_in(conf["check_in"], bool(ok and mailed))
+    return bool(mailed and arrived), said + [state if arrived else f"check-in {state}"]
 
 
 def refresh_committees(now, cache, get=fetch.text, pause=0.5):
@@ -174,8 +202,8 @@ def publish(db, ref, now, folder, entries, problems=()):
 
 
 def send_draft(db, now, bulletin, settings_path, send=fetch.send_mail, secret=mail.password, newsletter=None):
-    """Email one bulletin, with the master list page and the to-do list, to the editor in mail.json. Never to the
-    website operator: the editor approves and forwards. -> status, such as "sent to editor@example.org" or "failed: ..."."""
+    """Email one bulletin, with the master list page and the to-do list, to the editor in mail.json, and to no one
+    else. -> status, such as "sent to editor@example.org" or "failed: ..."."""
     try:
         conf = mail.settings(settings_path)
     except ValueError as e:

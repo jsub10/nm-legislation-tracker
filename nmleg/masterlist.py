@@ -4,7 +4,6 @@ One row per bill in a CSV (a spreadsheet saved or exported as CSV):
   bill            HB99
   recommendation  support | oppose
   short_title     optional; the official title is used if blank
-  bill_manager    optional; use when the lead is not the first official sponsor
   what_it_does    plain English
   why             reasons for the recommendation, one per line (or separated by |)
   talking_points  what a caller can say, one per line (or separated by |)
@@ -17,7 +16,7 @@ import re
 
 from .position import bill_id
 
-COLUMNS = ("bill", "recommendation", "short_title", "bill_manager", "what_it_does", "why", "talking_points", "links", "news_words")
+COLUMNS = ("bill", "recommendation", "short_title", "what_it_does", "why", "talking_points", "links", "news_words")
 WRITTEN = {"what_it_does": "description", "why": "reasons", "talking_points": "talking points"}
 
 

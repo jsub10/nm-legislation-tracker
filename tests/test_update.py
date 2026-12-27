@@ -10,7 +10,7 @@ HEADER = ",".join(masterlist.COLUMNS) + "\n"
 
 @pytest.mark.parametrize("rows, status, waiting", [
     ("", 0, True),                                      # no bills yet
-    ("not a bill,support,,,,,,,\n", 1, False),          # a row that cannot be used must not pass quietly
+    ("not a bill,support,,,,,,\n", 1, False),          # a row that cannot be used must not pass quietly
 ])
 def test_an_empty_master_list_writes_and_sends_nothing(tmp_path, monkeypatch, capsys, rows, status, waiting):
     (tmp_path / "master-list.csv").write_text(HEADER + rows)

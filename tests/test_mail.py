@@ -20,7 +20,7 @@ def prepare(tmp_path, conf=CONF):
     db = store.connect(tmp_path / "s.sqlite")
     store.save(db, NOW.isoformat(), SOURCES, {}, [], [], 2027, {})
     store.put(db, "news_status", {"Albuquerque Journal": "failed: HTTP 503", "Source New Mexico": "read"})
-    entry = {"bill": "HB1", "recommendation": "support", "short_title": "", "bill_manager": "", "what_it_does": "d",
+    entry = {"bill": "HB1", "recommendation": "support", "short_title": "", "what_it_does": "d",
              "why": ["w"], "talking_points": ["t"], "links": []}
     _, paths, _ = engine.publish(db, reference(NOW.date()), NOW, tmp_path / "out", {"HB1": entry})
     settings = tmp_path / "mail.json"
@@ -44,7 +44,7 @@ def test_the_draft_goes_to_the_editor_with_three_files_and_every_problem(tmp_pat
     assert msg["Subject"].startswith("Draft for review: February 10, 2027.")
     assert [p.get_filename() for p in msg.iter_attachments()] == [bulletin.name, "master-list.md", "editors-to-do.md"]
     text = msg.get_body(("plain",)).get_content()
-    assert "Nothing has been posted" in text and "forward" in text
+    assert "Nothing has been posted" in text and "forward" not in text
     assert "Written February 10, 2027 at 7:05 PM" in text
     # A failed download or outlet is named, so it never looks like a quiet day.
     assert "hSched021127.pdf: failed: timed out" in text and "Albuquerque Journal: failed: HTTP 503" in text

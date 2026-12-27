@@ -100,6 +100,19 @@ def send_mail(msg, host, port, user, password, timeout=60):
         return None, f"failed: {e}"
 
 
+def check_in(url, ok, timeout=20):
+    """Tell the outside service an update finished, well or badly. Sends nothing else. -> (True or None, status)
+    The service answers 200 "OK (not found)" to a wrong address, so only a plain OK counts."""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url if ok else f"{url}/fail", headers=AGENT), timeout=timeout) as r:
+            said = r.read(200).decode("utf8", "replace").strip()
+    except urllib.error.HTTPError as e:
+        return None, f"failed: HTTP {e.code}"
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        return None, f"failed: {getattr(e, 'reason', e)}"
+    return (True, "checked in") if said == "OK" else (None, f"failed: the service answered {said!r}; check the address in alerts.json")
+
+
 class _Stay(urllib.request.HTTPRedirectHandler):
     """Never follow a redirect: urllib would turn a POST into a GET, and a list of old posts would pass for the new draft."""
     def redirect_request(self, *a):

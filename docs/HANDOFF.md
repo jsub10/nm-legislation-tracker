@@ -22,7 +22,7 @@ Working and tested:
 Not done yet:
 - `master-list.csv` has only its header row. Land of Action has not supplied bills.
 - The tracker has never run during a live session. 2026 was replayed from saved files.
-- The three-times-a-day schedule (`ops/nmleg.plist`, now `update --ghost --mail`) is not switched on.
+- The three-times-a-day schedule (`ops/nmleg.plist`, now `update --ghost --mail --alert`) is not switched on.
 - Since December 27, `ghost.json` on this Mac points at Land of Action's Ghost (`draft` mode, key in the Keychain). A draft of the
   February 6 sample was made there and its test email arrived. The master list page is `state-legislation`; on December 27 it was an
   empty draft, not yet published.
@@ -40,11 +40,10 @@ Not done yet:
 
    Compare with the 2026 "database only" table below, not the one with schedules. Pick the number of days by which most hearings that
    will come have come, while a waiting bill still has a fair chance. Settle it with the user, then edit `data/site.json`.
-2. **Silent failures: do this next** (point 4 of `docs/ARCHITECTURE-REVIEW.md`; put on the list by the user, December 27, 2026). A
-   crashed or missed update sends nothing, so the only sign is an email that does not arrive. Decide with the user how someone finds
-   out when the Mac was asleep, off or offline at an update time, when the update crashed, or when the email itself could not be
-   sent. Settle it before the schedule is switched on, January 4. The Ghost test that stood here is done (see "Working and tested").
-3. **Continue the architecture review** (`docs/ARCHITECTURE-REVIEW.md`). Points 1 and 5 are settled; 4 is step 2 above; 2, 3 and 6 remain.
+2. **Failure alerts: finish the setup.** Built December 27, 2026 (see "Decisions and why"). The email to the Mac's owner was tested for
+   real from a launchd job. Still to do on the Mac: the healthchecks.io check and its address in `alerts.json`, without which a missed
+   update goes unnoticed. Its three-line schedule has not been tried there yet.
+3. **Continue the architecture review** (`docs/ARCHITECTURE-REVIEW.md`). Points 1 and 5 are settled; 4 is built, see step 2; 2, 3 and 6 remain.
 4. **Before January 19, 2027** (prefiling January 4-15, session January 19 to March 20):
    - committee members come from the Legislature's pages: run `doctor` once 2027 assignments are posted
    - new House members and phone numbers, `data/legislators.json` (README lists the districts missing on December 22)
@@ -52,7 +51,7 @@ Not done yet:
    - confirm the Speaker and President pro tempore after the opening-day votes, `leaders` in `data/site.json`
    - set up the email to the editor and send one by hand (`python3 -m nmleg mail`)
    - switch on the schedule for January 4, and run `doctor` when prefiled bills appear
-   - the full list for both operators is in `checklist.md`
+   - the full lists are in `docs/MAC-OWNER.md` and `docs/LAND-OF-ACTION-OWNER.md`
 
 ## Settled by the user, December 27, 2026
 
@@ -96,6 +95,9 @@ Not done yet:
 | The tracker replaces the content of the master list page in Ghost after each update (December 25, 2026) | The user asked to take the website operator out of the routine. Only an existing page found by `master_list_url` is changed, never created; its title and settings stay. Hand edits in Ghost are replaced at the next update, so lasting changes go in `master-list.csv`. The page holds only facts from the Legislature and the editors' own text. Tested on a local Ghost |
 | On that page the tracker replaces only its own block, found by its "Updated ..." line (December 27, 2026) | The user asked for a feature image and text blocks on the page. If the block is missing or there twice, the page is left alone and the failure reported, since guessing could erase someone's work. Tested on Land of Action's draft page |
 | A divider follows each bill in the bulletin and on the page, `#f9c430` (December 27, 2026) | The user asked for it. On the page the colour is in `ops/master-page-style.html`. In the email it is a fixed 2-pixel HTML block, `LINE` in `ghost.py`: a `---` in Markdown came out grey, and Ghost's own Divider is always 1 pixel, which the user found too light |
+| A failed update emails the Mac's owner, and every update checks in with healthchecks.io (December 27, 2026) | The user chose the Mac's owner, who can fix it, not the owner of Land of Action. A Mac that is off cannot report itself, so an outside service must notice. It is told only success or failure. If the alert email fails, the check-in says failed, so the service sends the alert. Unread committee pages and news outlets do not raise an alert: the last good copy, or the bulletin's own note, covers them |
+| No `bill_manager` column (December 27, 2026) | The user asked to remove it. The first official sponsor is shown as the lead |
+| The schedule names Python by its full path (December 27, 2026) | The path it had found Apple's Python 3.9, too old for the tracker |
 | Bulletins name Land of Action as author (December 27, 2026) | The user asked for it. Ghost otherwise names the site's owner. `author` in `ghost.json` holds the staff account's slug, `land` |
 | Newsletters use the master list page's feature image, alt text and caption (December 27, 2026) | The user asked for the same photo in the emails. Taking it from the page keeps it in the editors' hands, with no setting here. Permission to use the first photo was confirmed by the user on December 27, 2026 |
 | The master list page opens with a table of every bill; numbers and titles are bold, titles green `#098E5B` (December 27, 2026) | The user asked for it. Markdown holds no colour, so the green is a style set once in the page's Code injection in Ghost, kept in `ops/master-page-style.html`. It does not reach emails. In the bulletin's table, number and title are instead one bold link to LegiScan, shown in the newsletter's link colour, which is the site's accent, the same green. If that colour is changed in Ghost (Settings, Newsletters), the table changes with it |

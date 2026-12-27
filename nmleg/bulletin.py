@@ -412,14 +412,13 @@ def action_status(item, entry, now):
 def sponsors(bill, entry, ref):
     """Lead sponsor first, with party, email and official page."""
     people = bill.get("people", [])
-    lead = entry["bill_manager"] or (people[0]["name"] if people else "")
-    rows = [f"**Lead: {E(lead)}**"] if entry["bill_manager"] and not any(lead == p["name"] for p in people) else []
-    for p in sorted(people, key=lambda p: p["name"] != lead):
+    rows = []
+    for n, p in enumerate(people):
         l = ref["legislators"].get(p["seat"])
         mail = f", {a('mailto:' + l['email'], l['email'])}" if l and l["email"] else ""
         phone = f", {l['phone']}" if l and l["phone"] else ""
         text = f"{a('https://www.nmlegis.gov/Members/Legislator?SponCode=' + p['code'], p['name'])} ({p['party']}){phone}{mail}"
-        rows.append(f"**Lead:** {text}" if p["name"] == lead else text)
+        rows.append(f"**Lead:** {text}" if n == 0 else text)
     return rows
 
 

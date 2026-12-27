@@ -8,7 +8,7 @@ Written December 24, 2026, as the starting point for reviewing the architecture.
 
 | Input | From | Form | How often |
 |---|---|---|---|
-| `master-list.csv` | Editors | CSV, one row per bill: bill, recommendation, short title, bill manager, what it does, why, talking points, links, news words | Whenever the editors change it |
+| `master-list.csv` | Editors | CSV, one row per bill: bill, recommendation, short title, what it does, why, talking points, links, news words | Whenever the editors change it |
 | Bill database `LegInfo27.zip` | Legislature, downloaded by the tracker | Zipped Access database | Each update; skipped if unchanged |
 | Hearing schedules `hSched…pdf`, `sSched…pdf` | Legislature, downloaded by the tracker | PDF, one per chamber per day, checked 4 days ahead | Each update |
 | Committee pages (22) | Legislature, downloaded by the tracker | Web pages | At most once a day |
@@ -37,23 +37,11 @@ Written December 24, 2026, as the starting point for reviewing the architecture.
 |---|---|
 | The draft email: `editors-to-do.md`, the bulletin, the master list page | An updated `master-list.csv` |
 | | Approval, in draft mode, by publishing the newsletter draft in Ghost as Email only; in send mode, corrections in Ghost |
-| | The master list page, forwarded to the website operator only if the tracker could not update it |
 
-## Website operator (Ghost, landofaction.org)
+## The website (Ghost, landofaction.org)
 
-### Inputs
-
-| Input | From | Form |
-|---|---|---|
-| `master-list.md` | Editor, forwarded only if the tracker could not update the page | Markdown file attached to the email; everything below the first line into a Markdown card |
-
-Since December 25, 2026, bulletins go out as Ghost newsletters and the tracker replaces the master list page's content itself.
-
-### Outputs
-
-| Output | Where |
-|---|---|
-| The master list page, created once and published; the tracker replaces its own block and leaves the rest | landofaction.org, at `master_list_url` |
+Land of Action's owner runs the site too (December 27, 2026). She publishes the master list page once; the tracker then replaces its
+own block after each update and leaves the rest. If an update fails, the Mac's owner is alerted (`docs/MAC-OWNER.md`).
 
 ## Handoffs not settled yet
 

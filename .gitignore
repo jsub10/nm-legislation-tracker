@@ -10,5 +10,6 @@ var/
 # The editors' list, the email and Ghost settings and the client's specification stay on this computer.
 master-list.csv
 mail.json
+alerts.json
 ghost.json
 Heidi's guidance.md

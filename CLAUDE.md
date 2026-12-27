@@ -9,7 +9,8 @@ Read before changing behavior:
 - `docs/INPUTS-OUTPUTS.md`: inputs and outputs for each operator and the editors, and the handoffs not yet settled
 - `Heidi's guidance.md`: the client's specification (local only, not in git). Later decisions in HANDOFF.md override it where they differ
 - `README.md`: how to run and use the tracker
-- `checklist.md`: what each operator does before and during the 2027 session; keep it in step with changes
+- `docs/MAC-OWNER.md` and `docs/LAND-OF-ACTION-OWNER.md`: what each person does before and from January 4, 2027, with every command and
+  setting; keep them in step with changes. `checklist.md` has the key dates
 
 ## Commands
 
@@ -18,6 +19,7 @@ Read before changing behavior:
     python3 -m nmleg update                       # one update; writes var/out/ (live)
     python3 -m nmleg news                         # check the three news outlets only (live)
     python3 -m nmleg bulletin                     # rewrite the output from the last update
+    python3 -m nmleg alert                        # test alert to the Mac's owner and a check-in (live; needs alerts.json)
     python3 -m nmleg mail                         # email the newest bulletin to the editor (live; needs mail.json)
     python3 tools/replay_2026.py var/cache/LegInfo26.accdb pdftest sample/2026-replay    # rebuild the examples
 

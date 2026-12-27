@@ -46,7 +46,7 @@ def web(broken=(), asked=None):
 @pytest.fixture
 def run(tmp_path):
     path = tmp_path / "list.csv"
-    path.write_text(",".join(masterlist.COLUMNS) + '\nSB29,support,Better math teaching,,,,,,math\nSB66,support,Uranium mine cleanup,,,,,,\nSB12,oppose,Physician tax credit,,,,,,\n')
+    path.write_text(",".join(masterlist.COLUMNS) + '\nSB29,support,Better math teaching,,,,,math\nSB66,support,Uranium mine cleanup,,,,,\nSB12,oppose,Physician tax credit,,,,,\n')
     db = store.connect(":memory:")
 
     def go(broken=(), now=NOW, asked=None, limit=N.MAX_PAGES):

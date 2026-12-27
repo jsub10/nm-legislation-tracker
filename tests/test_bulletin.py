@@ -18,7 +18,7 @@ SCHEDULED = {"scheduled": "2027-02-12", "hearing_time": "1:30 PM"}
 
 def entry(side="support", b="HB1", **k):
     """The editors' row for one bill."""
-    return {"bill": b, "recommendation": side, "short_title": "", "bill_manager": "", "what_it_does": "d", "why": ["w"],
+    return {"bill": b, "recommendation": side, "short_title": "", "what_it_does": "d", "why": ["w"],
             "talking_points": ["t"], "links": [], **k}
 
 
@@ -58,7 +58,7 @@ def waiting(days, side="support", now=NOW, heard=None, **k):
 def test_reading_the_list(tmp_path):
     f = tmp_path / "m.csv"
     f.write_text("\ufeff" + ",".join(masterlist.COLUMNS) + "\n"
-                 + 'hb 99,Support,,,d,"a\nb",t1 | t2,"Story (2027-01-29) https://x.org/a"\nHB5,maybe,,,,,,\nfoo,support,,,,,,\nHB99,oppose,,,,,,\n,,,,,,,\n', encoding="utf8")
+                 + 'hb 99,Support,,d,"a\nb",t1 | t2,"Story (2027-01-29) https://x.org/a"\nHB5,maybe,,,,,\nfoo,support,,,,,\nHB99,oppose,,,,,\n,,,,,,\n', encoding="utf8")
     e, bad = masterlist.read(f)
     assert list(e) == ["HB99"] and e["HB99"]["why"] == ["a", "b"] and e["HB99"]["talking_points"] == ["t1", "t2"]
     assert e["HB99"]["links"] == [{"title": "Story", "url": "https://x.org/a", "date": "2027-01-29"}] and len(bad) == 3
@@ -215,8 +215,7 @@ def test_master_page_keeps_finished_bills_and_names_the_lead():
     page = B.master_page({"HB1": entry()}, items, REF, NOW)
     assert "It is now law." in page and "full House 66-3; full Senate 40-2" in page and "## [HB 1](https://legiscan.com/NM/bill/HB1/2027)" in page
     assert page.index("Lead:") < page.index("Chandler") < page.index("Nava")
-    page = B.master_page({"HB1": entry(bill_manager="Nava, Cindy")}, items, REF, NOW)
-    assert page.index("Lead:") < page.index("Nava") < page.index("Chandler")
+    assert page.count("Lead:") == 1
 
 
 def test_master_page_opens_with_a_table_of_every_bill_in_page_order():

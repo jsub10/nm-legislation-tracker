@@ -43,7 +43,6 @@ It is not in git. On a new computer, start it from the header row of `sample/exa
 | bill | HB99 |
 | recommendation | support or oppose |
 | short_title | optional; the official title is used if blank |
-| bill_manager | optional; use when the lead is not the first official sponsor |
 | what_it_does | plain English |
 | why | reasons, one per line (or separated by a vertical bar) |
 | talking_points | one per line (or separated by a vertical bar) |
@@ -108,7 +107,7 @@ editor, and to no one else. Its subject and first lines follow what happened in 
 Ghost), `To approve in Ghost:` (publishing the draft is the approval), `No newsletter:` (with the reason, when the update was not
 due to make one), `Newsletter problem:` (when Ghost failed), or `Draft for review:` when the update ran without `--ghost`. It names
 any source or news outlet that could not be read, says what Ghost did with the newsletter and the master list page, and repeats the
-editors' to-do list. Only if the page could not be updated does the editor forward it to the website operator.
+editors' to-do list.
 
 Set it up once on the tracker's Mac:
 
@@ -126,7 +125,7 @@ Set it up once on the tracker's Mac:
 `python3 -m nmleg mail` sends the newest bulletin in `var/out/` at any time, for example after `bulletin` rewrites it.
 
 If the email cannot be sent, the update still writes its files, and the log says why on a line starting `mail`. A missing email at
-an update time means something went wrong: the operator checks `var/update.log`.
+an update time means something went wrong: the Mac's owner gets an alert (`docs/MAC-OWNER.md`).
 
 ## Ghost newsletter
 
@@ -206,7 +205,8 @@ Portal does not show, and also a label: give your own member record the label `t
 
     python3 -m nmleg update                          # download, compare with the last run, check the news, write the output
     python3 -m nmleg update --mail                   # the same, then email the new bulletin to the editor
-    python3 -m nmleg update --ghost --mail           # the same, with the Ghost newsletter first (what the schedule runs)
+    python3 -m nmleg update --ghost --mail --alert   # the same, with the Ghost newsletter first, and an alert if it fails (what the schedule runs)
+    python3 -m nmleg alert                           # send a test alert to the Mac's owner
     python3 -m nmleg bulletin                        # rewrite the output from the last update, e.g. after editing the list
     python3 -m nmleg mail                            # email the newest bulletin to the editor now
     python3 -m nmleg ghost                           # put the newest bulletin into Ghost as a newsletter (see "Ghost newsletter")
@@ -287,8 +287,7 @@ Every update writes the bulletin and emails the editor. With `--ghost`, which th
 A draft made in `draft` mode counts as the day's newsletter; a failed send does not, so the next update tries again. The log and
 the editor's email give the reason each time. `nmleg ghost` run by hand ignores the rule.
 
-`ops/nmleg.plist` schedules these on a Mac, each followed by the Ghost newsletter and the email to the editor; the instructions are inside it. Set up the
-email first. It is not switched on yet.
+`ops/nmleg.plist` schedules these on a Mac, each followed by the Ghost newsletter and the email to the editor; the instructions are in `docs/MAC-OWNER.md`. It is not switched on yet.
 
 ## File structure
 
@@ -304,7 +303,11 @@ email first. It is not switched on yet.
     ops/nmleg.plist          the Mac schedule for three updates a day, each put into Ghost and emailed to the editor
     ops/mail.example.json    a template for mail.json
     ops/ghost.example.json   a template for ghost.json
-    checklist.md             what to do before and during the 2027 session, for each operator
+    ops/alerts.example.json  a template for alerts.json
+    alerts.json              who is told when an update fails (not in git; see docs/MAC-OWNER.md)
+    checklist.md             key dates of the 2027 session
+    docs/MAC-OWNER.md        for the Mac's owner: what to do and when, every command, input and setting
+    docs/LAND-OF-ACTION-OWNER.md   for Land of Action's owner: the bill list, checking and publishing
     docs/HANDOFF.md          status, decisions and why, next steps, known gaps
     docs/DATA-SOURCES.md     official file formats, codes and traps
     docs/INPUTS-OUTPUTS.md   what goes in and comes out for each operator and the editors
@@ -330,6 +333,7 @@ Each module uses only those above it in this list:
 | `bulletin.py` | the bulletin and master list page, as Markdown for a Ghost Markdown card |
 | `store.py` | saves and loads `var/nmleg.sqlite` |
 | `mail.py` | the draft email to the editor: settings, the Keychain password, the message and its attachments |
+| `alert.py` | the alert to the Mac's owner when an update fails, and its settings |
 | `ghost.py` | the bulletin as a Ghost newsletter: settings, the Keychain key, the signed token, the requests; pure |
 | `engine.py` | one update, start to finish: connects the modules above to the network and the store |
 | `__main__.py` | the command line |
@@ -360,6 +364,8 @@ The tests need no network. They run against saved schedules and pages shaped lik
 | `tests/test_news.py` | finding bill numbers in text, reading each outlet, archives after a gap, refused pages, keeping editors in charge |
 | `tests/test_mail.py` | the draft email to the editor: recipients, attachments, failed sources named, missing settings or password reported |
 | `tests/test_ghost.py` | the Ghost newsletter: token, Markdown card, send, schedule, draft mode and the toggle, never sending twice, every failure reported |
+| `tests/test_alert.py` | failure alerts: every way an update can end, the email, the check-in |
+| `tests/test_update.py` | the scheduled update with an empty master list |
 | `tests/common.py` | shared test data: a bill, a hearing, the saved schedules and one update |
 | `tests/fixtures/` | nine 2026 schedules as text, and three committee pages (House Judiciary, House Rules, Senate Judiciary) |
 
@@ -371,7 +377,7 @@ After changing what the bulletin says, rebuild `sample/2026-replay/` and read th
 
 ## Update before the session
 
-`checklist.md` has the full list for both operators, with dates. In short:
+`docs/MAC-OWNER.md` has the full list, with dates. In short:
 
 1. Committee members update themselves from the Legislature's pages. Run `doctor` once 2027 assignments are posted and check
    that it reads all 22 committees.

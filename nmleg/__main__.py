@@ -1,9 +1,12 @@
-"""python -m nmleg update | bulletin | news | mail | ghost | doctor"""
+"""python -m nmleg update | bulletin | news | mail | ghost | alert | doctor"""
 import argparse
+import contextlib
 import datetime as dt
 import pathlib
+import sys
+import traceback
 
-from . import committees, engine, ghost, leginfo, mail, masterlist, news, store
+from . import alert, committees, engine, ghost, leginfo, mail, masterlist, news, store
 from .times import MT, next_run, session, show
 
 
@@ -17,6 +20,8 @@ def parser():
     u.add_argument("--schedules", nargs="*", help="read saved schedule files (.pdf or .txt, named hSched... or sSched...)")
     u.add_argument("--mail", action="store_true", help="email the new bulletin to the editor (settings in mail.json)")
     u.add_argument("--ghost", action="store_true", help="put the new bulletin into Ghost as a newsletter (settings in ghost.json)")
+    u.add_argument("--alert", action="store_true", help="tell the Mac's owner if this update fails, and check in (settings in alerts.json)")
+    s.add_parser("alert", help="send a test alert and a check-in now")
     b = s.add_parser("bulletin", help="write the bulletin and master list page from the last update")
     w = s.add_parser("news", help="check the three news outlets now and list what mentions your bills")
     w.add_argument("--since", type=dt.date.fromisoformat, help="also read the outlets' archives from this date, e.g. 2027-01-19")
@@ -41,6 +46,37 @@ def main():
     cache = args.home / "cache"
     if args.cmd == "doctor":
         return doctor(now, cache)
+    if args.cmd == "alert":
+        return report(True, "", now, test=True)
+    if getattr(args, "alert", False):
+        return watched(lambda: run(args, now, cache), now)
+    return run(args, now, cache)
+
+
+def watched(job, now):
+    """Run an update; whatever happens, crash included, check in, and email the Mac's owner if it failed. -> exit status"""
+    out = alert.Tee(sys.stdout)
+    with contextlib.redirect_stdout(out):
+        try:
+            failed = job() or 0
+        except SystemExit as e:                 # how the commands stop with a plain reason
+            failed = 1 if e.code else 0
+            if isinstance(e.code, str):
+                print(e.code)
+        except Exception:
+            failed = 1
+            print(f"failed: the update crashed\n{traceback.format_exc()}")
+    return max(int(failed), report(not failed, out.text(), now))
+
+
+def report(ok, output, now, test=False):
+    """Send the alert and the check-in, and say how that went. -> exit status"""
+    good, said = engine.report_update(ok, output, now, engine.alert_settings(), engine.mail_settings(), test)
+    print(*(f"{'alert':<12} {s}" for s in said), sep="\n")
+    return int(not good)
+
+
+def run(args, now, cache):
     args.home.mkdir(parents=True, exist_ok=True)
     db = store.connect(args.home / "nmleg.sqlite")
     path = getattr(args, "list", None) or engine.master_list()
@@ -78,6 +114,7 @@ def update(db, now, args, path):
     live = sum(i["position"]["stage"] != "done" for i in items)
     print(f"{live} live bills, {len(hearings)} hearings, {len(events)} changes. Next update {show(next_run(now))}.")
     failed, notes = check(db)                   # earlier newsletters first: a missed scheduled send must not go unnoticed
+    failed |= int(bool(alert.unread(sources)))
     if path.exists() and masterlist.read(path) == ({}, []):     # still waiting for the first bill: not a failure
         if args.ghost or args.mail:
             print("Nothing goes to Ghost or by email until the master list has a bill.")

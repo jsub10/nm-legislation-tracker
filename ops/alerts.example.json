@@ -1,0 +1,5 @@
+{
+ "_about": "Copy to alerts.json in the project folder and fill in. to: the Mac's owner, told when an update fails; sent from the account in mail.json. check_in: the ping address of a check at healthchecks.io, which emails when an update fails or never reports in; empty means a missed update goes unnoticed. Anyone with the address can fake a check-in, so alerts.json stays out of git.",
+ "to": "mac-owner@example.org",
+ "check_in": ""
+}

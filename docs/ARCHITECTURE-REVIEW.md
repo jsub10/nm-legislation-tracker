@@ -28,7 +28,7 @@ and 6 open.** Suggested next: 4, then 3, as a missed or crashed update now means
    when that copy is out of date. Open handoff 3.
 3. **One Mac does everything.** If it sleeps, loses its network or is off, updates run late or not at all. Its `var/nmleg.sqlite` is
    the tracker's only memory.
-4. **Silent failures.** A crashed update sends nothing. The only signal is an email that does not arrive.
+4. **Silent failures.** Settled December 27, 2026: failure alerts, `docs/MAC-OWNER.md`. Before that: a crashed update sends nothing. The only signal is an email that does not arrive.
 5. **The website side.** Every bulletin is a new post, and the master list page is replaced by hand each time. Unknown whether Land
    of Action also sends bulletins as Ghost newsletters, which limits the format (links within a page already failed in Ghost and in
    email). Open handoff 4 (the master list page's address).

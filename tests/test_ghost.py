@@ -546,13 +546,13 @@ def test_a_draft_counts_as_the_days_newsletter(tmp_path):
 ])
 def test_the_editors_email_follows_the_approval_model(tmp_path, ghost_line, subject, says):
     """Decided December 25: in draft mode publishing in Ghost is the approval; in send mode nothing is approved first and the
-    editor corrects in Ghost. The master list page still goes to the website operator."""
+    editor corrects in Ghost. She also runs the site (December 27, 2026), so she is never told to forward anything."""
     bulletin = tmp_path / "bulletin-2027-02-10-0600.md"
     bulletin.write_text(BULLETIN)
     m = mail.message({"to": ["e@x.org"], "from": "t@x.org"}, bulletin, [], {}, dt.datetime(2027, 2, 10, 6, 5, tzinfo=MT), ghost_line)
     text = m.get_body(("plain",)).get_content()
     assert m["Subject"] == f"{subject}: February 10, 2027. Two Bills Need Action"
-    assert all(s in text for s in says) and "master list page to the website operator" in text
+    assert all(s in text for s in says) and "master list page on the website was not touched" in text and "website operator" not in text
     assert "forward the bulletin" not in text.lower()
 
 
@@ -678,7 +678,7 @@ def test_the_page_slug_comes_from_its_address():
 
 @pytest.mark.parametrize("page_line, says", [("master list page: updated https://x/legislation/", "has been updated"),
                                              ("master list page: unchanged", "already matched"),
-                                             ("master list page: failed: HTTP 503", "could not be updated in Ghost (see below): forward it")])
+                                             ("master list page: failed: HTTP 503", "could not be updated (see below), so it may be out of date")])
 def test_the_editors_email_says_what_happened_to_the_master_list_page(tmp_path, page_line, says):
     bulletin = tmp_path / "bulletin-2027-02-10-0600.md"
     bulletin.write_text(BULLETIN)

@@ -1,7 +1,7 @@
 """The email that takes each new bulletin to the editor, and only the editor. Building it is pure; sending is in fetch.py.
 
 Approval (decided December 25, 2026): in Ghost's draft mode the editor approves by publishing the draft in Ghost; in send mode the
-tracker sends on its own and the editor corrects in Ghost if needed. The master list page goes to the website operator by hand."""
+tracker sends on its own and the editor corrects in Ghost if needed. The editor is Land of Action's owner, who also runs the site."""
 import datetime as dt
 import email.message
 import email.utils
@@ -67,8 +67,8 @@ def opening(newsletter):
     page = next((l.removeprefix("master list page: ") for l in lines if l.startswith("master list page: ")), "")
     master = ("The master list page on the website has been updated." if page.startswith("updated") else
               "The master list page on the website already matched." if page.startswith("unchanged") else
-              "The master list page could not be updated in Ghost (see below): forward it to the website operator." if page else
-              "Forward the master list page to the website operator.")
+              "The master list page on the website could not be updated (see below), so it may be out of date. The next update tries again." if page else
+              "The master list page on the website was not touched.")
     if mine.startswith(("sent", "scheduled")):
         return ("This bulletin has gone to subscribers as a Ghost newsletter, or is scheduled to. The tracker is set to send on its "
                 "own, so it was not approved first.",
@@ -87,7 +87,7 @@ def opening(newsletter):
         return (f"The newsletter did not go as planned: {mine}. Nothing has gone to subscribers unless Ghost says otherwise below.",
                 f"Check it in Ghost from the link below; the bulletin is attached. {master}", "Newsletter problem")
     return ("This draft is for you to review. Nothing has been posted or sent.",
-            f"If it is right, {master[0].lower()}{master[1:]} If not, reply with corrections.", "Draft for review")
+            f"{master} The bulletin and the page are attached.", "Draft for review")
 
 
 def message(conf, bulletin, sources, outlets, now, newsletter=None):
