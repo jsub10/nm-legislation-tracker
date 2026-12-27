@@ -62,7 +62,8 @@ These are also the open questions in `docs/HANDOFF.md`:
 1. Settled December 24, 2026: each scheduled update emails the files to the editor only. Settled December 25: bulletins go out as
    Ghost newsletters, and the tracker replaces the master list page's content in Ghost after each update.
 2. Settled December 25, 2026: approval depends on `mode` in `ghost.json`. In `draft` mode the editor publishing the draft in Ghost
-   is the approval; in `send` mode nothing is approved first and the editor corrects in Ghost. Still to settle with Land of Action:
-   which mode, and who the editor is (her address goes in `mail.json`).
-3. Where the master list lives. A Google Sheet was suggested; the tracker reads a CSV, so someone exports it.
+   is the approval; in `send` mode nothing is approved first and the editor corrects in Ghost. Settled
+   December 27: `draft` for the first few days, then `send`. The owner of Land of Action is both editor and website operator.
+3. Settled December 27, 2026: the master list is `master-list.csv` in the project folder on the tracker's Mac. While it has no bills,
+   nothing is written, and nothing goes to Ghost or by email.
 4. Settled December 27, 2026: the master list page's address is `https://www.landofaction.org/state-legislation/`, in `site.json`.

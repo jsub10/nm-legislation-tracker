@@ -6,11 +6,14 @@ Two people share the work:
 - **Website operator**: creates the master list page once and looks after the site. The tracker replaces the page's content after
   each update, and bulletins go out as Ghost newsletters, not posts.
 
+One person, Land of Action's owner, is in charge of all its content (December 27, 2026). She is the editor and the website operator
+below.
+
 Key dates for 2027:
 
 | Date | What happens |
 |---|---|
-| January 4-15 | Bills can be prefiled |
+| January 4-15 | Bills can be prefiled; the three daily updates start January 4 |
 | January 19 | Session opens (noon); opening-day votes for Speaker and President pro tempore |
 | March 17 | From here, bills reaching the governor have until April 9 |
 | March 20 | Session ends (noon) |
@@ -26,19 +29,22 @@ to the editor, and to no one else.
 
 ### Decisions to get from Land of Action (both)
 
-- [ ] Draft or send mode: does the editor approve each newsletter in Ghost before it goes, or does the tracker send it? Who the
-      editor is, her email address, and an Admin account for the tracker's Ghost key.
-- [ ] Where the master list lives (a shared Google Sheet was suggested), and who exports it to `master-list.csv`.
-- [ ] The master list page's real address on landofaction.org.
-- [ ] Whether a supported bill counts as stalled after 7 days without a hearing (4 in the last two weeks).
+- [x] Draft or send mode: draft for the first few days, then `send`. The owner is the editor.
+- [ ] Confirm the address in `mail.json` is the owner's.
+- [x] Where the master list lives: `master-list.csv` in the project folder on the tracker's Mac. Until it has a bill, nothing goes to
+      Ghost or by email.
+- [x] The master list page's real address on landofaction.org: `/state-legislation/`.
+- [x] A supported bill counts as stalled after 7 days without a hearing (4 in the last two weeks), for now.
 
 ### Claude operator
 
 By early January:
 
+- [ ] Silent failures: agree how someone finds out when an update did not run, crashed or could not send its email, and build it
+      before the schedule is switched on (`docs/HANDOFF.md`, step 2).
 - [ ] `git pull` on the tracker's Mac. Check that `brew list mdbtools poppler` shows both, and that `python3 -m pytest -q` passes.
 - [x] Put the master list page's address in `master_list_url` in `data/site.json`.
-- [ ] Settle the stalled limit. 2027 is a 60-day session, like 2025; the current 7 days came from 2026's 30 days. Follow step 1 of
+- [ ] Later, if wanted: check the stalled limit. 2027 is a 60-day session, like 2025; the current 7 days came from 2026's 30 days. Follow step 1 of
       "Next steps" in `docs/HANDOFF.md` (`tools/measure_waits.py` on the 2025 database), agree a number with Land of Action, and
       edit `stalled_days` and `stalled_days_late` in `data/site.json`.
 - [ ] Ask Claude to keep `docs/HANDOFF.md` current as decisions are made.
@@ -62,8 +68,9 @@ During prefiling (January 4-15):
       `mode` at `draft`. Follow "Ghost newsletter" in `README.md`. Check a draft in Ghost's editor, then a test send to yourself.
 - [ ] Before switching on the schedule, check `ghost.json`: it must point at Land of Action's site, and `mode` decides whether each
       update only makes a draft or sends to every subscriber. At most two a day: each morning, and at midday only if something changed.
-- [ ] Switch on the three daily updates (6:00 AM, 11:30 AM, 7:00 PM): follow the instructions at the top of `ops/nmleg.plist`. Set the
+- [ ] For January 4, switch on the three daily updates (6:00 AM, 11:30 AM, 7:00 PM): follow the instructions at the top of `ops/nmleg.plist`. Set the
       Mac never to sleep while plugged in, or updates and emails run late, when it wakes. Each update emails the editor.
+- [ ] After the owner has checked and published bulletins for a few days and is content, set `mode` to `send` in `ghost.json`.
 - [ ] Back up `var/nmleg.sqlite` (the tracker's memory between runs).
 
 After opening day (January 19-20):
@@ -75,7 +82,8 @@ After opening day (January 19-20):
 
 ### Website operator
 
-- [ ] Create the master list page on landofaction.org at the agreed address, with any title, and publish it. Its address goes in
+- [ ] Create the master list page on landofaction.org at the agreed address, with any title. Publish it once the first real list
+      on it has been checked; from then on every update changes it live. Its address goes in
       `master_list_url` in `data/site.json`. The tracker replaces its own block after each update: edits inside it do
       not last. A feature image, and text, images or buttons above or below the block, stay. Do not change the page's address.
 - [ ] Practise once with `sample/2026-replay/bulletin-2026-02-06.md`: paste everything below its first line into a Ghost Markdown

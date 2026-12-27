@@ -78,6 +78,10 @@ def update(db, now, args, path):
     live = sum(i["position"]["stage"] != "done" for i in items)
     print(f"{live} live bills, {len(hearings)} hearings, {len(events)} changes. Next update {show(next_run(now))}.")
     failed, notes = check(db)                   # earlier newsletters first: a missed scheduled send must not go unnoticed
+    if path.exists() and masterlist.read(path) == ({}, []):     # still waiting for the first bill: not a failure
+        if args.ghost or args.mail:
+            print("Nothing goes to Ghost or by email until the master list has a bill.")
+        return failed
     if args.ghost:
         bad, state = daily(db, now, written, ref["site"]["master_list_url"])
         failed |= bad

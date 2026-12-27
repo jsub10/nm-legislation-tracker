@@ -31,7 +31,7 @@ Not done yet:
 
 ## Next steps
 
-1. **Confirm the stalled threshold with 2025 data.** 7 days is based on 2026, a 30-day session. 2027 runs 60 days, like 2025. If the
+1. **Confirm the stalled threshold with 2025 data** (not urgent: the user is content with the current limits for now). 7 days is based on 2026, a 30-day session. 2027 runs 60 days, like 2025. If the
    zip is not in `var/cache` yet:
 
        curl -o var/cache/LegInfo25.zip "https://www.nmlegis.gov/Sessions/25%20Regular/other/LegInfo25.zip"
@@ -40,28 +40,36 @@ Not done yet:
 
    Compare with the 2026 "database only" table below, not the one with schedules. Pick the number of days by which most hearings that
    will come have come, while a waiting bill still has a fair chance. Settle it with the user, then edit `data/site.json`.
-2. **Ghost: test on Land of Action's site.** Everything a local Ghost can test has passed (see `docs/ARCHITECTURE-REVIEW.md`,
-   "Decided and found, December 25"). Next, with Land of Action's agreement and an Admin account: point `ghost.json` at
-   `https://land-of-action.ghost.io` with the key in the Keychain; make a draft and use Ghost's "Send test email"; then one real send
-   to a hidden test newsletter with `"segment": "label:tracker-test"`; then update a test page with the master list; then delete
-   the test newsletter. Also get from them: draft or send mode, the editor, and the master list page's address.
-3. **Continue the architecture review** (`docs/ARCHITECTURE-REVIEW.md`). Points 1 and 5 are settled; 2, 3, 4 and 6 remain.
+2. **Silent failures: do this next** (point 4 of `docs/ARCHITECTURE-REVIEW.md`; put on the list by the user, December 27, 2026). A
+   crashed or missed update sends nothing, so the only sign is an email that does not arrive. Decide with the user how someone finds
+   out when the Mac was asleep, off or offline at an update time, when the update crashed, or when the email itself could not be
+   sent. Settle it before the schedule is switched on, January 4. The Ghost test that stood here is done (see "Working and tested").
+3. **Continue the architecture review** (`docs/ARCHITECTURE-REVIEW.md`). Points 1 and 5 are settled; 4 is step 2 above; 2, 3 and 6 remain.
 4. **Before January 19, 2027** (prefiling January 4-15, session January 19 to March 20):
    - committee members come from the Legislature's pages: run `doctor` once 2027 assignments are posted
    - new House members and phone numbers, `data/legislators.json` (README lists the districts missing on December 22)
    - which committees make speakers sign up ahead, `signup_hours` in `data/site.json`
    - confirm the Speaker and President pro tempore after the opening-day votes, `leaders` in `data/site.json`
    - set up the email to the editor and send one by hand (`python3 -m nmleg mail`)
-   - set up `ghost.json` for Land of Action's site and test as in step 2
-   - run `doctor` when prefiled bills appear, then switch on the schedule
+   - switch on the schedule for January 4, and run `doctor` when prefiled bills appear
    - the full list for both operators is in `checklist.md`
 
-## Questions for Heidi
+## Settled by the user, December 27, 2026
 
-- Draft or send mode: should the editor approve each newsletter in Ghost before it goes, or should the tracker send it? Who is the
-  editor? Her email address is needed for `mail.json`.
-- Where will the master list live? A shared Google Sheet was suggested. The tracker reads a CSV today.
-- Are 7 days, and 4 late in the session, the right limits for a stalled bill?
+- One person at Land of Action, the owner, is in charge of all its content. "Editor", "editors" and "website operator" in these
+  files all mean her.
+- The three daily updates start January 4, 2027.
+- The master list is `master-list.csv` in the project folder on this Mac. While it has no bills, no bulletin or page is written and
+  nothing goes to Ghost or by email; the update counts as a success. From the first bill on, both are written and put in Ghost.
+- For the first few days the owner checks the bulletin draft and publishes it as Email only, and checks the master list page and
+  publishes it on the site (the user also calls this page "the newsletter"). After that both are automatic: `mode` becomes `send`
+  in `ghost.json`. The page needs no switch: once published, each update changes it live, with no check first.
+- The stalled limits stay at 7 days, and 4 late in the session, for now.
+
+## Questions for Land of Action
+
+- Is the address in `mail.json` the owner's?
+- The bills themselves, with recommendations, reasons and talking points.
 
 ## Decisions and why
 
