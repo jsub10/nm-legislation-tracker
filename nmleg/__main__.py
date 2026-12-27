@@ -53,7 +53,7 @@ def main():
     elif args.cmd == "ghost":
         return newsletter(db, now, args.bulletin or mail.latest(args.home / "out"),
                           "draft" if args.draft else "send" if args.send or args.schedule else None, args.schedule,
-                          resend=args.resend)
+                          resend=args.resend, page_url=engine.reference(now.date(), cache)["site"]["master_list_url"])
     elif args.cmd == "news":
         check_news(db, now, path, args.since)
         show_news(db, now, path)
@@ -79,7 +79,7 @@ def update(db, now, args, path):
     print(f"{live} live bills, {len(hearings)} hearings, {len(events)} changes. Next update {show(next_run(now))}.")
     failed, notes = check(db)                   # earlier newsletters first: a missed scheduled send must not go unnoticed
     if args.ghost:
-        bad, state = daily(db, now, written)
+        bad, state = daily(db, now, written, ref["site"]["master_list_url"])
         failed |= bad
         notes.append(f"this bulletin: {state}")
         if written:
@@ -100,25 +100,25 @@ def check(db):
     return int(any(not s.startswith(("sent", "scheduled")) for _, s in found)), [f"{n}: {s}" for n, s in found]
 
 
-def daily(db, now, bulletin):
+def daily(db, now, bulletin, page_url=None):
     """The scheduled update's newsletter: one each morning, a second at midday only if something changed, none at night.
     -> (exit status, status line)"""
     if not bulletin:
         state = "not sent: there is no bulletin to send"
     else:
-        why, sent = engine.daily_newsletter(db, now, bulletin, engine.ghost_settings())
+        why, sent = engine.daily_newsletter(db, now, bulletin, engine.ghost_settings(), page_url=page_url)
         state = f"{sent} ({why})" if sent else f"no newsletter this time: {why}"
     print(f"{'ghost':<12} {state}")
     return int(not state.startswith(("sent", "scheduled", "draft", "no newsletter"))), state
 
 
-def newsletter(db, now, bulletin, mode, clock, report=False, resend=False):
+def newsletter(db, now, bulletin, mode, clock, report=False, resend=False, page_url=None):
     """Put a bulletin into Ghost and say how it went. -> exit status (1 when it did not go as asked), and the status with report"""
     try:
         when = ghost.at(clock, now) if clock else None
     except ValueError:
         raise SystemExit(f"--schedule takes a time such as 06:00, not {clock!r}")
-    state = (engine.send_newsletter(db, bulletin, engine.ghost_settings(), mode, when, resend=resend) if bulletin
+    state = (engine.send_newsletter(db, bulletin, engine.ghost_settings(), mode, when, resend=resend, page_url=page_url) if bulletin
              else "not sent: there is no bulletin to send")
     print(f"{'ghost':<12} {state}")
     failed = 0 if state.startswith(("sent", "scheduled", "draft")) else 1

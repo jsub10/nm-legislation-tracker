@@ -75,11 +75,18 @@ def lexical(body):
     return json.dumps({"root": {"children": [card], "direction": None, "format": "", "indent": 0, "type": "root", "version": 1}})
 
 
-def draft(markdown):
+def photo(page):
+    """The feature image of a Ghost page with its description and caption, as fields for a newsletter's post. {} when it has none."""
+    fields = ("feature_image", "feature_image_alt", "feature_image_caption")
+    return {k: page[k] for k in fields if page.get(k)} if page.get("feature_image") else {}
+
+
+def draft(markdown, image=None):
     """The request body that creates the newsletter as a draft, already marked email-only, so someone finishing it by hand in
-    Ghost is not offered to put it on the site."""
+    Ghost is not offered to put it on the site. image: what photo() gave; Ghost shows it at the top of the email."""
     title, body = split(markdown)
-    return {"posts": [{"title": title or "Bills that need action", "lexical": lexical(body), "status": "draft", "email_only": True}]}
+    return {"posts": [{"title": title or "Bills that need action", "lexical": lexical(body), "status": "draft", "email_only": True,
+                       **(image or {})}]}
 
 
 def release(conf, post, when=None):

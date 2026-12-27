@@ -41,6 +41,8 @@ The Senate Finance Committee decides next. It is the only Senate committee for t
 • **Source New Mexico:** nothing found on this bill\
 • **Albuquerque Journal:** [As lawmakers ready to move quickly on bonding bill, report finds NM road deficiencies have high cost](https://www.abqjournal.com/news/as-lawmakers-ready-to-move-quickly-on-bonding-bill-report-finds-nm-road-deficiencies-have-high-cost/2961924) (Jan 16, 2026)
 
+---
+
 ## [SB 8](https://legiscan.com/NM/bill/SB8/2026): **Behavioral health trust fund**
 
 **No Action Needed as of January 21, 2026**\
@@ -68,6 +70,8 @@ It is being checked and routed to committees. No vote on its merits yet. Senate 
 • **Santa Fe New Mexican:** [Background: billion-dollar behavioral health trust fund passes Senate (2025 session)](https://www.santafenewmexican.com/news/legislature/billion-dollar-behavioral-health-trust-fund-passes-senate/article_4be3410e-eaf5-11ef-91e3-878c2365222e.html) (Feb 14, 2025)\
 • **Source New Mexico:** [Background: Senate approves state budget with $100 million for the fund (2025 session)](https://sourcenm.com/2025/03/19/new-mexico-senate-approves-state-budget-for-upcoming-year/) (Mar 19, 2025)\
 • **Albuquerque Journal:** [Background: Senate approves behavioral health package (2025 session)](https://www.abqjournal.com/news/article_4f1dc4ba-eb0a-11ef-ba1d-3779878c0568.html) (Feb 14, 2025)
+
+---
 
 ## [SB 12](https://legiscan.com/NM/bill/SB12/2026): **Physician tax credit**
 
@@ -97,6 +101,8 @@ The Senate Tax, Business & Transportation Committee decides next. It is the firs
 • **Source New Mexico:** nothing found on this bill\
 • **Albuquerque Journal:** nothing found on this bill
 
+---
+
 ## [SB 29](https://legiscan.com/NM/bill/SB29/2026): **Better math teaching**
 
 **No Action Needed as of January 21, 2026**\
@@ -122,3 +128,5 @@ It is being checked and routed to committees. No vote on its merits yet. Senate 
 • **Santa Fe New Mexican:** nothing found on this bill\
 • **Source New Mexico:** nothing found on this bill\
 • **Albuquerque Journal:** nothing found on this bill
+
+---

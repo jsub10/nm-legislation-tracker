@@ -663,3 +663,42 @@ def test_the_editors_email_says_what_happened_to_the_master_list_page(tmp_path, 
     text = mail.message({"to": ["e@x.org"], "from": "t@x.org"}, bulletin, [], {}, dt.datetime(2027, 2, 10, 6, 5, tzinfo=MT), notes)
     text = text.get_body(("plain",)).get_content()
     assert says in text and ("forward" in text) == ("forward" in says)
+
+
+# The newsletter's photo: the master list page's feature image (decided December 27, 2026).
+
+PHOTO = {"feature_image": "https://x/roundhouse.jpg", "feature_image_alt": "The State Capitol", "feature_image_caption": "Photo: A. Person"}
+
+
+def with_page(page, state="ok"):
+    """fake_ghost, which also answers for the master list page."""
+    request, log, posts = fake_ghost()
+    def both(method, url, token, version, body=None):
+        if "/pages/slug/legislation/" in url:
+            assert method == "GET"
+            return ({"pages": [page]}, "ok") if page else (None, state)
+        return request(method, url, token, version, body)
+    return both, posts
+
+
+def with_photo(tmp_path, page, mode="draft", state="ok"):
+    db, bulletin, settings = prepare(tmp_path)
+    request, posts = with_page(page, state)
+    said = engine.send_newsletter(db, bulletin, settings, mode, request=request, secret=keychain(), clock=CLOCK, wait=lambda s: None, page_url=URL)
+    return said, posts["p1"]
+
+
+def test_the_newsletter_takes_the_pages_photo_with_its_description_and_credit(tmp_path):
+    said, post = with_photo(tmp_path, {"slug": "legislation", **PHOTO})
+    assert {k: post[k] for k in PHOTO} == PHOTO and post["email_only"] and "photo" not in said
+
+
+def test_a_page_without_a_photo_gives_a_newsletter_without_one(tmp_path):
+    said, post = with_photo(tmp_path, {"slug": "legislation", "feature_image": None, "feature_image_caption": "left over"})
+    assert not any(k in post for k in PHOTO) and "photo" not in said
+
+
+@pytest.mark.parametrize("mode, starts", [("draft", "draft ready"), ("send", "sent")])
+def test_a_photo_that_cannot_be_read_is_reported_and_never_stops_the_newsletter(tmp_path, mode, starts):
+    said, post = with_photo(tmp_path, None, mode, "failed: HTTP 503")
+    assert said.startswith(starts) and "no photo" in said and "HTTP 503" in said and "feature_image" not in post

@@ -43,6 +43,8 @@ Both the House and Senate passed it. The governor now decides whether to sign or
 • **Source New Mexico:** [NM Legislature day 9 recap: 'White Coat Day'; housing assistance; ICE detention ban](https://sourcenm.com/2026/01/28/nm-legislature-day-9-recap-white-coat-day-housing-assistance-ice-detention-ban/) (Jan 28, 2026); [NM Legislature day 4 recap: Impending winter storm cancels committee hearing](https://sourcenm.com/2026/01/23/nm-legislature-day-4-recap-impending-winter-storm-cancels-committee-hearing/) (Jan 23, 2026)\
 • **Albuquerque Journal:** [Senate approves road funding, medical compact bills](https://www.abqjournal.com/news/senate-approves-road-funding-medical-compact-bills-to-wrap-up-busy-first-week-of-session/2966351) (Jan 24, 2026); [As lawmakers ready to move quickly on bonding bill, report finds NM road deficiencies have high cost](https://www.abqjournal.com/news/as-lawmakers-ready-to-move-quickly-on-bonding-bill-report-finds-nm-road-deficiencies-have-high-cost/2961924) (Jan 16, 2026)
 
+---
+
 ## [SB 8](https://legiscan.com/NM/bill/SB8/2026): **Behavioral health trust fund**
 
 **No Action Needed as of January 30, 2026**\
@@ -71,6 +73,8 @@ The Senate Finance Committee decides next. It is the second of 2 Senate committe
 • **Source New Mexico:** [NM Legislature day 4 recap: Impending winter storm cancels committee hearing](https://sourcenm.com/2026/01/23/nm-legislature-day-4-recap-impending-winter-storm-cancels-committee-hearing/) (Jan 23, 2026); [Background: Senate approves state budget with $100 million for the fund (2025 session)](https://sourcenm.com/2025/03/19/new-mexico-senate-approves-state-budget-for-upcoming-year/) (Mar 19, 2025)\
 • **Albuquerque Journal:** [Background: Senate approves behavioral health package (2025 session)](https://www.abqjournal.com/news/article_4f1dc4ba-eb0a-11ef-ba1d-3779878c0568.html) (Feb 14, 2025)
 
+---
+
 ## [SB 12](https://legiscan.com/NM/bill/SB12/2026): **Physician tax credit**
 
 **No Action Needed as of January 30, 2026**\
@@ -96,6 +100,8 @@ The Senate Tax, Business & Transportation Committee decides next. It is the firs
 • **Santa Fe New Mexican:** nothing found on this bill\
 • **Source New Mexico:** nothing found on this bill\
 • **Albuquerque Journal:** nothing found on this bill
+
+---
 
 ## [SB 29](https://legiscan.com/NM/bill/SB29/2026): **Better math teaching**
 
@@ -123,6 +129,8 @@ It is waiting to be assigned to House committees. Votes so far: Senate Education
 • **Source New Mexico:** [New Mexico Senate unanimously advances K-12 math and literacy bills](https://sourcenm.com/2026/01/29/new-mexico-senate-unanimously-advances-k-12-math-and-literacy-bills/) (Jan 29, 2026)\
 • **Albuquerque Journal:** [Reading and math bills clear Senate](https://www.abqjournal.com/news/reading-and-math-bills-clear-senate-heres-what-other-education-bills-lawmakers-are-considering/2971280) (Jan 30, 2026)
 
+---
+
 ## [SB 62](https://legiscan.com/NM/bill/SB62/2026): **Rural libraries fund**
 
 **No Action Needed as of January 30, 2026**\
@@ -148,6 +156,8 @@ The Senate Finance Committee decides next. It is the second of 2 Senate committe
 • **Santa Fe New Mexican:** [Opinion: Invest in rural libraries for a stronger future](https://www.santafenewmexican.com/opinion/my_view/invest-in-rural-libraries-for-a-stronger-future/article_304e35ef-bbe6-4b13-8958-75bc252366b5.html) (Jan 18, 2026)\
 • **Source New Mexico:** [Rural library group asks state lawmakers for $29.5M to boost endowment](https://sourcenm.com/2025/12/09/new-mexico-rural-library-group-asks-state-lawmakers-for-29-5-million-to-boost-endowment/) (Dec 9, 2025)\
 • **Albuquerque Journal:** [Opinion: Funding for rural and tribal libraries should be a priority](https://www.abqjournal.com/opinion/opinion-funding-for-rural-and-tribal-libraries-should-be-a-priority/2959732) (Jan 18, 2026)
+
+---
 
 ## [SB 66](https://legiscan.com/NM/bill/SB66/2026): **Uranium mine cleanup**
 
@@ -176,3 +186,5 @@ The Senate Finance Committee decides next. It is the second of 2 Senate committe
 • **Santa Fe New Mexican:** [Legislative roundup, Jan. 30, 2026](https://www.santafenewmexican.com/news/legislature/legislative-roundup-jan-30-2026/article_0a5b19f6-97c1-4749-b808-7fd781c820e2.html) (Jan 29, 2026)\
 • **Source New Mexico:** [Second Senate committee OKs $50M for uranium mine cleanup](https://sourcenm.com/briefs/second-senate-committee-oks-50m-for-uranium-mine-cleanup/) (Jan 29, 2026); [New Mexico lawmaker proposes $50M for uranium mine cleanup](https://sourcenm.com/2026/01/08/nm-lawmaker-proposes-50-million-bill-for-uranium-mine-cleanup/) (Jan 8, 2026)\
 • **Albuquerque Journal:** [First abandoned uranium mine cleanups have begun](https://www.abqjournal.com/news/first-abandoned-uranium-mine-cleanups-have-begun-under-new-mexico-initiative/2937163) (Dec 11, 2025)
+
+---

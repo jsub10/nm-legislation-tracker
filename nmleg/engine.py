@@ -208,22 +208,34 @@ def remember(db, name, post_id, state, clock, made=None):
     store.put(db, "ghost", {**done, name: {"id": post_id, "state": state, "at": clock().isoformat(), "made": made}})
 
 
+def page_photo(call, url):
+    """The feature image editors chose for the master list page, for the newsletter to use too. -> (post fields, a note when it could
+    not be read). The newsletter matters more than its photo, so a failure never stops it."""
+    slug = ghost.page_slug(url)
+    got, state = call("GET", f"pages/slug/{slug}/")
+    page = ((got or {}).get("pages") or [{}])[0]
+    if page.get("slug") != slug:
+        return {}, f". It has no photo: the master list page could not be read ({state if not got else 'unexpected answer'})"
+    return ghost.photo(page), ""
+
+
 def send_newsletter(db, bulletin, settings_path, mode=None, when=None, request=fetch.ghost, secret=ghost.key,
-                    clock=lambda: dt.datetime.now(dt.timezone.utc), wait=time.sleep, tries=10, resend=False, now=None):
+                    clock=lambda: dt.datetime.now(dt.timezone.utc), wait=time.sleep, tries=10, resend=False, now=None, page_url=None):
     """Put one bulletin into Ghost as an email-only newsletter. mode "draft" stops at a draft for someone to finish and send
     in Ghost; mode "send" sends it now, or schedules it for `when`. mode None uses ghost.json.
     A bulletin is sent at most once: the post made for it is remembered, and Ghost is asked about it before any send. If that
     post was deleted from Ghost, a new one is made only when the old one never went past a draft, or with resend.
     -> status, such as "sent to 212 subscribers", "draft ready in Ghost: <link> . To send it, ..." or "failed: ...". clock is the real time,
     for the signed token, even when --at pretends otherwise. After a send Ghost is asked again, every 3 seconds up to `tries`
-    times, until the email has been handed to the email service or has failed."""
+    times, until the email has been handed to the email service or has failed. page_url: the master list page, whose feature image
+    a new newsletter takes; without it there is none."""
     conf, call = ghost_session(settings_path, request, secret, clock)
     if conf is None:
         return call
     mode = mode or conf["mode"]
     done = store.load(db, "ghost", {})
     record = lambda post, state: remember(db, bulletin.name, post["id"], state, clock, now)
-    post, fresh = None, False
+    post, fresh, note = None, False, ""
     if bulletin.name in done:
         got, state = call("GET", f"posts/{done[bulletin.name]['id']}/?include=email")
         if got:
@@ -242,7 +254,8 @@ def send_newsletter(db, bulletin, settings_path, mode=None, when=None, request=f
                         f"Fix the cause, then send it again from the post in Ghost, {link}")
             return f"not sent: this bulletin's newsletter is already {post['status']} in Ghost ({was}), {link}"
     if not post:
-        made = ghost.draft(bulletin.read_text("utf8"))
+        image, note = page_photo(call, page_url) if page_url else ({}, "")
+        made = ghost.draft(bulletin.read_text("utf8"), image)
         got, state = call("POST", "posts/", made)
         if not got:
             return state
@@ -253,7 +266,7 @@ def send_newsletter(db, bulletin, settings_path, mode=None, when=None, request=f
     link = ghost.editor_link(conf, post["id"])
     if mode == "draft":
         return (f"draft {'ready' if fresh else 'already'} in Ghost: {link} . To send it, choose Publish, then Email only, "
-                "not Publish and email, or it also appears on the website")
+                "not Publish and email, or it also appears on the website" + note)
     path, body = ghost.release(conf, post, when)
     got, state = call("PUT", path, body)
     if not got:
@@ -267,7 +280,7 @@ def send_newsletter(db, bulletin, settings_path, mode=None, when=None, request=f
         if got:
             result = ghost.outcome(got["posts"][0], clock())
     record(post, result)
-    return result if result.startswith(("sent", "scheduled")) else f"{result}; see {link}"
+    return (result if result.startswith(("sent", "scheduled")) else f"{result}; see {link}") + note
 
 
 def check_newsletters(db, settings_path, request=fetch.ghost, secret=ghost.key, clock=lambda: dt.datetime.now(dt.timezone.utc)):

@@ -345,6 +345,9 @@ def now_at(item):
     return next((label for label, s in journey(item) if s == "now"), "Between steps")
 
 
+DIVIDER = "---"     # a line after each bill. Its yellow is set in Ghost: the newsletter's divider colour, and the page's own style
+
+
 def glance(rows, year=None):
     """A small table for the top of the bulletin and the master list page: one line a bill, in the order of the entries below.
     No links to the entries: Ghost dropped the anchors, and email programs do not follow links within a message.
@@ -389,7 +392,8 @@ def bulletin(entries, items, events, ref, now, sources=(), unread=()):
         out.append(f"**Some official sources could not be read ({E(', '.join(bad))}). Check times before you go.**")
     if hot:
         out += [glance(hot, now.year), "Scroll down for actions you should take on each bill."]
-    out += [entry_md(i, e, events, ref, now, unread) for i, e in hot]
+    for i, e in hot:
+        out += [entry_md(i, e, events, ref, now, unread), DIVIDER]
     return heading(now, len(hot)), "\n\n".join(out)
 
 
@@ -443,7 +447,7 @@ def master_page(entries, items, ref, now, unread=(), events=()):
         if e["why"]:
             out.append(field(f"Why we {e['recommendation']} it", [E(w) for w in e["why"]]))
         out.append(field("Sponsors", sponsors(bill, e, ref) or ["Not listed yet."]))
-        out.append(field("News and analysis", coverage(e, now, unread)))
+        out += [field("News and analysis", coverage(e, now, unread)), DIVIDER]
     return "\n\n".join(out)
 
 

@@ -132,7 +132,9 @@ an update time means something went wrong: the operator checks `var/update.log`.
 
 Being built and tested; not yet used for real. `python3 -m nmleg ghost` puts a bulletin into Ghost as an email-only newsletter: it goes
 to the newsletter's subscribers and never appears on the site. The heading becomes the subject; the rest goes in one Markdown card,
-the same card the bulletin is checked in. Two modes, set by `mode` in `ghost.json`:
+the same card the bulletin is checked in. The photo at the top is the master list page's feature image, with its alt text and caption,
+as they are in Ghost when the newsletter is made (decided December 27, 2026): change it on the page and the next newsletter follows. If
+the page cannot be read, the newsletter goes without a photo and the status line says so. Two modes, set by `mode` in `ghost.json`:
 
 - `draft`: the tracker makes a draft and prints the link to it in Ghost's editor. Someone finishes it there and sends it from Ghost.
   Use this whenever a bulletin needs more work than the tracker can do. To send it, choose Publish, then **Email only**. Ghost's
@@ -179,7 +181,7 @@ missing from a page with other content, or is there twice, the page is left alon
 Do not change the page's address. `"master_page": false` in `ghost.json` switches this off. Tested on a Ghost
 running on the Mac.
 
-The bill titles' green, `#098E5B`, is not in the Markdown, which cannot hold colour. It is a style set once on the page in Ghost:
+The bill titles' green, `#098E5B`, and the dividers' yellow, `#f9c430`, are not in the Markdown, which cannot hold colour. They are a style set once on the page in Ghost:
 page settings, Code injection, Page header, with the contents of `ops/master-page-style.html`. The tracker does not touch it. If the
 page is ever made again, paste it again.
 

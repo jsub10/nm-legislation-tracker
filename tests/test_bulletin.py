@@ -187,6 +187,15 @@ def test_the_summary_table_comes_first_in_the_entries_order_and_links_only_to_th
     assert text.index("Scroll down") < text.index("### [HB 1]") < text.index("### [HB 2]")
 
 
+def test_a_divider_follows_each_bill_in_the_bulletin_and_on_the_page():
+    """With a blank line before it: without one, Markdown makes the line above it a heading."""
+    _, text, page = several(HB1="HJC", HB2="HJC")
+    for out, start in ((text, "\n### "), (page, "\n## ")):
+        top, *bills = out.split(start)
+        assert "\n---" not in top and len(bills) == 2
+        assert all(b.rstrip().endswith("\n\n---") and b.count("\n---") == 1 for b in bills)
+
+
 def test_each_bill_carries_its_own_phone_list():
     text = several(HB1="HJC", HB2="HJC")[1]
     assert "Who to call" not in text and "below" not in text
