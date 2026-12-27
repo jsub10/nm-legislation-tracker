@@ -263,7 +263,7 @@ def test_bad_settings_are_reported_and_nothing_is_sent(tmp_path, conf, reason):
 def test_settings_fill_in_defaults_and_drop_the_trailing_slash():
     path = types.SimpleNamespace(exists=lambda: True, name="ghost.json",
                                  read_text=lambda _: json.dumps({"site": SITE + "/", "newsletter": "action-alerts"}))
-    assert ghost.settings(path) == {"site": SITE, "newsletter": "action-alerts", "newsletter_name": "action-alerts", "segment": "all",
+    assert ghost.settings(path) == {"site": SITE, "newsletter": "action-alerts", "newsletter_name": "action-alerts", "author": None, "segment": "all",
                                     "mode": "draft", "version": "v6.0",
                                     "master_page": True}
 
@@ -725,3 +725,22 @@ def test_a_page_without_a_photo_gives_a_newsletter_without_one(tmp_path):
 def test_a_photo_that_cannot_be_read_is_reported_and_never_stops_the_newsletter(tmp_path, mode, starts):
     said, post = with_photo(tmp_path, None, mode, "failed: HTTP 503")
     assert said.startswith(starts) and "no photo" in said and "HTTP 503" in said and "feature_image" not in post
+
+
+def test_the_newsletters_author_is_the_account_in_the_settings(tmp_path):
+    """Without one Ghost names the site's owner (seen December 27, 2026)."""
+    db, bulletin, settings = prepare(tmp_path, author="land")
+    request, log, posts = fake_ghost()
+    assert "author" not in run(db, bulletin, settings, request, mode="draft") and posts["p1"]["authors"] == [{"slug": "land"}]
+    assert "authors" not in ghost.draft(BULLETIN)["posts"][0]
+
+
+def test_an_author_ghost_does_not_accept_is_reported_and_never_stops_the_newsletter(tmp_path):
+    db, bulletin, settings = prepare(tmp_path, author="nobody")
+    request, log, posts = fake_ghost()
+    def owner(method, url, token, version, body=None):
+        got, state = request(method, url, token, version, body)
+        got["posts"][0]["authors"] = [{"slug": "owner"}]
+        return got, state
+    said = run(db, bulletin, settings, owner, mode="send")
+    assert said.startswith("sent") and "did not set its author to 'nobody'" in said

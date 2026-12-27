@@ -23,6 +23,7 @@ def settings(path):
     """ghost.json, kept on this computer only: {"site": "https://example.ghost.io", "newsletter": "action-items",
     "segment": "all", "mode": "draft", "version": "v6.0", "master_page": true}. All but site and newsletter are optional.
     newsletter_name is the name Ghost shows, for telling the editor which to choose; without it the slug is used.
+    author is the slug of the Ghost staff account shown as the author; without it Ghost names the site's owner.
     master_page false stops the master list page being updated in Ghost. Raises ValueError."""
     if not path.exists():
         raise ValueError(f"no Ghost settings at {path}; see README.md, 'Ghost newsletter'")
@@ -39,6 +40,7 @@ def settings(path):
     if mode not in MODES:
         raise ValueError(f"{path.name}: \"mode\" must be \"send\" or \"draft\", not {mode!r}")
     return {"site": site, "newsletter": s["newsletter"], "newsletter_name": s.get("newsletter_name") or s["newsletter"],
+            "author": s.get("author"),
             "segment": s.get("segment", "all"), "mode": mode,
             "version": s.get("version", "v6.0"), "master_page": s.get("master_page", True) is not False}
 
@@ -112,13 +114,13 @@ def photo(page):
     return {k: page[k] for k in fields if page.get(k)} if page.get("feature_image") else {}
 
 
-def draft(markdown, image=None):
+def draft(markdown, image=None, author=None):
     """The request body that creates the newsletter as a draft, already marked email-only, so someone finishing it by hand in
     Ghost is not offered to put it on the site. image: what photo() gave; Ghost shows it at the top of the email."""
     title, body = split(markdown)
     return {"posts": [{"title": title or "Bills that need action", "lexical": newsletter_lexical(body), "status": "draft", "email_only": True,
                        "codeinjection_head": WEB_STYLE,
-                       **(image or {})}]}
+                       **({"authors": [{"slug": author}]} if author else {}), **(image or {})}]}
 
 
 def release(conf, post, when=None):

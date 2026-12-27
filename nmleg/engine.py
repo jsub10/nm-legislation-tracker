@@ -255,7 +255,7 @@ def send_newsletter(db, bulletin, settings_path, mode=None, when=None, request=f
             return f"not sent: this bulletin's newsletter is already {post['status']} in Ghost ({was}), {link}"
     if not post:
         image, note = page_photo(call, page_url) if page_url else ({}, "")
-        made = ghost.draft(bulletin.read_text("utf8"), image)
+        made = ghost.draft(bulletin.read_text("utf8"), image, conf["author"])
         got, state = call("POST", "posts/", made)
         if not got:
             return state
@@ -263,6 +263,8 @@ def send_newsletter(db, bulletin, settings_path, mode=None, when=None, request=f
         if post.get("status") != "draft" or post.get("title") != made["posts"][0]["title"]:
             return "failed: Ghost did not answer with the new draft; nothing was sent"
         record(post, "draft")
+        if conf["author"] and [x.get("slug") for x in post.get("authors") or []] != [conf["author"]]:
+            note += f". Ghost did not set its author to {conf['author']!r}: check \"author\" in ghost.json against the staff list in Ghost"
     link = ghost.editor_link(conf, post["id"])
     if mode == "draft":
         return (f"draft {'ready' if fresh else 'already'} in Ghost: {link} . To send it, choose Publish, then the newsletter "
