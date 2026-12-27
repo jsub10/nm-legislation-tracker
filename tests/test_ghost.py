@@ -94,6 +94,15 @@ def test_the_heading_becomes_the_title_and_the_rest_one_markdown_card_unchanged(
     assert card["markdown"] == BULLETIN.split("\n\n", 1)[1]
 
 
+def test_each_divider_becomes_a_yellow_line_of_its_own_in_the_email():
+    text = "# T\n\nTop\n\n| a |\n|---|\n| b |\n\n### One\n\nx\n\n---\n\n### Two\n\ny\n\n---\n"
+    blocks = json.loads(ghost.draft(text)["posts"][0]["lexical"])["root"]["children"]
+    assert [b["type"] for b in blocks] == ["markdown", "html", "markdown", "html"]
+    assert blocks[1]["html"] == blocks[3]["html"] == ghost.LINE and "2px solid #f9c430" in ghost.LINE
+    assert "padding: 6px 0 0;" in ghost.LINE                # no space added below the line
+    assert blocks[0]["markdown"].startswith("Top\n\n| a |\n|---|") and blocks[2]["markdown"] == "### Two\n\ny\n"
+
+
 def test_sending_makes_a_draft_then_releases_it_by_email_only(tmp_path):
     db, bulletin, settings = prepare(tmp_path, segment="status:free")
     request, log, posts = fake_ghost(email={"status": "pending", "email_count": 212},
@@ -131,10 +140,17 @@ def test_draft_mode_stops_at_a_draft_and_gives_the_editor_link(tmp_path):
     assert state.startswith(f"draft ready in Ghost: {SITE}/ghost/#/editor/post/p1 . ")
     # Ghost's Publish screen ignores email_only on a draft, so the person finishing it is told to choose Email only.
     assert "Email only, not Publish and email" in state
+    # A draft cannot hold its newsletter: Ghost starts on the site's default one, so the person is told which to choose.
+    assert "the newsletter “action-alerts”, since" in state
     assert [m for m, _, _ in log] == ["POST"] and posts["p1"]["status"] == "draft"
     # Asked again, it finds the same draft instead of making a second one.
     assert run(db, bulletin, settings, request).startswith("draft already in Ghost")
     assert len(posts) == 1
+
+
+def test_the_editor_is_told_the_newsletters_name_as_ghost_shows_it(tmp_path):
+    db, bulletin, settings = prepare(tmp_path, mode="draft", newsletter_name="Action items")
+    assert "the newsletter “Action items”, since" in run(db, bulletin, settings, fake_ghost()[0])
 
 
 def test_the_command_line_toggles_the_mode_for_one_run(tmp_path):
@@ -241,7 +257,8 @@ def test_bad_settings_are_reported_and_nothing_is_sent(tmp_path, conf, reason):
 def test_settings_fill_in_defaults_and_drop_the_trailing_slash():
     path = types.SimpleNamespace(exists=lambda: True, name="ghost.json",
                                  read_text=lambda _: json.dumps({"site": SITE + "/", "newsletter": "action-alerts"}))
-    assert ghost.settings(path) == {"site": SITE, "newsletter": "action-alerts", "segment": "all", "mode": "draft", "version": "v6.0",
+    assert ghost.settings(path) == {"site": SITE, "newsletter": "action-alerts", "newsletter_name": "action-alerts", "segment": "all",
+                                    "mode": "draft", "version": "v6.0",
                                     "master_page": True}
 
 
@@ -514,7 +531,7 @@ def test_a_draft_counts_as_the_days_newsletter(tmp_path):
     ("this bulletin: sent to 212 subscribers (the day's newsletter)", "Sent to subscribers",
      ["was not approved first", "correct the post in Ghost", "View in browser", "send a short correction", "Email only"]),
     ("this bulletin: draft ready in Ghost: https://x . To send it, ...", "To approve in Ghost",
-     ["Nothing has gone to subscribers", "Publishing it is the approval", "Publish, then Email only"]),
+     ["Nothing has gone to subscribers", "Publishing it is the approval", "newsletter named with the link", "then Email only"]),
     ("this bulletin: no newsletter this time: nothing readers must act on has changed", "No newsletter",
      ["No newsletter this time: nothing readers must act on has changed.", "attached for reference only"]),
     ("this bulletin: failed: HTTP 503; the draft stays in Ghost: https://x", "Newsletter problem",

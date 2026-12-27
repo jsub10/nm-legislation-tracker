@@ -63,6 +63,6 @@ Needs `mdbtools` and `poppler` (Homebrew) and, for tests, `pytest`.
 - Decisions go in `status.py` (pure), wording in `bulletin.py`, wiring in `engine.py`. `__main__.py` only parses and prints.
 - Reader-facing text: plain English, short sentences, no jargon.
 - Output is Markdown (decided December 24, 2026). Text from the Legislature or the master list goes through `bulletin.E`, and link
-  addresses through `bulletin.U`, so it can never become a link, heading, list or emphasis. No HTML, and no links within a page: Ghost drops anchors and email programs ignore them.
+  addresses through `bulletin.U`, so it can never become a link, heading, list or emphasis. No HTML (one exception: the fixed divider `ghost.LINE`, added when the newsletter is built), and no links within a page: Ghost drops anchors and email programs ignore them.
 - Add a test with each behavior change. After changing output, rebuild `sample/2026-replay` and read the February 6 bulletin, raw and
   rendered (in a Ghost Markdown card, or GitHub's preview), including at phone width.

@@ -265,7 +265,8 @@ def send_newsletter(db, bulletin, settings_path, mode=None, when=None, request=f
         record(post, "draft")
     link = ghost.editor_link(conf, post["id"])
     if mode == "draft":
-        return (f"draft {'ready' if fresh else 'already'} in Ghost: {link} . To send it, choose Publish, then Email only, "
+        return (f"draft {'ready' if fresh else 'already'} in Ghost: {link} . To send it, choose Publish, then the newsletter "
+                f"“{conf['newsletter_name']}”, since Ghost may start on another one, then Email only, "
                 "not Publish and email, or it also appears on the website" + note)
     path, body = ghost.release(conf, post, when)
     got, state = call("PUT", path, body)

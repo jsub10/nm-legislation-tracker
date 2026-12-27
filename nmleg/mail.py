@@ -77,7 +77,8 @@ def opening(newsletter):
                 f"from Ghost, as Email only, to the same newsletter. {master}", "Sent to subscribers")
     if mine.startswith("draft"):
         return ("This bulletin is waiting in Ghost as a draft newsletter. Nothing has gone to subscribers.",
-                "Publishing it is the approval: open the draft (the link is below), check it, then choose Publish, then Email only. "
+                "Publishing it is the approval: open the draft (the link is below), check it, then choose Publish, then the "
+                "newsletter named with the link, since Ghost may start on another one, then Email only. "
                 f"{master}", "To approve in Ghost")
     if mine.startswith("no newsletter this time"):
         return (f"No newsletter this time: {mine.removeprefix('no newsletter this time: ')}. The bulletin is attached for reference only.",

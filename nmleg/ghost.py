@@ -22,6 +22,7 @@ DONE = ("published", "sent", "scheduled")             # Ghost post states after 
 def settings(path):
     """ghost.json, kept on this computer only: {"site": "https://example.ghost.io", "newsletter": "action-items",
     "segment": "all", "mode": "draft", "version": "v6.0", "master_page": true}. All but site and newsletter are optional.
+    newsletter_name is the name Ghost shows, for telling the editor which to choose; without it the slug is used.
     master_page false stops the master list page being updated in Ghost. Raises ValueError."""
     if not path.exists():
         raise ValueError(f"no Ghost settings at {path}; see README.md, 'Ghost newsletter'")
@@ -37,7 +38,8 @@ def settings(path):
     mode = s.get("mode", "draft")
     if mode not in MODES:
         raise ValueError(f"{path.name}: \"mode\" must be \"send\" or \"draft\", not {mode!r}")
-    return {"site": site, "newsletter": s["newsletter"], "segment": s.get("segment", "all"), "mode": mode,
+    return {"site": site, "newsletter": s["newsletter"], "newsletter_name": s.get("newsletter_name") or s["newsletter"],
+            "segment": s.get("segment", "all"), "mode": mode,
             "version": s.get("version", "v6.0"), "master_page": s.get("master_page", True) is not False}
 
 
@@ -75,6 +77,27 @@ def lexical(body):
     return json.dumps({"root": {"children": [card], "direction": None, "format": "", "indent": 0, "type": "root", "version": 1}})
 
 
+# The line after each bill in the email: 2 pixels, the site's yellow. Fixed HTML, the only HTML the tracker writes, in a block of its
+# own with no outside text in it. Ghost's Divider block is always 1 pixel, too faint in yellow, and a "---" in Markdown comes out grey.
+# A table, since Outlook does not draw other lines reliably.
+# The 6 pixels above make the space even: Ghost gives the next heading more space above than it gives a paragraph below. Measured
+# with Ghost 6.85's email styles: 36 above and 38 below on a computer, 35 and 33 on a phone.
+LINE = ('<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0"><tr><td style="padding: 6px 0 0;">'
+        '<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0"><tr>'
+        '<td style="border-top: 2px solid #f9c430; font-size: 0; line-height: 0;">&nbsp;</td></tr></table></td></tr></table>')
+
+
+def newsletter_lexical(body):
+    """The bulletin for an email: Markdown cards, with the yellow LINE for each "---" between them."""
+    blocks = []
+    for part in re.split(r"^---\n?", body.strip() + "\n", flags=re.M):
+        blocks += [{"type": "markdown", "version": 1, "markdown": part.strip() + "\n"}] if part.strip() else []
+        blocks.append({"type": "html", "version": 1, "html": LINE})
+    doc = json.loads(lexical(""))
+    doc["root"]["children"] = blocks[:-1]          # one line for each "---", none after the last part
+    return json.dumps(doc)
+
+
 def photo(page):
     """The feature image of a Ghost page with its description and caption, as fields for a newsletter's post. {} when it has none."""
     fields = ("feature_image", "feature_image_alt", "feature_image_caption")
@@ -85,7 +108,7 @@ def draft(markdown, image=None):
     """The request body that creates the newsletter as a draft, already marked email-only, so someone finishing it by hand in
     Ghost is not offered to put it on the site. image: what photo() gave; Ghost shows it at the top of the email."""
     title, body = split(markdown)
-    return {"posts": [{"title": title or "Bills that need action", "lexical": lexical(body), "status": "draft", "email_only": True,
+    return {"posts": [{"title": title or "Bills that need action", "lexical": newsletter_lexical(body), "status": "draft", "email_only": True,
                        **(image or {})}]}
 
 

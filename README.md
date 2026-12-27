@@ -131,14 +131,15 @@ an update time means something went wrong: the operator checks `var/update.log`.
 ## Ghost newsletter
 
 Being built and tested; not yet used for real. `python3 -m nmleg ghost` puts a bulletin into Ghost as an email-only newsletter: it goes
-to the newsletter's subscribers and never appears on the site. The heading becomes the subject; the rest goes in one Markdown card,
-the same card the bulletin is checked in. The photo at the top is the master list page's feature image, with its alt text and caption,
+to the newsletter's subscribers and never appears on the site. The heading becomes the subject; the rest goes in Markdown
+cards, with a yellow line after each bill in a small HTML block of its own (`LINE` in `ghost.py`: colour and thickness are set there). The photo at the top is the master list page's feature image, with its alt text and caption,
 as they are in Ghost when the newsletter is made (decided December 27, 2026): change it on the page and the next newsletter follows. If
 the page cannot be read, the newsletter goes without a photo and the status line says so. Two modes, set by `mode` in `ghost.json`:
 
 - `draft`: the tracker makes a draft and prints the link to it in Ghost's editor. Someone finishes it there and sends it from Ghost.
-  Use this whenever a bulletin needs more work than the tracker can do. To send it, choose Publish, then **Email only**. Ghost's
-  Publish screen does not start there, even though the tracker marks the draft email-only (checked on Ghost 6.85): "Publish and
+  Use this whenever a bulletin needs more work than the tracker can do. To send it, choose Publish, then the
+  newsletter (`newsletter_name` in `ghost.json`; a draft cannot hold it, and Ghost starts on the site's default one), then **Email only**. Ghost's
+  Publish screen does not start on Email only, even though the tracker marks the draft email-only (checked on Ghost 6.85): "Publish and
   email" would also put the bulletin on the website. The tracker's status line, and so the editor's email, says this each time.
 - `send`: the tracker sends it, now or at a set time (`--schedule 06:00`). Ghost keeps a scheduled newsletter and sends it on time,
   whether or not the Mac is awake.

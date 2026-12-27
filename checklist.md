@@ -109,7 +109,8 @@ After opening day (January 19-20):
 - [ ] Read the tracker's email. Its subject says what happened: `To approve in Ghost`, `Sent to subscribers`, `No newsletter`
       (nothing to do but forward the master list page) or `Newsletter problem` (check Ghost).
 - [ ] Draft mode: open the draft from the link, check the heading's date and count and one hearing against the Legislature's
-      schedule, then choose Publish, then **Email only**. "Publish and email" would also put it on the website. Morning and midday
+      schedule, then choose Publish, then the newsletter **Action items - NM Legislative Session 2027**
+      (Ghost may start on the main one), then **Email only**. "Publish and email" would also put it on the website. Morning and midday
       newsletters catch sign-up cutoffs (8:00 AM and 12:30 PM for 1-hour committees): approve them promptly.
 - [ ] Send mode: if something is wrong, correct the post in Ghost (that fixes the "View in browser" copy), and for anything that
       matters send a short correction from Ghost, as Email only, to the same newsletter.
