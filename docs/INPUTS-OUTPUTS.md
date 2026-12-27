@@ -53,7 +53,7 @@ Since December 25, 2026, bulletins go out as Ghost newsletters and the tracker r
 
 | Output | Where |
 |---|---|
-| The master list page, created once and published; the tracker replaces its content | landofaction.org, at `master_list_url` |
+| The master list page, created once and published; the tracker replaces its own block and leaves the rest | landofaction.org, at `master_list_url` |
 
 ## Handoffs not settled yet
 

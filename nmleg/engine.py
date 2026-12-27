@@ -311,9 +311,10 @@ def daily_newsletter(db, now, bulletin, settings_path, **ghost_args):
 
 
 def update_master_page(settings_path, master, url, request=fetch.ghost, secret=ghost.key, clock=lambda: dt.datetime.now(dt.timezone.utc)):
-    """Replace the content of the master list page in Ghost with master-list.md (decided December 25, 2026). Only an existing page
+    """Replace the tracker's own block of the master list page in Ghost with master-list.md (decided December 25, 2026; other blocks
+    are left alone since December 27). Only an existing page
     is changed, found by the address in site.json; nothing is ever created. -> status: "updated <url>", "unchanged", "not
-    updated: ..." when switched off in ghost.json, or "failed: ...". Hand edits made in Ghost are replaced at the next update."""
+    updated: ..." when switched off in ghost.json, or "failed: ...". Hand edits inside the tracker's block are replaced at the next update."""
     conf, call = ghost_session(settings_path, request, secret, clock)
     if conf is None:
         return call
@@ -328,7 +329,10 @@ def update_master_page(settings_path, master, url, request=fetch.ghost, secret=g
     page = (got.get("pages") or [{}])[0]
     if page.get("slug") != slug or not page.get("id"):
         return "failed: Ghost did not answer with the master list page; nothing was changed"
-    change = ghost.page_change(page, master.read_text("utf8"))
+    try:
+        change = ghost.page_change(page, master.read_text("utf8"))
+    except ValueError as e:
+        return f"failed: {e} Nothing was changed"
     if change is None:
         return "unchanged"
     got, state = call("PUT", f"pages/{page['id']}/", change)

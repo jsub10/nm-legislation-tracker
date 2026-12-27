@@ -536,13 +536,13 @@ def test_the_editors_email_follows_the_approval_model(tmp_path, ghost_line, subj
 # The master list page, replaced in Ghost after each update (decided December 25, 2026).
 
 URL = "https://www.landofaction.org/legislation/"
-MASTER = "# Land of Action master list\n\nAs of Wed Feb 10, 6:00 AM.\n\n**HB 1** No Action Needed as of February 10, 2027\n"
+MASTER = "# Land of Action master list\n\nUpdated Wed Feb 10, 6:00 AM.\n\n**HB 1** No Action Needed as of February 10, 2027\n"
 
 
 def fake_pages(pages=None, fail=None):
     """A Ghost holding site pages by slug. -> (request function, log, pages)"""
     pages = {"legislation": {"id": "pg1", "slug": "legislation", "title": "Legislation", "status": "published",
-                             "updated_at": "2027-02-09T00:00:00.000Z", "lexical": ghost.lexical("old text")}} if pages is None else pages
+                             "updated_at": "2027-02-09T00:00:00.000Z", "lexical": ghost.lexical("Updated Tue Feb 9, 7:00 PM.\n\nold text")}} if pages is None else pages
     log = []
     def request(method, url, token, version, body=None):
         log.append((method, url.removeprefix(f"{SITE}/ghost/api/admin/"), body))
@@ -570,11 +570,50 @@ def test_the_master_list_page_is_replaced_in_ghost_and_only_its_content_changes(
     page = lambda: engine.update_master_page(settings, master_file(tmp_path), URL, request, keychain(), CLOCK)
     assert page() == f"updated {URL}"
     card = json.loads(pages["legislation"]["lexical"])["root"]["children"][0]["markdown"]
-    assert card.startswith("As of Wed Feb 10") and "Land of Action master list" not in card       # the page keeps its own title
+    assert card.startswith("Updated Wed Feb 10") and "Land of Action master list" not in card       # the page keeps its own title
     assert pages["legislation"]["title"] == "Legislation" and pages["legislation"]["status"] == "published"
     assert [m for m, _, _ in log] == ["GET", "PUT"] and log[0][1] == "pages/slug/legislation/?formats=lexical"
     # The same text again changes nothing.
     assert page() == "unchanged" and [m for m, _, _ in log] == ["GET", "PUT", "GET"]
+
+
+def with_blocks(*blocks):
+    doc = json.loads(ghost.lexical(""))
+    doc["root"]["children"] = list(blocks)
+    return json.dumps(doc)
+
+
+TEXT = {"type": "paragraph", "version": 1, "children": [{"type": "extended-text", "text": "Welcome", "version": 1}]}
+IMAGE = {"type": "image", "version": 1, "src": "https://x/a.png"}
+NOTE = {"type": "markdown", "version": 1, "markdown": "An editor's own Markdown."}
+OLD = {"type": "markdown", "version": 1, "markdown": "Updated Tue Feb 9, 7:00 PM.\n\nold text"}
+EMPTY = {"type": "paragraph", "version": 1, "children": []}
+
+
+def test_blocks_the_editors_add_to_the_page_are_kept(tmp_path):
+    _, _, settings = prepare(tmp_path)
+    request, log, pages = fake_pages()
+    pages["legislation"]["lexical"] = with_blocks(TEXT, NOTE, OLD, IMAGE)
+    page = lambda: engine.update_master_page(settings, master_file(tmp_path), URL, request, keychain(), CLOCK)
+    assert page() == f"updated {URL}"
+    blocks = json.loads(pages["legislation"]["lexical"])["root"]["children"]
+    assert [blocks[0], blocks[1], blocks[3]] == [TEXT, NOTE, IMAGE] and blocks[2]["markdown"] == ghost.split(MASTER)[1]
+    assert page() == "unchanged"
+
+
+@pytest.mark.parametrize("blocks, says", [((TEXT, NOTE), "the tracker's block is not on the page"), ((OLD, TEXT, OLD), "2 copies")])
+def test_a_page_without_exactly_one_tracker_block_is_left_alone_and_reported(tmp_path, blocks, says):
+    _, _, settings = prepare(tmp_path)
+    request, log, pages = fake_pages()
+    pages["legislation"]["lexical"] = with_blocks(*blocks)
+    state = engine.update_master_page(settings, master_file(tmp_path), URL, request, keychain(), CLOCK)
+    assert state.startswith("failed: ") and says in state and [m for m, _, _ in log] == ["GET"]
+
+
+@pytest.mark.parametrize("lexical", [None, with_blocks(), with_blocks(EMPTY)])
+def test_an_empty_page_gets_the_block(lexical):
+    change = ghost.page_change({"lexical": lexical, "updated_at": "x"}, MASTER)
+    assert [b["type"] for b in json.loads(change["pages"][0]["lexical"])["root"]["children"]] == ["markdown"]
 
 
 def test_a_missing_page_is_reported_and_never_created(tmp_path):

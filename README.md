@@ -171,9 +171,12 @@ to see the email.
 
 With `--ghost`, every update (evening included) also replaces the content of the master list page in Ghost with the new
 `master-list.md` (decided December 25, 2026). The page is found by its address, `master_list_url` in `data/site.json`; it must
-already exist, and the tracker never creates one. Only the content changes: the page's title, address, status and settings stay
-as they are in Ghost. If the text is the same as before, nothing is changed. Edits made by hand in Ghost are replaced at the next
-update, so lasting changes go in `master-list.csv`. `"master_page": false` in `ghost.json` switches this off. Tested on a Ghost
+already exist, and the tracker never creates one. Only the tracker's own block changes, the Markdown block with
+the "Updated Fri Feb 6, 7:00 PM." line. The page's title, feature image, address, status and settings stay, and so does any text,
+image or button added above or below that block (since December 27, 2026). If the text is the same as before, nothing is changed.
+Edits inside the tracker's block are replaced at the next update, so lasting changes go in `master-list.csv`. If the block is
+missing from a page with other content, or is there twice, the page is left alone and the update reports it with what to do.
+Do not change the page's address. `"master_page": false` in `ghost.json` switches this off. Tested on a Ghost
 running on the Mac.
 
 The bill titles' green, `#098E5B`, is not in the Markdown, which cannot hold colour. It is a style set once on the page in Ghost:

@@ -96,15 +96,31 @@ def page_slug(url):
     return urllib.parse.urlparse(url).path.strip("/").split("/")[-1]
 
 
+OURS = re.compile(r"^Updated \w{3} \w{3} \d{1,2}, \d", re.M)       # the line every master list page opens with (bulletin.master_page)
+
+
 def page_change(page, markdown):
-    """The request body that replaces an existing page's content with the master list page, or None when it already says the
-    same. Only the content changes: the page's title, address, status and other settings stay as they are in Ghost."""
-    body = split(markdown)[1]
-    new = lexical(body)
-    old = json.loads(page.get("lexical") or "{}").get("root", {}).get("children", [])
-    if [c.get("markdown") for c in old if c.get("type") == "markdown"] == [json.loads(new)["root"]["children"][0]["markdown"]]:
-        return None
-    return {"pages": [{"lexical": new, "updated_at": page["updated_at"]}]}
+    """The request body that puts the master list into its own block of an existing page, or None when it already says the same.
+    The tracker's block is the Markdown card with the "Updated Fri Feb 6, 7:00 PM." line. Every other block, above or below, stays
+    as it is, and so do the page's title, address, image, status and settings. An empty page gets the block. Raises ValueError
+    when the page has other content but not exactly one such block: guessing could erase someone's work."""
+    body = split(markdown)[1].strip() + "\n"
+    doc = json.loads(page.get("lexical") or "null") or json.loads(lexical(""))
+    blocks = doc["root"]["children"]
+    ours = [b for b in blocks if b.get("type") == "markdown" and OURS.search(b.get("markdown") or "")]
+    blank = lambda b: b.get("type") == "paragraph" and not b.get("children") or b.get("type") == "markdown" and not (b.get("markdown") or "").strip()
+    if len(ours) > 1:
+        raise ValueError(f"the page has {len(ours)} copies of the tracker's block; delete all but one in Ghost.")
+    if ours:
+        if ours[0]["markdown"] == body:
+            return None
+        ours[0]["markdown"] = body
+    elif all(blank(b) for b in blocks):
+        doc = json.loads(lexical(body))
+    else:
+        raise ValueError("the tracker's block is not on the page. In Ghost, add a Markdown block where the list should go, containing "
+                         "only this line: Updated Fri Jan 1, 6:00 AM.")
+    return {"pages": [{"lexical": json.dumps(doc), "updated_at": page["updated_at"]}]}
 
 
 def editor_link(conf, post_id):

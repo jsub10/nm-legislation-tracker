@@ -5,7 +5,7 @@ import re
 import pytest
 
 from common import OK, bill, hearing, reference, update
-from nmleg import bulletin as B, engine, masterlist, status, store
+from nmleg import bulletin as B, engine, ghost, masterlist, status, store
 from nmleg.position import position
 from nmleg.times import MT
 
@@ -212,6 +212,7 @@ def test_master_page_keeps_finished_bills_and_names_the_lead():
 
 def test_master_page_opens_with_a_table_of_every_bill_in_page_order():
     page = several(HB10="HHHC", HB2="HJC", HB1="HJC")[2]
+    assert ghost.OURS.search(page) and ghost.OURS.search(B.master_page({}, [], REF, NOW))       # how the tracker finds its block in Ghost
     table = [l for l in page.split("\n## ")[0].splitlines() if l.startswith("|")]
     assert table[0] == "| Bill | Position | Now at | Act by |"
     assert [l.split("**")[1] for l in table[2:]] == ["HB 1", "HB 2", "HB 10"]

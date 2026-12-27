@@ -76,7 +76,8 @@ After opening day (January 19-20):
 ### Website operator
 
 - [ ] Create the master list page on landofaction.org at the agreed address, with any title, and publish it. Its address goes in
-      `master_list_url` in `data/site.json`. The tracker replaces its content after each update: hand edits there do not last.
+      `master_list_url` in `data/site.json`. The tracker replaces its own block after each update: edits inside it do
+      not last. A feature image, and text, images or buttons above or below the block, stay. Do not change the page's address.
 - [ ] Practise once with `sample/2026-replay/bulletin-2026-02-06.md`: paste everything below its first line into a Ghost Markdown
       card and preview at desktop and phone width. Check that the table near the top shows as a table. Do not publish the sample:
       its positions are invented.
