@@ -130,7 +130,7 @@ an update time means something went wrong: the operator checks `var/update.log`.
 
 ## Ghost newsletter
 
-Being built and tested; not yet used for real. `python3 -m nmleg ghost` puts a bulletin into Ghost as an email-only newsletter: it goes
+Tested with real sends to one person on December 27, 2026; not yet used for subscribers. `python3 -m nmleg ghost` puts a bulletin into Ghost as an email-only newsletter: it goes
 to the newsletter's subscribers and never appears on the site. The heading becomes the subject; the rest goes in Markdown
 cards, with a yellow line after each bill in a small HTML block of its own (`LINE` in `ghost.py`: colour and thickness are set there). `WEB_STYLE` there makes the bill titles green in the "View in browser"
 copy, where the site's theme would show them dark. The photo at the top is the master list page's feature image, with its alt text and caption,
@@ -201,8 +201,6 @@ Portal does not show, and also a label: give your own member record the label `t
 3. Copy `ops/ghost.example.json` to `ghost.json` and fill in the site (the API URL shown with the key; for Land of Action
    `https://land-of-action.ghost.io`, since `www.landofaction.org` redirects API calls there), the newsletter's slug (Settings, Newsletters) and who receives
    it (`segment`). `ghost.json` stays out of git. Leave `mode` at `draft` until a test send has been checked.
-
-Not yet confirmed on a real Ghost site: that Ghost accepts the Markdown card in this form, and how it looks in the email.
 
 ## Commands
 

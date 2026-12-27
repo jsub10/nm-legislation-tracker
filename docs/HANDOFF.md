@@ -15,12 +15,14 @@ Working and tested:
   Markdown card, draft and send modes, email-only sends, scheduled sends and `ghost --check`, the guards against sending twice,
   the label filter, one newsletter each morning plus a second at midday only if something changed
 - The master list page replaced in Ghost after each update, tested on the same local Ghost
+- Real sends on Land of Action's Ghost, December 27, both to one person on a separate `Tracker test` newsletter: one sent by the tracker
+  (delivered and opened, `segment` `label:tracker-test`), one a draft published by hand as Email only. Neither is listed on the site,
+  and the tracker refused to send either again. No bulletin has gone to subscribers yet
 
 Not done yet:
 - `master-list.csv` has only its header row. Land of Action has not supplied bills.
 - The tracker has never run during a live session. 2026 was replayed from saved files.
 - The three-times-a-day schedule (`ops/nmleg.plist`, now `update --ghost --mail`) is not switched on.
-- No newsletter has been delivered: a local Ghost has no email service. A real send needs Land of Action's Ghost(Pro).
 - Since December 27, `ghost.json` on this Mac points at Land of Action's Ghost (`draft` mode, key in the Keychain). A draft of the
   February 6 sample was made there and its test email arrived. The master list page is `state-legislation`; on December 27 it was an
   empty draft, not yet published.
@@ -86,7 +88,7 @@ Not done yet:
 | The tracker replaces the content of the master list page in Ghost after each update (December 25, 2026) | The user asked to take the website operator out of the routine. Only an existing page found by `master_list_url` is changed, never created; its title and settings stay. Hand edits in Ghost are replaced at the next update, so lasting changes go in `master-list.csv`. The page holds only facts from the Legislature and the editors' own text. Tested on a local Ghost |
 | On that page the tracker replaces only its own block, found by its "Updated ..." line (December 27, 2026) | The user asked for a feature image and text blocks on the page. If the block is missing or there twice, the page is left alone and the failure reported, since guessing could erase someone's work. Tested on Land of Action's draft page |
 | A divider follows each bill in the bulletin and on the page, `#f9c430` (December 27, 2026) | The user asked for it. On the page the colour is in `ops/master-page-style.html`. In the email it is a fixed 2-pixel HTML block, `LINE` in `ghost.py`: a `---` in Markdown came out grey, and Ghost's own Divider is always 1 pixel, which the user found too light |
-| Newsletters use the master list page's feature image, alt text and caption (December 27, 2026) | The user asked for the same photo in the emails. Taking it from the page keeps it in the editors' hands, with no setting here. The first photo's owner and licence are not known: settle that before the page is published or a newsletter goes to subscribers |
+| Newsletters use the master list page's feature image, alt text and caption (December 27, 2026) | The user asked for the same photo in the emails. Taking it from the page keeps it in the editors' hands, with no setting here. Permission to use the first photo was confirmed by the user on December 27, 2026 |
 | The master list page opens with a table of every bill; numbers and titles are bold, titles green `#098E5B` (December 27, 2026) | The user asked for it. Markdown holds no colour, so the green is a style set once in the page's Code injection in Ghost, kept in `ops/master-page-style.html`. It does not reach emails. In the bulletin's table, number and title are instead one bold link to LegiScan, shown in the newsletter's link colour, which is the site's accent, the same green. If that colour is changed in Ghost (Settings, Newsletters), the table changes with it |
 
 ## Evidence for the stalled threshold
