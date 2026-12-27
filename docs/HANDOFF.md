@@ -41,8 +41,9 @@ Not done yet:
    Compare with the 2026 "database only" table below, not the one with schedules. Pick the number of days by which most hearings that
    will come have come, while a waiting bill still has a fair chance. Settle it with the user, then edit `data/site.json`.
 2. **Failure alerts: finish the setup.** Built December 27, 2026 (see "Decisions and why"). The email to the Mac's owner was tested for
-   real from a launchd job. Still to do on the Mac: the healthchecks.io check and its address in `alerts.json`, without which a missed
-   update goes unnoticed. Its three-line schedule has not been tried there yet.
+   real from a launchd job. The user set the healthchecks.io check aside the same day, so a missed update goes unnoticed unless the
+   Mac's owner reads the log each day. Its three-line schedule has not been tried there yet. Running on PythonAnywhere was looked at
+   and also set aside: the tracker stays on the Mac.
 3. **Continue the architecture review** (`docs/ARCHITECTURE-REVIEW.md`). Points 1 and 5 are settled; 4 is built, see step 2; 2, 3 and 6 remain.
 4. **Before January 19, 2027** (prefiling January 4-15, session January 19 to March 20):
    - committee members come from the Legislature's pages: run `doctor` once 2027 assignments are posted

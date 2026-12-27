@@ -16,13 +16,17 @@ Do these in order.
        python3 --version                 # 3.10 or later
        python3 -m pytest -q
 
-2. [ ] **Check the email address.** In `mail.json`, `to` must be Land of Action's owner. In `alerts.json`, `to` must be you.
-3. [ ] **Set up the missed-update alert** ("Failure alerts", below). Without it, nobody is told when the Mac is off or asleep.
+2. [ ] **Check the email addresses.** In `mail.json`, `to` must be Land of Action's owner. In `alerts.json`, `to` must be you. Check
+       that the test alert of December 27 reached you; `python3 -m nmleg alert` sends another.
+3. [ ] **Send Land of Action's owner her guide**, `docs/LAND-OF-ACTION-OWNER.md`.
 4. [ ] **Keep the Mac awake.** It is a MacBook Air: keep it plugged in, lid open, online and logged in. A locked screen is fine;
        a closed lid is not. The clock must be on Mountain time.
 
        sudo pmset -c sleep 0             # never sleep while plugged in; the screen may still turn off
        pmset -g custom                   # check: "sleep 0" under AC Power
+
+   This lasts through restarts, but log in again after one. `caffeinate -is` in a Terminal window also works, but only until that
+   window closes or the Mac restarts. To undo the setting: `sudo pmset -c sleep 1`.
 
 5. [ ] **Check every source.**
 
@@ -39,12 +43,17 @@ Do these in order.
 8. [ ] **Try it once, the way the schedule runs it.** This is a real update.
 
        launchctl kickstart gui/$(id -u)/nmleg
-       tail -30 var/update.log           # after a minute or two; the last line should be: alert  checked in
+       tail -30 var/update.log           # after a minute or two; the last line should start: alert  no check-in
+
+   Once healthchecks.io is set up, that line says `checked in`. If anything says `failed`, give Claude Code the end of the log.
 
 ## From January 4
 
 **Each day**
-- [ ] Nothing, unless an alert arrives. Then see "When something fails".
+- [ ] Look at the end of the log: `tail -30 var/update.log`. The time after "Next update" should still be to come. If it
+      has passed, updates are not running: see "When something fails". This matters because nobody is told when an update never
+      runs, until healthchecks.io is set up (set aside for now; see "Failure alerts").
+- [ ] If an alert arrives, see "When something fails".
 
 **When Land of Action's owner sends a new list**
 - [ ] Save it over `master-list.csv`. The next update uses it. To use it at once: `python3 -m nmleg update --ghost --mail --alert`
@@ -73,14 +82,14 @@ Do these in order.
 
 ## Failure alerts
 
-There are two, and both should be on. Settings are in `alerts.json`.
+There are two. Only the first is on; the second was set aside on December 27, 2026. Settings are in `alerts.json`.
 
 | Alert | Comes from | Tells you |
 |---|---|---|
 | Email with the reason | the tracker | an update crashed, a source could not be read, or Ghost or the email failed |
 | Email with no detail | healthchecks.io | the same, and also that an update never ran: Mac asleep, off, offline, or the tracker could not start |
 
-Set up the second one once. It is told only "worked" or "failed", never bills or addresses.
+To set up the second one, when wanted, do this once. It is told only "worked" or "failed", never bills or addresses.
 
 1. Make a free account at healthchecks.io, with the email address where you want alerts.
 2. Add a check. For its schedule choose **OnCalendar**, and enter three lines:
@@ -100,7 +109,7 @@ Read the end of the log first: `tail -60 var/update.log`
 
 | What you see | What to do |
 |---|---|
-| "never reported in" from healthchecks.io | Wake the Mac, log in, check the internet, then run `launchctl kickstart gui/$(id -u)/nmleg` |
+| "Next update" in the log has passed, or healthchecks.io says a check-in never came | Wake the Mac, log in, check the internet, then run `launchctl kickstart gui/$(id -u)/nmleg`. If it finds no such service, do step 7 again |
 | `failed` beside the bill database or a schedule | The Legislature's site did not answer. Wait for the next update. If it fails again, tell Land of Action's owner to check the site by hand |
 | `mail  failed: the mail server refused...` | Make a new Gmail app password and save it (see "Passwords and keys"), then `python3 -m nmleg mail` |
 | `ghost  failed` or `not confirmed` | Look at the post in Ghost before doing anything else. If it did not go: `python3 -m nmleg ghost` |
